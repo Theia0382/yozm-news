@@ -2,9 +2,9 @@ package net.yozmnews.user.application;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -14,16 +14,21 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 import net.yozmnews.platform.UserId;
+import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.user.SummaryUsage;
 import net.yozmnews.user.TopSummary;
 import net.yozmnews.user.UserStorylineId;
 import net.yozmnews.user.UserStorylineSummaries;
 import net.yozmnews.user.UserStorylineSummaryRef;
+import net.yozmnews.user.UserStorylineSummaryTop;
 import net.yozmnews.user.UserStorylineSummaryView;
 import net.yozmnews.user.domain.summary.StorylineSummary;
 import net.yozmnews.user.domain.summary.StorylineSummaryRepository;
 import net.yozmnews.user.domain.summary.SummaryAttempt;
+import net.yozmnews.user.domain.summary.SummaryHolders;
+import net.yozmnews.user.domain.summary.SummaryHolders.HeldSummary;
+import net.yozmnews.user.domain.summary.SummaryHolders.Holder;
 import net.yozmnews.user.domain.summary.SummaryText;
 import net.yozmnews.user.domain.userstoryline.UserStorylineRepository;
 import net.yozmnews.user.domain.userstoryline.UserStorylineRow;
@@ -35,7 +40,8 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>
  * 읽기 전용 트랜잭션 하나에서 읽는다 — 한 시점의 정리다. 쓰지 않고, 사용자 스토리라인을 맞추지 않으며 설정 행을 잠그지 않는다. 추적 대상의
  * 정본은 저장한 추적 대상({@code user_storyline_members})이다 — 꼭대기마다의 글은 그 꼭대기만 낸다(정리 때의 꼭대기가 추적 대상에서 빠졌으면
- * 그 글은 내지 않고, 정리 뒤에 든 꼭대기는 글 없이 낸다).
+ * 그 글은 내지 않고, 정리 뒤에 든 꼭대기는 글 없이 낸다). 스토리라인이 든 정리({@link #summariesOf})는 받은 스토리라인과 저장한 추적 대상을
+ * {@code storyline} 의 꼭대기 조회로 지금 꼭대기로 풀어 {@link SummaryHolders} 로 맞춘다 — 그 조회도 이 읽기 전용 트랜잭션 안에서 읽는다.
  */
 @Service
 class UserStorylineSummariesService implements UserStorylineSummaries {
@@ -44,9 +50,13 @@ class UserStorylineSummariesService implements UserStorylineSummaries {
 
 	private final UserStorylineRepository userStorylines;
 
-	UserStorylineSummariesService(StorylineSummaryRepository summaries, UserStorylineRepository userStorylines) {
+	private final StorylineDirectory storylines;
+
+	UserStorylineSummariesService(StorylineSummaryRepository summaries, UserStorylineRepository userStorylines,
+			StorylineDirectory storylines) {
 		this.summaries = Objects.requireNonNull(summaries, "summaries");
 		this.userStorylines = Objects.requireNonNull(userStorylines, "userStorylines");
+		this.storylines = Objects.requireNonNull(storylines, "storylines");
 	}
 
 	@Override
@@ -66,29 +76,65 @@ class UserStorylineSummariesService implements UserStorylineSummaries {
 
 	@Override
 	@Transactional(readOnly = true)
-	public Map<StorylineId, List<UserStorylineSummaryRef>> ofTops(UserId user, Collection<StorylineId> tops) {
+	public Map<StorylineId, List<UserStorylineSummaryTop>> summariesOf(UserId user, Collection<StorylineId> storylines) {
 		Objects.requireNonNull(user, "user");
-		Set<StorylineId> asked = new HashSet<>(Objects.requireNonNull(tops, "tops"));
-		if (asked.size() > MAX_TOPS) {
-			throw new IllegalArgumentException("꼭대기가 상한보다 많다: " + asked.size());
+		Set<StorylineId> asked = new LinkedHashSet<>(Objects.requireNonNull(storylines, "storylines"));
+		if (asked.size() > MAX_STORYLINES) {
+			throw new IllegalArgumentException("스토리라인이 상한보다 많다: " + asked.size());
 		}
 		if (asked.isEmpty()) {
 			return Map.of();
 		}
-		Map<StorylineId, List<UserStorylineSummaryRef>> found = new HashMap<>();
-		List<UserStorylineSummaryView> byId = shown(user).stream()
-			.sorted(Comparator.comparingLong(view -> view.id().value()))
-			.toList();
-		for (UserStorylineSummaryView view : byId) {
-			UserStorylineSummaryRef ref = new UserStorylineSummaryRef(view.id(), view.title());
-			view.members()
-				.stream()
-				.filter(asked::contains)
-				.forEach(top -> found.computeIfAbsent(top, ignored -> new ArrayList<>()).add(ref));
+		List<StorylineSummary> loaded = this.summaries.load(user);
+		if (loaded.isEmpty()) {
+			return Map.of();
 		}
-		Map<StorylineId, List<UserStorylineSummaryRef>> copied = new HashMap<>();
-		found.forEach((top, refs) -> copied.put(top, List.copyOf(refs)));
-		return Map.copyOf(copied);
+		Map<Long, UserStorylineRow> rows = this.userStorylines.load(user)
+			.stream()
+			.collect(Collectors.toMap(UserStorylineRow::id, row -> row));
+		List<HeldSummary> held = new ArrayList<>();
+		Set<Long> resolving = new LinkedHashSet<>();
+		asked.forEach(id -> resolving.add(id.value()));
+		for (StorylineSummary summary : loaded) {
+			UserStorylineRow row = rows.get(summary.userStorylineId());
+			if (row != null) {
+				held.add(new HeldSummary(summary.userStorylineId(), summary.whole().title(), row.members(), summary.tops()));
+				resolving.addAll(row.members());
+			}
+		}
+		Map<Long, Long> tops = topsOf(resolving);
+		Map<Long, Long> askedTops = new LinkedHashMap<>();
+		asked.forEach(id -> {
+			Long top = tops.get(id.value());
+			if (top != null) {
+				askedTops.put(id.value(), top);
+			}
+		});
+		Map<StorylineId, List<UserStorylineSummaryTop>> found = new LinkedHashMap<>();
+		SummaryHolders.of(askedTops, held, tops)
+			.forEach((id, holders) -> found.put(new StorylineId(id),
+					holders.stream().map(UserStorylineSummariesService::summaryTop).toList()));
+		return Map.copyOf(found);
+	}
+
+	/** 받은 ID 마다 지금 꼭대기 — {@link StorylineDirectory#MAX_TOP_STORYLINES} 씩 묻는다. 지워진 스토리라인은 빠진다 */
+	private Map<Long, Long> topsOf(Set<Long> ids) {
+		List<StorylineId> all = ids.stream().map(StorylineId::new).toList();
+		Map<Long, Long> tops = new HashMap<>();
+		for (int from = 0; from < all.size(); from += StorylineDirectory.MAX_TOP_STORYLINES) {
+			this.storylines
+				.topsOfStorylines(all.subList(from, Math.min(all.size(), from + StorylineDirectory.MAX_TOP_STORYLINES)))
+				.forEach((requested, top) -> tops.put(requested.value(), top.value()));
+		}
+		return tops;
+	}
+
+	private static UserStorylineSummaryTop summaryTop(Holder holder) {
+		StorylineId top = new StorylineId(holder.top());
+		SummaryText text = holder.text();
+		return new UserStorylineSummaryTop(
+				new UserStorylineSummaryRef(new UserStorylineId(holder.userStorylineId()), holder.title()),
+				(text == null) ? TopSummary.without(top) : new TopSummary(top, text.title(), text.summary(), text.recent()));
 	}
 
 	/** 정리를 받은 순서대로 엮는다 — 사용자 스토리라인 행이 없는 정리는 뺀다(읽는 사이 지워진 것) */

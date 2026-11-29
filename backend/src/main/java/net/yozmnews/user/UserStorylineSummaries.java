@@ -17,8 +17,8 @@ import net.yozmnews.storyline.StorylineId;
  */
 public interface UserStorylineSummaries {
 
-	/** {@link #ofTops} 한 번에 묻는 꼭대기 수의 상한 — 정본 */
-	int MAX_TOPS = 100;
+	/** {@link #summariesOf} 한 번에 묻는 스토리라인 수의 상한 — 정본 */
+	int MAX_STORYLINES = 100;
 
 	/** 그 사용자의 정리된 사용자 스토리라인 — 마지막으로 정리한 시각 내림차순, 같으면 ID 순 */
 	List<UserStorylineSummaryView> shown(UserId user);
@@ -27,11 +27,15 @@ public interface UserStorylineSummaries {
 	Optional<UserStorylineSummaryView> find(UserId user, UserStorylineId id);
 
 	/**
-	 * 꼭대기마다 그 꼭대기를 저장한 추적 대상으로 가진 정리된 사용자 스토리라인 모두 — 갈라지기 전 꼭대기는 그 뒤 갈래의 것 여럿이다.
-	 * @param tops 스토리라인 포함 나무의 꼭대기 — {@link #MAX_TOPS} 개까지(같은 것은 하나로 센다)
-	 * @return 꼭대기 → 정리된 사용자 스토리라인(사용자 스토리라인 ID 순, 비지 않음) — 그런 것이 없는 꼭대기는 빠진다. 빈 입력이면 빈 맵
-	 * @throws IllegalArgumentException 꼭대기가 상한보다 많을 때
+	 * 스토리라인마다 그 스토리라인이 든 정리된 사용자 스토리라인과 그 꼭대기의 글 — 그 사용자가 그 스토리라인의 공용 타임라인을 볼 수 있는가의
+	 * 정본이다(user-R143). 받은 스토리라인과 저장한 추적 대상을 모두 {@code storyline} 의 포함 나무 꼭대기로 풀어(합쳐졌으면 남는 쪽, 하위면 그
+	 * 꼭대기) 꼭대기가 같은 것끼리 맞춘다 — 저장한 추적 대상이 그 뒤 합쳐졌거나 새 상위 아래로 들었어도 맞추기를 기다리지 않는다. 갈라지기 전
+	 * 꼭대기는 그 뒤 갈래의 것 여럿이다.
+	 * @param storylines 스토리라인 — 꼭대기가 아니어도 되고 합쳐진 옛 ID 여도 된다. {@link #MAX_STORYLINES} 개까지(같은 것은 하나로 센다)
+	 * @return 받은 ID → 정리된 사용자 스토리라인과 그 꼭대기의 글(사용자 스토리라인 ID 순, 비지 않음) — 그런 것이 없거나 없는 스토리라인이면
+	 *         빠진다. 빈 입력이면 빈 맵
+	 * @throws IllegalArgumentException 서로 다른 스토리라인이 상한보다 많을 때
 	 */
-	Map<StorylineId, List<UserStorylineSummaryRef>> ofTops(UserId user, Collection<StorylineId> tops);
+	Map<StorylineId, List<UserStorylineSummaryTop>> summariesOf(UserId user, Collection<StorylineId> storylines);
 
 }

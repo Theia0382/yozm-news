@@ -18,6 +18,7 @@ import net.yozmnews.user.UserStorylineFixtures;
 import net.yozmnews.user.UserStorylineId;
 import net.yozmnews.user.UserStorylineSummaries;
 import net.yozmnews.user.UserStorylineSummaryRef;
+import net.yozmnews.user.UserStorylineSummaryTop;
 import net.yozmnews.user.UserStorylineSummaryView;
 import net.yozmnews.user.domain.summary.StorylineSummary;
 import net.yozmnews.user.domain.summary.StorylineSummaryRepository;
@@ -139,66 +140,108 @@ class UserStorylineSummariesServiceTests {
 
 	@Test
 	void aRemovedSummaryIsNoLongerShown() {
-		long id = userStoryline(this.alice, Set.of(11L), false);
-		summarize(id, "전체", Map.of(11L, new SummaryText("가", "요약", "최근")), FIRST, FIRST);
+		long s11 = storyline();
+		long id = userStoryline(this.alice, Set.of(s11), false);
+		summarize(id, "전체", Map.of(s11, new SummaryText("가", "요약", "최근")), FIRST, FIRST);
 		assertThat(this.directory.shown(this.alice)).hasSize(1);
 
 		this.transaction.executeWithoutResult(status -> this.summaries.delete(id));
 
 		assertThat(this.directory.shown(this.alice)).isEmpty();
 		assertThat(this.directory.find(this.alice, new UserStorylineId(id))).isEmpty();
-		assertThat(this.directory.ofTops(this.alice, List.of(new StorylineId(11)))).isEmpty();
+		assertThat(this.directory.summariesOf(this.alice, List.of(new StorylineId(s11)))).isEmpty();
 	}
 
 	@Test
 	void anotherUsersSummariesAreNeverGiven() {
-		long alices = userStoryline(this.alice, Set.of(11L), false);
-		long bobs = userStoryline(this.bob, Set.of(11L, 21L), false);
-		summarize(alices, "앨리스", Map.of(11L, new SummaryText("가", "요약", "최근")), FIRST, FIRST);
-		summarize(bobs, "밥", Map.of(11L, new SummaryText("나", "요약", "최근"), 21L, new SummaryText("다", "요약", "최근")),
+		long s11 = storyline();
+		long s21 = storyline();
+		long alices = userStoryline(this.alice, Set.of(s11), false);
+		long bobs = userStoryline(this.bob, Set.of(s11, s21), false);
+		summarize(alices, "앨리스", Map.of(s11, new SummaryText("가", "요약", "최근")), FIRST, FIRST);
+		summarize(bobs, "밥", Map.of(s11, new SummaryText("나", "요약", "최근"), s21, new SummaryText("다", "요약", "최근")),
 				FIRST, FIRST);
 
 		assertThat(this.directory.shown(this.alice)).extracting(UserStorylineSummaryView::id)
 			.containsExactly(new UserStorylineId(alices));
 		assertThat(this.directory.find(this.alice, new UserStorylineId(bobs))).isEmpty();
-		assertThat(this.directory.ofTops(this.alice, List.of(new StorylineId(11), new StorylineId(21))))
-			.isEqualTo(Map.of(new StorylineId(11),
-					List.of(new UserStorylineSummaryRef(new UserStorylineId(alices), "앨리스 제목"))));
+		assertThat(this.directory.summariesOf(this.alice, List.of(new StorylineId(s11), new StorylineId(s21))))
+			.isEqualTo(Map.of(new StorylineId(s11),
+					List.of(held(alices, "앨리스 제목", new TopSummary(new StorylineId(s11), "가", "요약", "최근")))));
 	}
 
 	@Test
-	void topsAreMappedToTheSummarizedUserStorylineThatTracksThem() {
-		long two = userStoryline(this.alice, Set.of(11L, 12L), false);
-		long one = userStoryline(this.alice, Set.of(21L), false);
-		userStoryline(this.alice, Set.of(31L), true);
-		summarize(two, "둘", Map.of(11L, new SummaryText("가", "요약", "최근"), 12L, SummaryText.NONE), FIRST, FIRST);
-		summarize(one, "하나", Map.of(21L, new SummaryText("나", "요약", "최근")), FIRST, FIRST);
+	void storylinesAreMappedToTheSummarizedUserStorylineThatTracksThem() {
+		long s11 = storyline();
+		long s12 = storyline();
+		long s21 = storyline();
+		long s31 = storyline();
+		long two = userStoryline(this.alice, Set.of(s11, s12), false);
+		long one = userStoryline(this.alice, Set.of(s21), false);
+		userStoryline(this.alice, Set.of(s31), true);
+		summarize(two, "둘", Map.of(s11, new SummaryText("가", "요약", "최근"), s12, SummaryText.NONE), FIRST, FIRST);
+		summarize(one, "하나", Map.of(s21, new SummaryText("나", "요약", "최근")), FIRST, FIRST);
 
-		assertThat(this.directory.ofTops(this.alice,
-				List.of(new StorylineId(12), new StorylineId(21), new StorylineId(31), new StorylineId(99), new StorylineId(12))))
-			.isEqualTo(Map.of(new StorylineId(12), List.of(new UserStorylineSummaryRef(new UserStorylineId(two), "둘 제목")),
-					new StorylineId(21), List.of(new UserStorylineSummaryRef(new UserStorylineId(one), "하나 제목"))));
-		assertThat(this.directory.ofTops(this.alice, List.of())).isEmpty();
+		// 정리 없는 추적 흐름(s31)과 없는 스토리라인(999999999)은 빠진다. 글 없는 꼭대기(s12)는 세 칸이 null 이다
+		assertThat(this.directory.summariesOf(this.alice, List.of(new StorylineId(s12), new StorylineId(s21),
+				new StorylineId(s31), new StorylineId(999_999_999L), new StorylineId(s12))))
+			.isEqualTo(Map.of(new StorylineId(s12),
+					List.of(held(two, "둘 제목", new TopSummary(new StorylineId(s12), null, null, null))),
+					new StorylineId(s21),
+					List.of(held(one, "하나 제목", new TopSummary(new StorylineId(s21), "나", "요약", "최근")))));
+		assertThat(this.directory.summariesOf(this.alice, List.of())).isEmpty();
 	}
 
 	@Test
 	void aTopBeforeAForkIsMappedToEverySummarizedUserStorylineHoldingIt() {
-		// 갈라지기 전 꼭대기 11 이 두 갈래의 추적 대상에 함께 든다 — 마지막 정리 시각은 뒤 개체가 늦다(shown 은 뒤 개체가 먼저)
-		long first = userStoryline(this.alice, Set.of(11L, 12L), false);
-		long second = userStoryline(this.alice, Set.of(11L, 13L), false);
-		summarize(first, "왼쪽", Map.of(11L, SummaryText.NONE, 12L, SummaryText.NONE), FIRST, FIRST);
-		summarize(second, "오른쪽", Map.of(11L, SummaryText.NONE, 13L, SummaryText.NONE), FIRST, LATER);
+		long s11 = storyline();
+		long s12 = storyline();
+		long s13 = storyline();
+		// 갈라지기 전 꼭대기 s11 이 두 갈래의 추적 대상에 함께 든다 — 마지막 정리 시각은 뒤 개체가 늦다(shown 은 뒤 개체가 먼저)
+		long first = userStoryline(this.alice, Set.of(s11, s12), false);
+		long second = userStoryline(this.alice, Set.of(s11, s13), false);
+		summarize(first, "왼쪽", Map.of(s11, new SummaryText("왼앞", "요약", "최근"), s12, SummaryText.NONE), FIRST, FIRST);
+		summarize(second, "오른쪽", Map.of(s11, new SummaryText("오른앞", "요약", "최근"), s13, SummaryText.NONE), FIRST,
+				LATER);
 
-		// 사용자 스토리라인 ID 순 — 마지막 정리 시각 순(shown)이 아니다
-		assertThat(this.directory.ofTops(this.alice, List.of(new StorylineId(11), new StorylineId(13))))
-			.isEqualTo(Map.of(new StorylineId(11),
-					List.of(new UserStorylineSummaryRef(new UserStorylineId(first), "왼쪽 제목"),
-							new UserStorylineSummaryRef(new UserStorylineId(second), "오른쪽 제목")),
-					new StorylineId(13), List.of(new UserStorylineSummaryRef(new UserStorylineId(second), "오른쪽 제목"))));
+		// 사용자 스토리라인 ID 순 — 마지막 정리 시각 순(shown)이 아니다. 같은 꼭대기도 정리마다 제 글을 낸다
+		assertThat(this.directory.summariesOf(this.alice, List.of(new StorylineId(s11), new StorylineId(s13))))
+			.isEqualTo(Map.of(new StorylineId(s11),
+					List.of(held(first, "왼쪽 제목", new TopSummary(new StorylineId(s11), "왼앞", "요약", "최근")),
+							held(second, "오른쪽 제목", new TopSummary(new StorylineId(s11), "오른앞", "요약", "최근"))),
+					new StorylineId(s13),
+					List.of(held(second, "오른쪽 제목", new TopSummary(new StorylineId(s13), null, null, null)))));
 	}
 
 	@Test
-	void moreThanAHundredTopsAreRefused() {
+	void storylinesAreMatchedThroughTheirCurrentTopsWithoutWaitingForReconciliation() {
+		long top = storyline();
+		long child = storyline();
+		long merged = storyline();
+		long parent = storyline();
+		long unrelated = storyline();
+		long id = userStoryline(this.alice, Set.of(top), false);
+		summarize(id, "흐름", Map.of(top, new SummaryText("갈래", "요약", "최근")), FIRST, FIRST);
+		// 정리 뒤에 저장한 꼭대기 top 이 새 상위 parent 아래로 들고, top 아래에 child, top 으로 합쳐진 merged 가 생겼다 — 저장 행은 그대로다
+		UserStorylineFixtures.contains(this.jdbc, parent, top);
+		UserStorylineFixtures.contains(this.jdbc, top, child);
+		UserStorylineFixtures.merge(this.jdbc, merged, top);
+
+		Map<StorylineId, List<UserStorylineSummaryTop>> found = this.directory.summariesOf(this.alice,
+				List.of(new StorylineId(parent), new StorylineId(top), new StorylineId(child), new StorylineId(merged),
+						new StorylineId(unrelated)));
+
+		// 넷 모두 지금 꼭대기 parent 로 풀려 그 흐름에 든다. 글은 지금 꼭대기가 parent 인 저장 추적 대상 top 의 글이다
+		UserStorylineSummaryTop expected = held(id, "흐름 제목",
+				new TopSummary(new StorylineId(parent), "갈래", "요약", "최근"));
+		assertThat(found).isEqualTo(Map.of(new StorylineId(parent), List.of(expected), new StorylineId(top),
+				List.of(expected), new StorylineId(child), List.of(expected), new StorylineId(merged), List.of(expected)));
+		// 대조 — 그 흐름과 무관한 스토리라인은 빠진다
+		assertThat(found).doesNotContainKey(new StorylineId(unrelated));
+	}
+
+	@Test
+	void moreThanAHundredStorylinesAreRefused() {
 		List<StorylineId> hundred = new ArrayList<>();
 		for (long id = 1; id <= 100; id++) {
 			hundred.add(new StorylineId(id));
@@ -206,22 +249,31 @@ class UserStorylineSummariesServiceTests {
 		List<StorylineId> over = new ArrayList<>(hundred);
 		over.add(new StorylineId(101));
 
-		assertThat(this.directory.ofTops(this.alice, hundred)).isEmpty();
-		assertThatIllegalArgumentException().isThrownBy(() -> this.directory.ofTops(this.alice, over));
+		assertThat(this.directory.summariesOf(this.alice, hundred)).isEmpty();
+		assertThatIllegalArgumentException().isThrownBy(() -> this.directory.summariesOf(this.alice, over));
 	}
 
 	@Test
 	void readingWritesNothing() {
-		long id = userStoryline(this.alice, Set.of(11L), false);
-		summarize(id, "전체", Map.of(11L, new SummaryText("가", "요약", "최근")), FIRST, FIRST);
+		long s11 = storyline();
+		long id = userStoryline(this.alice, Set.of(s11), false);
+		summarize(id, "전체", Map.of(s11, new SummaryText("가", "요약", "최근")), FIRST, FIRST);
 		String before = rows();
 
 		this.directory.shown(this.alice);
 		this.directory.find(this.alice, new UserStorylineId(id));
-		this.directory.ofTops(this.alice, List.of(new StorylineId(11)));
+		this.directory.summariesOf(this.alice, List.of(new StorylineId(s11)));
 
 		assertThat(rows()).isEqualTo(before);
 		assertThat(this.jdbc.sql("select count(*) from user_settings").query(Integer.class).single()).isZero();
+	}
+
+	private long storyline() {
+		return UserStorylineFixtures.storyline(this.jdbc, FIRST);
+	}
+
+	private static UserStorylineSummaryTop held(long userStorylineId, String title, TopSummary top) {
+		return new UserStorylineSummaryTop(new UserStorylineSummaryRef(new UserStorylineId(userStorylineId), title), top);
 	}
 
 	private long userStoryline(UserId user, Set<Long> members, boolean tracked) {

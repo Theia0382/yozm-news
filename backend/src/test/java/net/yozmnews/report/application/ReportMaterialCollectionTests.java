@@ -69,7 +69,7 @@ import net.yozmnews.user.TopicSubscription;
 import net.yozmnews.user.UserStorylineDirectory;
 import net.yozmnews.user.UserStorylineId;
 import net.yozmnews.user.UserStorylineSummaries;
-import net.yozmnews.user.UserStorylineSummaryRef;
+import net.yozmnews.user.UserStorylineSummaryTop;
 import net.yozmnews.user.UserStorylineSummaryView;
 import net.yozmnews.user.UserStorylineView;
 import org.junit.jupiter.api.AfterEach;
@@ -480,9 +480,9 @@ class ReportMaterialCollectionTests {
 		}
 
 		@Override
-		public Map<StorylineId, List<UserStorylineSummaryRef>> ofTops(UserId user,
-				java.util.Collection<StorylineId> tops) {
-			throw new UnsupportedOperationException("재료 조립은 꼭대기로 정리를 찾지 않는다");
+		public Map<StorylineId, List<UserStorylineSummaryTop>> summariesOf(UserId user,
+				java.util.Collection<StorylineId> storylines) {
+			throw new UnsupportedOperationException("재료 조립은 스토리라인으로 정리를 찾지 않는다");
 		}
 
 	}
