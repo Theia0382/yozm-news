@@ -20,6 +20,7 @@ import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.storyline.StorylinePage;
 import net.yozmnews.storyline.StorylineRelationView;
 import net.yozmnews.storyline.StorylineView;
+import net.yozmnews.storyline.TopLinks;
 import net.yozmnews.storyline.UnlinkedEvents;
 import org.jspecify.annotations.Nullable;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -92,6 +93,11 @@ class FakeStorylineDirectory implements StorylineDirectory {
 	@Override
 	public Map<StorylineId, Set<StorylineId>> continuationsOf(Collection<StorylineId> storylines) {
 		throw new UnsupportedOperationException("운영자 API 는 스토리라인의 이어짐을 읽지 않는다");
+	}
+
+	@Override
+	public Map<StorylineId, TopLinks> topLinksOf(Collection<StorylineId> storylines) {
+		throw new UnsupportedOperationException("운영자 API 는 스토리라인의 꼭대기 고리를 읽지 않는다");
 	}
 
 	@Override

@@ -86,6 +86,15 @@ public interface StorylineDirectory {
 	Map<StorylineId, Set<StorylineId>> continuationsOf(Collection<StorylineId> storylines);
 
 	/**
+	 * 스토리라인마다 그 포함 나무의 꼭대기 · 그 꼭대기에서 이어짐으로 바로 뒤에 오는 꼭대기 · 그 나무의 하위 수(storyline-R145). 이어짐의 두 끝은
+	 * 포함 나무의 꼭대기로 올려 보고 한 나무 안의 고리는 버린다(storyline-R102 와 같은 올림). 한 걸음만 낸다 — 끝까지 닿는 꼭대기는
+	 * {@link #continuationsOf} 가 낸다. 합쳐진 스토리라인(storyline-R18)이면 남는 스토리라인의 것이다.
+	 * @return 받은 스토리라인 ID → 꼭대기와 고리. 없는 스토리라인(지웠거나 처음부터 없는 ID)은 빠진다. 빈 입력이면 빈 맵
+	 * @throws IllegalArgumentException 서로 다른 스토리라인이 {@link #MAX_TOP_STORYLINES} 를 넘을 때
+	 */
+	Map<StorylineId, TopLinks> topLinksOf(Collection<StorylineId> storylines);
+
+	/**
 	 * 기간의 스토리라인(닫은 사건 집합에 조회 기간 안 기사가 있는 사건이 하나라도 있는, 합쳐지지 않은 스토리라인) — 직접 소속의 마지막 기사 시각
 	 * 내림차순, 스토리라인 ID 내림차순(storyline-R22). 집계 · 큰 여부는 이 기간 · 지금 기준이고 닫은 사건 집합으로 센다. 쪽 사이에 마지막
 	 * 기사 시각이 바뀐 스토리라인은 건너뛰거나 다시 나올 수 있다.

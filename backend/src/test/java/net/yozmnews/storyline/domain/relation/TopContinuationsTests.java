@@ -10,10 +10,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 
 /**
- * 스토리라인마다 그 꼭대기에서 이어짐을 앞 → 뒤로 따라 닿는 꼭대기.
+ * 스토리라인마다 그 꼭대기에서 이어짐을 앞 → 뒤로 따라 닿는 꼭대기와 꼭대기 사이의 한 걸음 이어짐.
  * <p>
  * 지키는 규칙: 이어짐의 꼭대기 단위 닫힘(docs/specs/storyline.md §5) · storyline-R37(꼭대기) · storyline-R38(이어짐으로 닿는 꼭대기) ·
- * storyline-R25(순환 금지는 같은 종류의 원래 스토리라인 사이에서만)
+ * storyline-R25(순환 금지는 같은 종류의 원래 스토리라인 사이에서만) · storyline-R145(한 걸음 뒤 꼭대기)
  */
 class TopContinuationsTests {
 
@@ -27,6 +27,21 @@ class TopContinuationsTests {
 
 		// 앞에서는 끝까지 닿고, 뒤에서는 앞으로 돌아가지 않는다
 		assertThat(reached).containsExactlyInAnyOrderEntriesOf(Map.of(1L, Set.of(2L, 3L), 2L, Set.of(3L), 3L, Set.of()));
+	}
+
+	@Test
+	void nextTopsAreOneStepBetweenTopsWithoutLinksInsideOneTree() {
+		// 1 ⊃ 11 · 1 ⊃ 12, 11 → 12(한 나무 안), 11 → 2, 2 → 3, 1 → 3, 4 는 관계가 없다
+		RelationGraph graph = new RelationGraph(List.of(new Relation(1, 11, RelationKind.CONTAINS),
+				new Relation(1, 12, RelationKind.CONTAINS), new Relation(11, 12, RelationKind.FOLLOWS),
+				new Relation(11, 2, RelationKind.FOLLOWS), new Relation(2, 3, RelationKind.FOLLOWS),
+				new Relation(1, 3, RelationKind.FOLLOWS)));
+
+		Map<Long, Set<Long>> next = TopContinuations.nextTops(graph);
+
+		// 하위 끝(11)의 이어짐은 꼭대기(1)로 오르고, 1 → 3 은 2 를 거친 길과 따로 남는다. 2 에서 3 너머로는 가지 않는다
+		// 대조 — 뒤 꼭대기가 없는 3 · 관계가 없는 4 와 하위 11 · 12 는 키가 아니다
+		assertThat(next).containsExactlyInAnyOrderEntriesOf(Map.of(1L, Set.of(2L, 3L), 2L, Set.of(3L)));
 	}
 
 	@Test

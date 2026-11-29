@@ -31,6 +31,7 @@ import net.yozmnews.storyline.StorylinePage;
 import net.yozmnews.storyline.StorylineRelationView;
 import net.yozmnews.storyline.StorylineSummary;
 import net.yozmnews.storyline.StorylineView;
+import net.yozmnews.storyline.TopLinks;
 import net.yozmnews.storyline.UnlinkedEvents;
 import net.yozmnews.storyline.domain.big.BigBasis;
 import net.yozmnews.storyline.domain.big.BigStorylineCriteriaRepository;
@@ -209,6 +210,35 @@ class StorylineDirectoryService implements StorylineDirectory {
 		found.forEach((requested, stored) -> continuations.put(new StorylineId(requested),
 				reached.get(stored.id()).stream().map(StorylineId::new).collect(Collectors.toUnmodifiableSet())));
 		return continuations;
+	}
+
+	@Override
+	public Map<StorylineId, TopLinks> topLinksOf(Collection<StorylineId> storylines) {
+		Objects.requireNonNull(storylines, "storylines");
+		Set<StorylineId> distinct = new LinkedHashSet<>(storylines);
+		if (distinct.size() > MAX_TOP_STORYLINES) {
+			throw new IllegalArgumentException(
+					"스토리라인 꼭대기 고리 조회는 한 번에 스토리라인 " + MAX_TOP_STORYLINES + " 개까지다: " + distinct.size());
+		}
+		if (distinct.isEmpty()) {
+			return Map.of();
+		}
+		// 합쳐진 스토리라인은 남는 행으로 풀린다 — 키는 받은 ID 다
+		Map<Long, StoredStoryline> found = this.storylines.findAll(distinct.stream().map(StorylineId::value).toList());
+		if (found.isEmpty()) {
+			return Map.of();
+		}
+		RelationGraph graph = graph();
+		Map<Long, Set<Long>> next = TopContinuations.nextTops(graph);
+		Map<StorylineId, TopLinks> links = new LinkedHashMap<>();
+		found.forEach((requested, stored) -> {
+			long top = StorylineTops.rootOf(stored.id(), graph);
+			links.put(new StorylineId(requested),
+					new TopLinks(new StorylineId(top),
+							next.getOrDefault(top, Set.of()).stream().map(StorylineId::new).collect(Collectors.toSet()),
+							graph.descendants(top).size()));
+		});
+		return links;
 	}
 
 	@Override

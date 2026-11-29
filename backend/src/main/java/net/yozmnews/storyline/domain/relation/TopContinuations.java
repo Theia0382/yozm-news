@@ -29,7 +29,7 @@ public final class TopContinuations {
 	public static Map<Long, Set<Long>> of(Collection<Long> storylineIds, RelationGraph graph) {
 		Objects.requireNonNull(storylineIds, "storylineIds");
 		Objects.requireNonNull(graph, "graph");
-		Map<Long, Set<Long>> later = laterTops(graph);
+		Map<Long, Set<Long>> later = nextTops(graph);
 		Map<Long, Set<Long>> reached = new LinkedHashMap<>();
 		Map<Long, Set<Long>> ofTop = new HashMap<>();
 		for (long storylineId : storylineIds) {
@@ -39,8 +39,13 @@ public final class TopContinuations {
 		return reached;
 	}
 
-	/** 꼭대기 → 이어짐으로 바로 뒤에 오는 꼭대기 — 두 끝을 꼭대기로 올리고 자기 고리는 버린다 */
-	private static Map<Long, Set<Long>> laterTops(RelationGraph graph) {
+	/**
+	 * 꼭대기 → 이어짐으로 바로 뒤에 오는 꼭대기 — 정본 · storyline-R102 · storyline-R145. 두 끝을 꼭대기로 올리고 자기 고리는 버린다. 닿는 꼭대기({@link #of})와
+	 * 꼭대기의 한 걸음 고리({@code StorylineDirectory.topLinksOf})가 함께 쓴다.
+	 * @return 뒤 꼭대기가 있는 꼭대기만 키로 든다
+	 */
+	public static Map<Long, Set<Long>> nextTops(RelationGraph graph) {
+		Objects.requireNonNull(graph, "graph");
 		Map<Long, Set<Long>> later = new HashMap<>();
 		Map<Long, Long> roots = new HashMap<>();
 		for (Relation relation : graph.relations()) {
