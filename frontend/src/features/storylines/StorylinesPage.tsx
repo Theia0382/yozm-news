@@ -5,6 +5,7 @@ import {
   useTrackingView,
 } from "@/features/storylines/subscriptionQueries";
 import {
+  CARD_DETAILS,
   LOAD_FAILED,
   NO_USER_STORYLINES,
   STORYLINES_INTRO,
@@ -25,7 +26,8 @@ import { NARROW_WIDTH, PAGE_FRAME } from "@/shared/ui/widths";
 
 /**
  * 사건 흐름 탭 — 그 사용자의 정리된 사용자 스토리라인만 마지막으로 정리한 순으로 보인다. 정리가 없는 사용자 스토리라인은 보이지 않는다. 카드마다
- * 흐름 추적 버튼이 있고, 추적 상태는 보이는 카드 전부를 한 번에 읽는다(docs/specs/reader.md · docs/specs/user.md user-R52)
+ * 흐름 추적 버튼이 있고, 추적 상태는 보이는 카드 전부를 한 번에 읽는다. 카드는 접힌 채로 시작하고 카드마다 펼쳐 흐름 요약 · 최근 전개를 본다. 화면을
+ * 새로 열면 다시 모두 접힌다(docs/specs/web.md web-R12 · docs/specs/reader.md · docs/specs/user.md user-R52)
  */
 export function StorylinesPage() {
   const list = useUserStorylines();
@@ -83,15 +85,23 @@ function UserStorylineCardItem({
         </h2>
         <SubscribeButton storylineId={card.storylineId} tracking={tracking} />
       </div>
-      <p className="break-words">{card.summary}</p>
-      <p className="text-sm break-words">
-        <span className="font-medium">{summaryHeadings.recent}</span>{" "}
-        {card.recent}
-      </p>
       <p className="text-sm text-muted-foreground tabular-nums">
         {summarizedAt(card.updatedAt)}
         {card.topCount > 1 && ` · ${partCount(card.topCount)}`}
       </p>
+      {/* 제목 링크 · 흐름 추적 버튼은 summary 밖에 둔다 — summary 는 펼치기 조작 자체라 그 안에 둔 조작은 조작 안의 조작이 된다 */}
+      <details className="text-sm">
+        <summary className="cursor-pointer text-muted-foreground select-none">
+          {CARD_DETAILS}
+        </summary>
+        <div className="mt-2 space-y-2">
+          <p className="text-base break-words">{card.summary}</p>
+          <p className="break-words">
+            <span className="font-bold">{summaryHeadings.recent}</span>{" "}
+            {card.recent}
+          </p>
+        </div>
+      </details>
     </article>
   );
 }
