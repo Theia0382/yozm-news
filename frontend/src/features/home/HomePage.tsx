@@ -47,9 +47,9 @@ import {
   STORYLINES_PATH,
   STORYLINES_TITLE,
   summarizedAt,
-  summaryHeadings,
   userStorylinePath,
 } from "@/features/storylines/storylineTexts";
+import { RecentLabel } from "@/features/storylines/RecentLabel";
 import { useUserStorylines } from "@/features/storylines/userStorylineQueries";
 import { NARROW_WIDTH, PAGE_FRAME } from "@/shared/ui/widths";
 
@@ -259,8 +259,7 @@ function UserStorylinesCard() {
                 </Link>
               </p>
               <p className="text-sm break-words">
-                <span className="font-medium">{summaryHeadings.recent}</span>{" "}
-                {card.recent}
+                <RecentLabel /> {card.recent}
               </p>
               <p className="text-sm text-muted-foreground tabular-nums">
                 {summarizedAt(card.updatedAt)}

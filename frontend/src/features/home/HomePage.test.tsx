@@ -120,6 +120,8 @@ describe("HomePage", () => {
       await flows.findByRole("link", { name: "의대 정원 갈등" }),
     ).toHaveAttribute("href", "/user-storylines/3");
     expect(flows.getByText("협의체가 다시 열렸다.")).toBeInTheDocument();
+    // 최근 전개 이름표는 흐린 글씨로 글과 갈라 보인다
+    expect(flows.getByText("최근 전개")).toHaveClass("text-muted-foreground");
     expect(flows.getByRole("link", { name: "사건 흐름 전체" })).toHaveAttribute(
       "href",
       "/storylines",
