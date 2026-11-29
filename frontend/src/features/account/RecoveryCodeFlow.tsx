@@ -1,5 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { RecoveryCodeNotice } from "@/features/account/RecoveryCodeNotice";
+import { HOME_PATH } from "@/features/home/homeTexts";
 import { useEnterSignedIn } from "@/features/session/useEnterSignedIn";
 
 type RecoveryCodeFlowProps = {
@@ -15,7 +16,7 @@ type RecoveryCodeFlowProps = {
  */
 export function RecoveryCodeFlow({
   children,
-  to = "/",
+  to = HOME_PATH,
 }: RecoveryCodeFlowProps) {
   const enterSignedIn = useEnterSignedIn();
   const [code, setCode] = useState<string | null>(null);

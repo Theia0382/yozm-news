@@ -9,7 +9,7 @@ import {
   useRequestDigest,
 } from "@/features/digests/digestQueries";
 import { DigestDayView } from "@/features/digests/DigestDayView";
-import { TopicSuggestionCard } from "@/features/digests/TopicSuggestionCard";
+import { TodayNote } from "@/features/digests/TodayNote";
 import {
   BUSY_TEXT,
   DIGEST_DATES_TITLE,
@@ -17,7 +17,6 @@ import {
   DIGESTS_PATH,
   IN_PROGRESS_REFUSED,
   LOAD_FAILED,
-  NOT_YET_TODAY,
   NO_DIGEST_YET,
   NO_USABLE_MODEL_TEXT,
   REGENERATE_KEEPS_TEXT,
@@ -31,15 +30,9 @@ import {
   digestPath,
   remainingText,
   requestTitle,
-  scheduledTodayText,
   skipsScheduleText,
 } from "@/features/digests/digestTexts";
-import { clockIn, zoneLabel } from "@/features/digests/todaySchedule";
-import { useInterestTags } from "@/features/interests/interestQueries";
-import {
-  INTERESTS_PATH,
-  NO_TOPIC_TEXT,
-} from "@/features/interests/interestTexts";
+import { clockIn } from "@/features/digests/todaySchedule";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -53,15 +46,11 @@ import { Button } from "@/shared/ui/button";
 import { NARROW_WIDTH, PAGE_FRAME } from "@/shared/ui/widths";
 
 /**
- * 홈 — 가장 늦은 날짜의 다이제스트와 수동 생성(docs/specs/reader.md reader-R9 · R11). 그 날짜가 오늘이 아니면 서버가 정한 오늘 일정 생성
- * 시각으로 오늘 다이제스트를 언제 만드는지 알리고(ADR-0237), 구독한 주제가 없으면 관심 설정으로 안내한다(docs/specs/user.md user-R43). 구독
- * 제안이 있으면 그 아래에 권한다(reader-R12).
+ * 다이제스트 홈(`/today`) — 가장 늦은 날짜의 다이제스트와 수동 생성(docs/specs/reader.md reader-R9 · R11). 그 날짜가 오늘이 아니면 서버가
+ * 정한 오늘 일정 생성 시각으로 오늘 다이제스트를 언제 만드는지 알린다(ADR-0237).
  */
 export function DigestHomePage() {
   const home = useDigestHome();
-  const tags = useInterestTags();
-  const noTopic =
-    tags.data !== undefined && tags.data.preferences.topics.length === 0;
   return (
     <section className={`${PAGE_FRAME} ${NARROW_WIDTH} space-y-6`}>
       <header className="flex flex-wrap items-baseline justify-between gap-2">
@@ -72,15 +61,6 @@ export function DigestHomePage() {
           {DIGEST_DATES_TITLE}
         </Link>
       </header>
-      {noTopic && (
-        <p role="note">
-          {NO_TOPIC_TEXT}{" "}
-          <Link to={INTERESTS_PATH} className="underline">
-            관심 설정으로 가기
-          </Link>
-        </p>
-      )}
-      <TopicSuggestionCard />
       {home.isPending && <p className="text-muted-foreground">불러오는 중…</p>}
       {home.isError && <p role="alert">{LOAD_FAILED}</p>}
       {home.data && (
@@ -127,30 +107,9 @@ function TodayControls({
     status.scheduledAt === null
       ? null
       : clockIn(status.scheduledAt, status.timezone);
-  const noToday = day === null || day.date < status.today;
   return (
     <div className="space-y-2">
-      {!status.usableModel ? (
-        <p role="note">
-          {NO_USABLE_MODEL_TEXT}{" "}
-          <Link to="/keys" className="underline">
-            LLM 키
-          </Link>{" "}
-          ·{" "}
-          <Link to={INTERESTS_PATH} className="underline">
-            관심 설정
-          </Link>
-        </p>
-      ) : (
-        noToday &&
-        !status.inProgress && (
-          <p role="note">
-            {time !== null
-              ? scheduledTodayText(time, zoneLabel(status.timezone))
-              : NOT_YET_TODAY}
-          </p>
-        )
-      )}
+      <TodayNote status={status} day={day} />
       <RequestButton
         status={status}
         targetShown={
@@ -169,7 +128,7 @@ function TodayControls({
  * 수동 생성 — 확인 창 뒤 요청한다(docs/specs/reader.md reader-R11). 쓸 모델이 없거나 만드는 중이거나 오늘 횟수를 다 썼으면 누를 수 없다.
  * @param targetShown 대상 날짜에 보이는 다이제스트가 있는가 — 다시 만드는 동안 그것이 보인다
  * @param skipsAt 지금 새로 만들면 빠지는 오늘 일정 생성 시각 — 없으면 undefined
- * @param busyElsewhere 만드는 중인 다이제스트가 홈에 보이는 날짜의 것이 아니다 — 버튼이 꺼진 까닭을 따로 알린다
+ * @param busyElsewhere 만드는 중인 다이제스트가 다이제스트 홈에 보이는 날짜의 것이 아니다 — 버튼이 꺼진 까닭을 따로 알린다
  */
 function RequestButton({
   status,

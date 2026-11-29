@@ -42,7 +42,8 @@ export class DigestRequestError extends Error {
 }
 
 /**
- * 조회를 다시 물을지 — 키 관문의 403(LLM 키 없음)은 다시 묻지 않고, 그 밖의 실패는 세 번까지 다시 묻는다. 홈과 구독 제안의 조회가 함께 쓴다
+ * 조회를 다시 물을지 — 키 관문의 403(LLM 키 없음)은 다시 묻지 않고, 그 밖의 실패는 세 번까지 다시 묻는다. 다이제스트 홈 조회와 구독
+ * 제안 조회가 함께 쓴다
  */
 export function retryUnlessKeyRequired(
   failureCount: number,
@@ -66,8 +67,9 @@ export function isRunning(status: DigestStatus): boolean {
 }
 
 /**
- * 홈 — 가장 늦은 날짜와 수동 생성 상태. 만드는 중이면 끝날 때까지 다시 읽는다. 403(LLM 키 없음)은 다시 묻지 않는다 — 알림 화면도 이 조회로
- * 해결되지 않은 마지막 실패를 읽는데, 키가 없는 사용자에게 기본 재시도를 돌리지 않는다
+ * 다이제스트 홈 — 가장 늦은 날짜와 수동 생성 상태. 다이제스트 홈 · 홈의 오늘 다이제스트 카드가 함께 쓴다. 만드는 중이면 끝날 때까지 다시
+ * 읽는다. 403(LLM 키 없음)은 다시 묻지 않는다 — 알림 화면도 이 조회로 해결되지 않은 마지막 실패를 읽는데, 키가 없는 사용자에게 기본
+ * 재시도를 돌리지 않는다
  */
 export function useDigestHome() {
   const client = useApiClient();

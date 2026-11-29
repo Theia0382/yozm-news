@@ -21,7 +21,7 @@ import { Button } from "@/shared/ui/button";
 /**
  * 홈의 구독 제안 — 구독하지 않은 주제 가운데 관심이 기준을 넘은 것을 권한다(docs/specs/reader.md reader-R12). 수락은 태그 선호 저장, 거절은
  * 거절 처리기로 보내고 어느 쪽이든 제안을 다시 읽는다 — 거절할 때 체계 버전이 바뀌었으면 선호도 다시 읽는다. 제안이 없거나 읽지 못하면 그리지
- * 않는다 — 홈의 다이제스트를 막지 않는다
+ * 않는다 — 홈의 다른 카드를 막지 않는다
  */
 export function TopicSuggestionCard() {
   const suggestions = useTopicSuggestions();

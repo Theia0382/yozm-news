@@ -1,6 +1,6 @@
 // 로그인 뒤 돌아갈 주소 — 같은 오리진의 경로만 받는다(열린 리다이렉트 방지). 아니면 첫 화면.
 
-const HOME = "/";
+import { HOME_PATH } from "@/features/home/homeTexts";
 
 const LOGIN = "/login";
 
@@ -12,16 +12,16 @@ export function safeNext(raw: string | null, origin: string): string {
     raw.startsWith("//") ||
     raw.startsWith("/\\")
   ) {
-    return HOME;
+    return HOME_PATH;
   }
   let url: URL;
   try {
     url = new URL(raw, origin);
   } catch {
-    return HOME;
+    return HOME_PATH;
   }
   if (url.origin !== origin || url.pathname === LOGIN) {
-    return HOME;
+    return HOME_PATH;
   }
   return url.pathname + url.search + url.hash;
 }

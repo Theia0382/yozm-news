@@ -63,8 +63,8 @@ export function DigestDayView({ day }: { day: DigestDay }) {
   );
 }
 
-/** 가장 최근 시도의 상태 — 보이는 다이제스트와 다르면 그 시도가 어떻게 됐는지 알린다 */
-function AttemptNotice({
+/** 가장 최근 시도의 상태 — 보이는 다이제스트와 다르면 그 시도가 어떻게 됐는지 알린다. 홈의 오늘 다이제스트 카드도 쓴다 */
+export function AttemptNotice({
   shown,
   latest,
 }: {

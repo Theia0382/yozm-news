@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
@@ -115,6 +115,23 @@ describe("RequireSignIn", () => {
       "href",
       "/settings",
     );
+  });
+
+  it("알림 바로 다음에 홈 링크를 두고 오늘 다이제스트 링크는 다이제스트 홈으로 간다", async () => {
+    renderGuarded("/digest", () => json(SIGNED_IN));
+
+    await screen.findByText("다이제스트");
+    expect(screen.getByRole("link", { name: "홈" })).toHaveAttribute(
+      "href",
+      "/",
+    );
+    expect(
+      screen.getByRole("link", { name: "오늘 다이제스트" }),
+    ).toHaveAttribute("href", "/today");
+    const names = within(screen.getByRole("banner"))
+      .getAllByRole("link")
+      .map((link) => link.textContent);
+    expect(names.slice(0, 3)).toEqual(["알림", "홈", "오늘 다이제스트"]);
   });
 
   it("사건 흐름 링크를 머리줄에 둔다", async () => {

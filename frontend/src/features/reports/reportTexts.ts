@@ -43,6 +43,9 @@ export const kindLabels = {
   MONTH: "월간",
 } as const satisfies Record<ReportKind, string>;
 
+/** 리포트 종류 — 목록 화면의 탭과 홈 카드의 순서(주간 · 월간) */
+export const reportKinds = Object.keys(kindLabels) as ReportKind[];
+
 /** 리포트 기간 — 첫날 ~ 마지막 날 */
 export function periodText(firstDay: string, lastDay: string): string {
   return `${formatDate(firstDay)} ~ ${formatDate(lastDay)}`;
