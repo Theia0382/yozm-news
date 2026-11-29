@@ -593,6 +593,7 @@ public interface UserStorylineSummaries {
 	List<UserStorylineSummaryView> shown(UserId user);
 	Optional<UserStorylineSummaryView> find(UserId user, UserStorylineId id);
 	Map<StorylineId, List<UserStorylineSummaryTop>> summariesOf(UserId user, Collection<StorylineId> storylines);
+	Set<StorylineId> summarizedMembers(UserId user);
 }
 
 public record UserStorylineSummaryView(UserStorylineId id, StorylineId head, String title, String summary,
@@ -618,6 +619,7 @@ public record UserStorylineSummaryTop(UserStorylineSummaryRef userStoryline, Top
 | `shown` | 그 사용자의 정리된 사용자 스토리라인 — 마지막으로 정리한 시각 내림차순, 같으면 ID 순 |
 | `find` | 그 사용자의 정리된 사용자 스토리라인 하나 — 다른 사용자의 것이거나 정리가 없으면 빈 값 |
 | `summariesOf` | 받은 스토리라인 → 그 스토리라인이 든 정리된 사용자 스토리라인 모두와 그 꼭대기의 글(사용자 스토리라인 ID 순, 비지 않음) — 볼 수 있는 스토리라인의 정본이다(user-R143). 받은 스토리라인은 꼭대기가 아니어도 되고 합쳐진 옛 ID 여도 된다. 갈라지기 전 꼭대기에는 그 뒤 사용자 스토리라인 여럿이 나온다. 그런 것이 없거나 없는 스토리라인은 빠지고 빈 입력이면 빈 맵이다. 서로 다른 스토리라인이 `MAX_STORYLINES`(100)보다 많으면 `IllegalArgumentException` |
+| `summarizedMembers` | 그 사용자가 공용 타임라인을 볼 수 있는 꼭대기의 저장 값 — 정리된 사용자 스토리라인들의 저장 추적 대상 전부(user-R146). 풀지 않은 저장 값이라 합쳐진 옛 ID · 그새 하위가 된 것이 들 수 있다. 정리가 없으면 빈 집합 |
 | `UserStorylineSummaryView.head` | 헤드 — 화면의 손잡이(추적 버튼 대상 · 관심사 히스토리 행). 저장한 헤드이고, 헤드를 저장하기 전의 개체(그 사용자의 다음 저장하는 맞추기 전까지)는 저장한 추적 대상 가운데 가장 작은 꼭대기다 — 이 대체는 이 조회 한 곳뿐이다 |
 | `UserStorylineSummaryView.title` · `summary` · `recent` | 사용자 스토리라인 전체의 제목 · 흐름 요약 · 최근 전개 |
 | `UserStorylineSummaryView.members` | 저장한 추적 대상 — 포함 나무의 꼭대기. 비지 않는다 |
@@ -1558,7 +1560,7 @@ public interface SummaryJobQueue {
   - 여러 사용자에 걸치므로 백그라운드 전용이다
   - 다음 정리 실행이 남은 사건으로 처음부터 다시 만든다
   - 다시 처리해도 결과가 같다
-- **user-R73** — 정리 조회(`UserStorylineSummaries`)는 정리가 있는 사용자 스토리라인만 낸다. 하위 규칙: user-R143 · user-R144
+- **user-R73** — 정리 조회(`UserStorylineSummaries`)는 정리가 있는 사용자 스토리라인만 낸다. 하위 규칙: user-R143 · user-R144 · user-R146
   - 추적 대상의 정본은 저장한 추적 대상(`user_storyline_members`)이다. 꼭대기마다의 글은 그 꼭대기만 낸다. 정리 때의 꼭대기가 추적 대상에서 빠졌으면 그 글은 내지 않고, 정리 뒤에 든 꼭대기는 글 없이 낸다
   - 스토리라인이 든 정리(`summariesOf`)는 user-R143 이 정한다
   - 손잡이(`head`)는 저장한 헤드이고, 헤드를 저장하기 전의 개체는 저장한 추적 대상 가운데 가장 작은 꼭대기다
@@ -1627,6 +1629,8 @@ public interface SummaryJobQueue {
   - 다이제스트 항목 · 변화 리포트 · 공용 타임라인 · 카드 · 개인 흐름 화면의 흐름 밖 갈래가 이 조회 하나를 쓴다
 - **user-R144** — 카드를 볼 수 있는 스토리라인(`cardable`, 정본 `CardScope`): 받은 ID 가운데, user-R143 의 값이 비지 않거나, 남는 스토리라인이 그 사용자의 추적 중인 사용자 스토리라인의 저장한 헤드이거나, 그 사용자가 직접 한 구독 이력 행(원인 `USER`)의 스토리라인을 지금 푼 것과 같은 것이다. 추적 목록 · 이력의 제목이 카드로 붙기 때문이다. 그 까닭은 [ADR-0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md)에 있다
   - 받은 ID 와 이력의 스토리라인은 `CurrentStorylines` 로 남는 쪽으로 푼다. 지워진 것은 들지 않는다
+- **user-R146** — 볼 수 있는 꼭대기의 저장 값(`summarizedMembers`): 그 사용자의 정리된 사용자 스토리라인들이 저장한 추적 대상 전부다 — user-R143 이 맞추는 것과 같은 저장 행이라, `storyline` 이 지금 꼭대기로 풀면 user-R143 의 값이 비지 않는 꼭대기 전부와 같다. 독자의 공용 타임라인이 볼 수 없는 꼭대기를 건너 앞 · 이어진 흐름을 이을 때 멈출 꼭대기로 넘긴다(reader-R23). 그 까닭은 [ADR-0360](../adr/0360-the-public-timeline-shows-only-tops-and-links-past-tops-the-user-cannot-view-to-the-nearest-viewable-ones.md)에 있다
+  - 풀지 않는다 — 푸는 일은 넘겨받는 `storyline` 의 걸음(storyline-R146)이 한다
 ### 폐지한 규칙
 
 계정 · 인증 · 보안의 규칙은 [account Spec §5](account.md#5-규칙과-불변식)에 있다. 아래 규칙은 그쪽 규칙으로 대체해 폐지했다.
@@ -1782,3 +1786,4 @@ public interface SummaryJobQueue {
 | [0327](../adr/0327-summary-materials-take-only-events-that-started-by-the-runs-now.md) | 정리 재료는 실행의 지금까지 첫 기사가 난 사건만 싣고, 사건의 대표 기사와 스토리라인 구조는 자르지 않는다 |
 | [0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md) | 공용 타임라인은 그 사용자의 정리된 흐름에 든 스토리라인만 열리고, 카드는 추적 목록 · 이력의 스토리라인까지 연다 |
 | [0356](../adr/0356-flow-tracking-accepts-only-flows-that-reached-the-user.md) | 흐름 추적은 그 사용자에게 닿은 흐름만 받는다 |
+| [0360](../adr/0360-the-public-timeline-shows-only-tops-and-links-past-tops-the-user-cannot-view-to-the-nearest-viewable-ones.md) | 공용 타임라인은 꼭대기만 보이고, 앞 · 이어진 흐름은 볼 수 없는 꼭대기를 건너 처음 닿는 볼 수 있는 꼭대기를 잇는다 |

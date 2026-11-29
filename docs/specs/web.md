@@ -201,10 +201,12 @@
   - 개인 흐름 화면의 맨 아래에는 작은 줄 둘을 둔다. 마지막 정리의 모델 · 토큰과, 호출이 둘 이상이면 모든 호출의 합이다
   - 흐름 추적 버튼은 헤드(`storylineId`)로 추적 · 해제하고 추적 상태를 읽는다. 헤드는 그 사용자 스토리라인에만 들어 해제가 다른 사용자 스토리라인을 끄지 않는다([user-R52 · R67](user.md#사용자-스토리라인))
 - **web-R13** — 개인 흐름 화면의 지난 다이제스트 항목은 그 날짜의 다이제스트 화면으로 잇는다([reader-R14](reader.md#정리된-사용자-스토리라인))
-- **web-R14** — 흐름 추적 목록과 추적 이력은 제목을 카드 조회로 붙인다. 추적 목록의 줄은 정리의 제목이 있으면 개인 흐름 화면 링크이고, 없으면(정리 전) 링크 없이 카드 제목과 "다음 다이제스트를 받은 뒤 정리되면 흐름 화면이 열립니다." 안내를 둔다. 추적 이력의 줄은 카드가 타임라인을 볼 수 있다고 하면(`viewable` — [reader-R26](reader.md#스토리라인-카드)) 공용 타임라인 링크이고, 아니면 이름만이다. 추적 이력은 한 쪽의 제목을 카드 한 번으로 붙인다. 흐름 추적 목록의 줄 수가 카드 처리기 한 번의 상한(`StorylineDirectory.MAX_PAGE_SIZE`)보다 많을 수 있어 카드를 상한씩 나눠 묻는다([user-R63](user.md#스토리라인-구독))
+- **web-R14** — 흐름 추적 목록과 추적 이력은 카드 조회로 줄을 채운다. 추적 목록의 줄은 정리의 제목이 있으면 개인 흐름 화면 링크이고, 없으면(정리 전) 링크 없이 카드의 스토리라인 ID(`흐름 {id}`)와 "다음 다이제스트를 받은 뒤 정리되면 흐름 화면이 열립니다." 안내를 둔다. 추적 이력의 줄은 카드가 타임라인을 볼 수 있다고 하면(`viewable` — [reader-R26](reader.md#스토리라인-카드)) 카드 줄의 이름(없으면 스토리라인 ID)으로 공용 타임라인 링크이고, 아니면 링크 없이 스토리라인 ID 다. 스토리라인은 대표 기사로 부르지 않는다([ADR-0359](../adr/0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md)). 추적 이력은 한 쪽의 줄을 카드 한 번으로 채운다. 흐름 추적 목록의 줄 수가 카드 처리기 한 번의 상한(`StorylineDirectory.MAX_PAGE_SIZE`)보다 많을 수 있어 카드를 상한씩 나눠 묻는다([user-R63](user.md#스토리라인-구독))
 - **web-R32** — 공용 타임라인([reader-R4](reader.md#스토리라인-타임라인)):
-  - 머리 아래에 "내 흐름의 정리" 절을 두고, 그 스토리라인이 든 정리된 흐름마다 흐름 제목(개인 흐름 화면 링크)과 그 꼭대기의 제목 · 흐름 요약을 그린다. 꼭대기 글이 없으면 흐름 제목 링크만이다([reader-R70](reader.md#스토리라인-타임라인))
-  - 관계 줄(상위 · 하위 · 앞 · 이어진 흐름)은 상대가 볼 수 있으면(`viewable`) 공용 타임라인 링크이고, 아니면 이름 · 상태만이다([reader-R23](reader.md#스토리라인-타임라인))
+  - 제목은 스토리라인 ID(`흐름 {id}`)이고 머리에 대표 기사 · 원문 줄이 없다. 흐름은 아래 "내 흐름의 정리"로 알아본다([ADR-0359](../adr/0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md))
+  - 머리 아래에 "내 흐름의 정리" 절을 두고, 그 꼭대기를 가진 정리된 흐름마다 흐름 제목(개인 흐름 화면 링크)과 그 꼭대기의 제목 · 흐름 요약을 그린다. 꼭대기 글이 없으면 흐름 제목 링크만이다([reader-R70](reader.md#스토리라인-타임라인))
+  - 서버가 낸 꼭대기의 ID 가 주소와 다르면(합쳐졌거나 하위인 ID) 주소를 꼭대기로 바꾼다([reader-R19](reader.md#스토리라인-타임라인))
+  - 관계 줄은 앞 · 이어진 흐름 둘이다. 상대는 모두 볼 수 있는 꼭대기라 공용 타임라인 링크이고, 이름(`title`)이 없으면 스토리라인 ID 로 적고 상태를 붙인다([reader-R23](reader.md#스토리라인-타임라인) · [reader-R72](reader.md#스토리라인-타임라인))
   - 없거나 볼 수 없는 스토리라인은 "찾을 수 없는 흐름입니다." 를 보인다 — 둘을 가르지 않는다. 개인 흐름 화면의 없음과 흐름 추적의 `UNKNOWN_STORYLINE` 도 같은 문구다. 문구의 정본은 `frontend/src/features/storylines/storylineTexts.ts` 다
 
 ### 관심사 히스토리
@@ -227,7 +229,7 @@
   - 다시 만들기 버튼은 요청하는 동안 막는다. 받으면 리포트를 다시 읽어 만드는 중이 되고, 받지 않으면 까닭을 보인다. 까닭은 다시 읽은 리포트가 실패가 아니어도(다른 곳에서 먼저 다시 만들었다) 한 편 화면에 남는다
   - 내용(`READY`)은 종류 섹션마다 섹션 종류의 고정 제목(추적한 흐름 · 관심의 변화)을 머리로 두고, 그 아래 모델이 쓴 제목을 요지 한 줄로 둔다. 이어 본문 · 표(web-R26 ~ R29) · 인용 목록(접힘)을 그린다. 고정 제목의 정본은 `reportTexts.ts` 의 `sectionHeadings` 다
   - 숨긴 섹션이 있으면 그 수를 보이고, 섹션이 하나도 없으면(종류 섹션이 모두 숨음) 글 대신 안내를 보인다
-  - 스토리라인의 이름은 정리된 사용자 스토리라인의 제목(개인 흐름 화면 링크)이고, 없으면 링크 없이 대표 기사 제목, 그것도 없으면 링크 없이 이름 없는 스토리라인이다 — 정리되지 않은 흐름은 공용 타임라인이 열리지 않는다([reader-R69](reader.md#스토리라인-타임라인))
+  - 스토리라인의 이름은 정리된 사용자 스토리라인의 제목(개인 흐름 화면 링크)이고, 없으면 링크 없이 스토리라인 ID(`흐름 {id}`)다 — 스토리라인은 대표 기사로 부르지 않고, 정리되지 않은 흐름은 공용 타임라인이 열리지 않는다([reader-R62](reader.md#변화-리포트) · [reader-R69](reader.md#스토리라인-타임라인))
   - 사건은 원문 링크(새 창) · 출처 · 발행 시각이고, 대표 기사가 없으면 링크 없는 안내다
   - 직전 리포트 줄은 생성 때 직전 리포트를 이은 리포트에만 그린다. 그런 리포트는 내용 리포트와 시작한 실패 리포트(사용량이 있다)다. 문구는 리포트 종류마다 다르고, 정본은 `reportTexts.ts` 의 `previousLink` · `noPreviousTexts` 다
     - 주간은 직전 리포트가 있으면 "비교한 직전 주간 리포트 · 기간" 링크를, 없으면 비교가 빈 까닭의 안내를 둔다
@@ -336,3 +338,5 @@
 | [0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md) | 공용 타임라인은 그 사용자의 정리된 흐름에 든 스토리라인만 열리고, 카드는 추적 목록 · 이력의 스토리라인까지 연다 |
 | [0357](../adr/0357-the-public-timeline-shows-the-top-text-of-each-summarized-flow-holding-its-top.md) | 공용 타임라인은 그 꼭대기를 가진 정리된 흐름마다 꼭대기의 글을 보인다 |
 | [0358](../adr/0358-the-personal-flow-screen-draws-its-tops-with-follows-descendant-counts-and-sibling-branches.md) | 개인 흐름 화면은 꼭대기와 이어짐 · 하위 수 · 형제 갈래를 그림으로 보인다 |
+| [0359](../adr/0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md) | 독자 화면은 공용 스토리라인을 대표 기사로 부르지 않고, 볼 수 있으면 그 꼭대기의 정리 제목으로, 아직 정리되지 않은 것은 ID 로 부른다 |
+| [0360](../adr/0360-the-public-timeline-shows-only-tops-and-links-past-tops-the-user-cannot-view-to-the-nearest-viewable-ones.md) | 공용 타임라인은 꼭대기만 보이고, 앞 · 이어진 흐름은 볼 수 없는 꼭대기를 건너 처음 닿는 볼 수 있는 꼭대기를 잇는다 |

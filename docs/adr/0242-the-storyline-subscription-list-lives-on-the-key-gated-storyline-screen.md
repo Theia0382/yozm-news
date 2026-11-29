@@ -1,6 +1,6 @@
 # ADR-0242: 내 스토리라인 구독 목록은 키가 있어야 가는 스토리라인 화면에 둔다
 
-- 상태: 승인
+- 상태: 승인. 부분 대체 — 스토리라인의 제목([ADR-0359](0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md))
 - 날짜: 2026-11-18
 - 근거: [이슈 #186](https://github.com/Theia0382/yozm-news/issues/186) — 기점 `33ab070` 의 키 관문(서버 · 화면)과 구독 · 카드 처리기를 대조하고 정함
 - 관련: [ADR-0190](0190-storyline-subscription-handlers-are-open-without-a-key.md)(보충 — 맥락 "내 구독 목록을 관심 설정 화면에 둘지 스토리라인 화면에 둘지는 구독 화면을 만들 때 정한다"를 정한다), [ADR-0160](0160-users-without-a-key-may-use-key-account-and-notice-handlers.md) · [ADR-0179](0179-interest-settings-handlers-are-open-without-a-key.md)(관련 — 키 없이 가는 화면의 열거는 그대로다), [ADR-0159](0159-having-a-key-means-having-any-stored-key-regardless-of-its-status.md)(관련 — 키를 모두 지우면 키 화면만 남는다)
@@ -8,6 +8,7 @@
 ## 맥락
 
 - 구독 처리기 셋(내 구독 · 구독 · 해제)은 키 없이 열린다. 내 구독은 스토리라인 ID · 구독 시각 · 지금 상태만 내고 제목을 내지 않는다.
+> 부분 대체 — [ADR-0359](0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md). 지금 상태: [`reader` reader-R26](../specs/reader.md#스토리라인-카드)
 - 스토리라인의 제목(대표 기사 제목)은 카드 처리기 `GET /api/storyline-cards` 가 내고, 기사 내용을 내므로 키 관문 뒤다.
 - 화면은 키 없는 사용자를 키 없이 가는 화면(키 · 설정 · 비밀번호 변경 · 알림 · 관심 설정) 밖에서 키 화면으로 보낸다. 스토리라인 목록 · 타임라인은 그 밖이다.
 - 구독 · 해제 버튼을 두는 화면(목록 · 타임라인)이 모두 키 뒤라, 화면을 거쳐 구독을 가진 키 없는 사용자는 키를 등록해 구독한 뒤 키를 모두 지운 사용자뿐이다. 그 사용자의 다이제스트는 쓸 모델이 없어 만들어지지 않는다.

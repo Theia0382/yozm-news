@@ -1,6 +1,6 @@
 # ADR-0192: 독자 화면의 응답은 `reader` 모듈이 각 모듈의 공개 조회를 엮어 내고, 뉴스 내용을 보이는 사용자 화면은 모두 `reader` 가 맡는다
 
-- 상태: 승인. 부분 대체 — 공유 내용 처리기의 격리 시험([ADR-0355](0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md))
+- 상태: 승인. 부분 대체 — 공유 내용 처리기의 격리 시험([ADR-0355](0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md)) · 스토리라인을 알아보는 이름([ADR-0359](0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md))
 - 날짜: 2026-11-16
 - 근거: [이슈 #180](https://github.com/Theia0382/yozm-news/issues/180) — 기점 `0a8b984` 의 모듈 경계(`storyline` · `digest` · `user` 의 Spec 과 의존 선언, `admin` 의 엮기)를 대조하고, 화면용 API 를 맡을 모듈을 정함
 - 관련: [ADR-0013](0013-architecture-patterns.md)(부분 대체 — 결정 "별도 `web` 모듈은 두지 않는다"), [ADR-0045](0045-admin-module-serves-operator-api-over-module-public-operation-apis.md)(보충 — 같은 꼴을 사용자 화면에 둔다), [ADR-0101](0101-shared-storylines-connect-events-and-the-personal-side-is-storyline-subscriptions-and-interests.md)(검토한 대안의 새 모듈 기각과의 관계), [ADR-0068](0068-rss-summaries-shown-only-on-operator-screens-and-users-get-processed-information.md)(사용자 화면의 노출 범위)
@@ -8,6 +8,7 @@
 ## 맥락
 
 - 사용자 스토리라인 화면은 `storyline` 의 공개 조회(목록 · 타임라인 · 관계)에 대표 기사(`event`)와 기사 정보(`article` · `source`)를 엮고, 그 사용자가 받은 소식(`digest`)을 더해야 한다.
+> 부분 대체 — [ADR-0359](0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md). 지금 상태: [`reader` reader-R3](../specs/reader.md#스토리라인-타임라인)
 - 스토리라인에는 제목이 없다 — 대표 사건의 대표 기사 제목으로 알아본다. `storyline` 은 사건 ID 만 저장하고, 기사는 ID 를 받아 넘기기만 한다(storyline Spec §1 · §4).
 - 받은 소식은 `digest` 의 노출 기록이 재료다. `digest` 는 다이제스트를 만들고 저장하는 모듈이고 공유 스토리라인 목록의 지식이 없다.
 - `user` 는 이미 `storyline` · `event` · `article` · `source` 에 의존하지만, 계획된 의존이 `digest` → `user` 라 `user` 가 `digest` 를 읽으면 순환이다. `user` Spec 은 스토리라인의 표시 정보를 내지 않는다고 적었다.

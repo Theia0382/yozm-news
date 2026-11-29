@@ -1,6 +1,6 @@
 # ADR-0290: 독자의 스토리라인 탭은 정리된 내 흐름을 보이고, 추적 중인 흐름 목록은 사용자 스토리라인마다 한 줄이다
 
-- 상태: 승인. 부분 대체 — 추적 목록 줄의 카드([ADR-0294](0294-a-user-storyline-is-one-per-head-and-a-top-before-a-fork-belongs-to-several-of-them.md)) · 정리가 없는 추적 흐름의 링크([ADR-0355](0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md))
+- 상태: 승인. 부분 대체 — 추적 목록 줄의 카드([ADR-0294](0294-a-user-storyline-is-one-per-head-and-a-top-before-a-fork-belongs-to-several-of-them.md)) · 정리가 없는 추적 흐름의 링크([ADR-0355](0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md)) · 정리가 없는 추적 흐름의 제목([ADR-0359](0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md))
 - 날짜: 2026-11-23
 - 근거: [이슈 #245](https://github.com/Theia0382/yozm-news/issues/245) — 독자 탭이 모든 사용자의 공용 스토리라인 목록을 보였고, 추적 중인 흐름 목록은 한 흐름이 누른 스토리라인 수만큼 줄로 나뉘었다. 탭의 내용 · 공용 타임라인의 자리 · 목록의 단위를 정했다. 구현 커밋 `e16498b` · `fc8a373` · `27decd5` · `27a214d`
 - 관련: [ADR-0282](0282-flow-tracking-points-to-a-user-storyline-which-user-handlers-store-under-the-settings-lock-while-readers-get-the-result-of-the-same-rule.md)(부분 대체 — 추적 중인 흐름 목록의 줄), [ADR-0284](0284-a-digest-item-keeps-the-top-that-grouped-it-on-its-section-and-items-with-a-flow-carry-a-flow-tracking-button.md)(보충 — 항목의 흐름으로 가는 링크와 흐름의 정리), [ADR-0242](0242-the-storyline-subscription-list-lives-on-the-key-gated-storyline-screen.md)(보충 — 목록의 제목), [ADR-0281](0281-a-user-storyline-is-a-flow-that-received-interest-signals-and-tracks-the-tops-reached-forward-along-follows-from-its-seeds-as-one-group.md)(보충 — 사용자에게 드러나는 것), [ADR-0289](0289-shown-flows-are-user-storylines-with-a-summary-which-the-summary-job-creates-and-removes.md)(보이는 흐름)
@@ -17,7 +17,7 @@
 - **정리된 흐름 하나를 보이는 개인 흐름 화면을 둔다.** 흐름 전체의 정리, 추적 대상 꼭대기마다의 정리, 그 흐름에 묶인 지난 다이제스트 항목, 흐름 추적 버튼이 있다.
 - **공용 타임라인은 남기고 개인 흐름 화면의 꼭대기마다 그 타임라인으로 가는 링크를 둔다.** 글이 없는 꼭대기는 링크만 둔다.
 - **다이제스트 항목을 묶은 흐름이 정리돼 있으면 항목에 정리의 제목을 개인 흐름 화면 링크로 붙인다.** 응답은 `reader` 가 엮는다.
-> 부분 대체(셋째 문장) — [ADR-0294](0294-a-user-storyline-is-one-per-head-and-a-top-before-a-fork-belongs-to-several-of-them.md). 지금 상태: [`user` user-R52](../specs/user.md#스토리라인-구독)
+> 부분 대체(셋째 문장) — [ADR-0294](0294-a-user-storyline-is-one-per-head-and-a-top-before-a-fork-belongs-to-several-of-them.md) · [ADR-0359](0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md). 지금 상태: [`user` user-R52](../specs/user.md#스토리라인-구독) · [`web` web-R14](../specs/web.md#사건-흐름)
 - **추적 중인 흐름 목록은 사용자 스토리라인마다 한 줄이다.** 줄은 지금 있는 추적 씨앗, 그 가운데 가장 이어지는 상태, 정리의 제목을 싣는다. 제목은 정리가 있으면 정리의 것이고 없으면 화면이 첫 추적 씨앗의 카드에서 읽는다.
 - **응답 · 경로의 이름은 사용자 스토리라인(`userStoryline` · `/api/user-storylines`)이다.**
 
