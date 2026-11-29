@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.LongStream;
 
@@ -27,6 +28,7 @@ import net.yozmnews.storyline.BigStorylineAdministration;
 import net.yozmnews.storyline.BigStorylineCriteria;
 import net.yozmnews.storyline.BigStorylineCriteriaRows;
 import net.yozmnews.storyline.EventStoryline;
+import net.yozmnews.storyline.NearTops;
 import net.yozmnews.storyline.StorylineCursor;
 import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineEvent;
@@ -492,6 +494,44 @@ class StorylineQueryFlowTests {
 			.isEqualTo(new TopLinks(new StorylineId(this.quiet), Set.of(new StorylineId(this.ended)), 0));
 
 		assertThat(this.directory.topLinksOf(List.of())).isEmpty();
+	}
+
+	@Test
+	void nearTopsWalkFromTheTopPastNonStopsAndStopAtStopsGivenAsAnyIdOfTheirTrees() {
+		// pre → wide ⊃ narrow, narrow → mid → quiet ⊃ quietChild, quiet → ended. merged 는 pre 에 합쳐졌다
+		long pre = storyline("2026-11-05T09:00:00Z", "2026-11-05T09:00:00Z", this.eventC);
+		long mid = storyline("2026-11-05T11:00:00Z", "2026-11-05T11:00:00Z", this.eventC);
+		long quietChild = storyline("2026-11-05T12:00:00Z", "2026-11-05T12:00:00Z", this.eventC);
+		long merged = storyline("2026-11-05T10:00:00Z", "2026-11-05T10:00:00Z", this.eventC);
+		this.jdbc.sql("update storylines set merged_into = :into, merged_at = now() where id = :id")
+			.param("into", pre)
+			.param("id", merged)
+			.update();
+		follows(pre, this.wide);
+		contains(this.wide, this.narrow);
+		follows(this.narrow, mid);
+		follows(mid, this.quiet);
+		contains(this.quiet, quietChild);
+		follows(this.quiet, this.ended);
+
+		// 멈출 스토리라인은 하위(quietChild → quiet) · 합쳐진 옛 ID(merged → pre) · quiet 너머의 ended · 없는 ID 로 준다
+		Optional<NearTops> near = this.directory.nearTopsOf(new StorylineId(this.narrow),
+				List.of(new StorylineId(quietChild), new StorylineId(merged), new StorylineId(this.ended),
+						new StorylineId(999_999_999L)));
+
+		// 하위 narrow 를 물으면 꼭대기 wide 에서 걷는다. 뒤로는 멈출 꼭대기가 아닌 mid 를 건너 quiet 에서 멈추고, 그 너머의 멈출 꼭대기
+		// ended 는 없다. 앞으로는 pre 에서 멈춘다. 없는 멈출 ID 는 무시한다
+		NearTops expected = new NearTops(new StorylineId(this.wide), Set.of(new StorylineId(pre)),
+				Set.of(new StorylineId(this.quiet)));
+		assertThat(near).contains(expected);
+		// 대조 — 멈출 스토리라인을 꼭대기 ID 로 주어도 같다
+		assertThat(this.directory.nearTopsOf(new StorylineId(this.narrow),
+				List.of(new StorylineId(this.quiet), new StorylineId(pre), new StorylineId(this.ended))))
+			.contains(expected);
+		// 멈출 꼭대기가 없으면 앞 · 뒤 모두 비고, 물은 스토리라인이 없으면 빈 값이다
+		assertThat(this.directory.nearTopsOf(new StorylineId(this.narrow), List.of()))
+			.contains(new NearTops(new StorylineId(this.wide), Set.of(), Set.of()));
+		assertThat(this.directory.nearTopsOf(new StorylineId(999_999_999L), List.of(new StorylineId(pre)))).isEmpty();
 	}
 
 	@Test

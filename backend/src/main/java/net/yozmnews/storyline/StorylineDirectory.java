@@ -95,6 +95,16 @@ public interface StorylineDirectory {
 	Map<StorylineId, TopLinks> topLinksOf(Collection<StorylineId> storylines);
 
 	/**
+	 * 받은 스토리라인의 포함 나무 꼭대기와, 그 꼭대기에서 꼭대기 사이 이어짐(storyline-R102 와 같은 올림)을 앞 · 뒤로 따라 처음 닿는 멈출
+	 * 꼭대기(storyline-R146). 멈출 꼭대기가 아닌 꼭대기는 지나가고, 멈출 꼭대기에 닿으면 그 너머로 가지 않는다. 본 꼭대기는 다시 가지 않고 자기
+	 * 꼭대기는 내지 않는다. 멈출 스토리라인은 합쳐졌으면 남는 쪽, 하위면 그 꼭대기로 풀어 본다. 합쳐진 스토리라인(storyline-R18)이면 남는
+	 * 스토리라인의 것이다. 멈출 스토리라인 수에는 상한이 없다 — 걸음은 멈출 꼭대기 전체를 한 번에 알아야 한다.
+	 * @param stops 멈출 스토리라인 — 꼭대기가 아니거나 합쳐진 옛 ID 여도 된다. 없는 ID 는 무시한다
+	 * @return 없는 스토리라인(지웠거나 처음부터 없는 ID)이면 빈 값
+	 */
+	Optional<NearTops> nearTopsOf(StorylineId storyline, Collection<StorylineId> stops);
+
+	/**
 	 * 기간의 스토리라인(닫은 사건 집합에 조회 기간 안 기사가 있는 사건이 하나라도 있는, 합쳐지지 않은 스토리라인) — 직접 소속의 마지막 기사 시각
 	 * 내림차순, 스토리라인 ID 내림차순(storyline-R22). 집계 · 큰 여부는 이 기간 · 지금 기준이고 닫은 사건 집합으로 센다. 쪽 사이에 마지막
 	 * 기사 시각이 바뀐 스토리라인은 건너뛰거나 다시 나올 수 있다.

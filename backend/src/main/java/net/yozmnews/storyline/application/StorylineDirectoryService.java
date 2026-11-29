@@ -23,6 +23,7 @@ import net.yozmnews.event.EventView;
 import net.yozmnews.storyline.BigStoryline;
 import net.yozmnews.storyline.BigStorylineCriteria;
 import net.yozmnews.storyline.EventStoryline;
+import net.yozmnews.storyline.NearTops;
 import net.yozmnews.storyline.StorylineCursor;
 import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineEvent;
@@ -239,6 +240,33 @@ class StorylineDirectoryService implements StorylineDirectory {
 							graph.descendants(top).size()));
 		});
 		return links;
+	}
+
+	@Override
+	public Optional<NearTops> nearTopsOf(StorylineId storyline, Collection<StorylineId> stops) {
+		Objects.requireNonNull(storyline, "storyline");
+		Objects.requireNonNull(stops, "stops");
+		// 합쳐진 스토리라인은 남는 행으로 풀린다 — 물은 스토리라인과 멈출 스토리라인을 한 번에 읽는다
+		Set<Long> asked = new LinkedHashSet<>();
+		asked.add(storyline.value());
+		stops.forEach(stop -> asked.add(stop.value()));
+		Map<Long, StoredStoryline> found = this.storylines.findAll(List.copyOf(asked));
+		StoredStoryline self = found.get(storyline.value());
+		if (self == null) {
+			return Optional.empty();
+		}
+		RelationGraph graph = graph();
+		long top = StorylineTops.rootOf(self.id(), graph);
+		Set<Long> stopTops = new TreeSet<>();
+		for (StorylineId stop : stops) {
+			StoredStoryline stored = found.get(stop.value());
+			if (stored != null) {
+				stopTops.add(StorylineTops.rootOf(stored.id(), graph));
+			}
+		}
+		return Optional.of(new NearTops(new StorylineId(top),
+				storylineIds(TopContinuations.nearestStops(top, stopTops, TopContinuations.precedingTops(graph))),
+				storylineIds(TopContinuations.nearestStops(top, stopTops, TopContinuations.nextTops(graph)))));
 	}
 
 	@Override
@@ -469,6 +497,10 @@ class StorylineDirectoryService implements StorylineDirectory {
 	private ClosedMembers closure(Collection<Long> storylineIds, RelationGraph graph) {
 		Map<Long, Set<Long>> families = ClosedMembers.families(storylineIds, graph);
 		return new ClosedMembers(families, this.memberships.members(ClosedMembers.everyone(families)));
+	}
+
+	private static Set<StorylineId> storylineIds(Collection<Long> values) {
+		return values.stream().map(StorylineId::new).collect(Collectors.toSet());
 	}
 
 	private static List<EventId> ids(Collection<Long> values) {
