@@ -1,5 +1,7 @@
 import { Link, useParams } from "react-router";
 import { digestPath } from "@/features/digests/digestTexts";
+import { FlowDiagram } from "@/features/storylines/FlowDiagram";
+import { needsDiagram } from "@/features/storylines/flowLayout";
 import { SubscribeButton } from "@/features/storylines/SubscribeButton";
 import { StorylineRequestError } from "@/features/storylines/storylineQueries";
 import { useTrackingView } from "@/features/storylines/subscriptionQueries";
@@ -40,8 +42,9 @@ function readId(value: string | undefined): number | null {
 }
 
 /**
- * 개인 흐름 화면 — 정리된 사용자 스토리라인 하나의 정리(제목 · 흐름 요약 · 최근 전개), 갈래마다의 정리와 공용 타임라인 링크, 그 사용자 스토리라인에
- * 묶인 지난 다이제스트 항목, 정리에 쓴 토큰(docs/specs/reader.md). 정리는 그 사용자의 LLM 키로 만든 글이다
+ * 개인 흐름 화면 — 정리된 사용자 스토리라인 하나의 정리(제목 · 흐름 요약 · 최근 전개), 갈래와 그 사이 이어짐의 그림(갈래가 둘 이상이거나 흐름 밖으로
+ * 갈라질 때), 갈래마다의 정리와 공용 타임라인 링크, 그 사용자 스토리라인에 묶인 지난 다이제스트 항목, 정리에 쓴 토큰(docs/specs/reader.md ·
+ * docs/specs/web.md web-R12). 정리는 그 사용자의 LLM 키로 만든 글이다
  */
 export function UserStorylinePage() {
   const id = readId(useParams().id);
@@ -98,6 +101,9 @@ function Detail({ id }: { id: number }) {
         summary={userStoryline.summary}
         recent={userStoryline.recent}
       />
+      {needsDiagram(userStoryline.tops) && (
+        <FlowDiagram tops={userStoryline.tops} />
+      )}
       <Parts tops={userStoryline.tops} />
       <Items id={userStoryline.id} />
       <UsageLines userStoryline={userStoryline} />

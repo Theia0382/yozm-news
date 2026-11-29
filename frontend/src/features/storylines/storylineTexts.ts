@@ -52,6 +52,25 @@ export const PARTS_TITLE = "이 흐름의 갈래";
 /** 아직 글이 없는 갈래 — 정리할 사건이 없었거나 마지막 정리 뒤에 이어졌다 */
 export const PART_UNWRITTEN = "아직 정리되지 않은 갈래";
 
+/** 개인 흐름 화면의 그림 머리 — 갈래와 그 사이 이어짐 */
+export const DIAGRAM_TITLE = "흐름 그림";
+
+/** 그림에서 흐름 밖으로도 갈라지는 꼭대기의 표시 */
+export const BEFORE_FORK = "갈라지기 전 흐름";
+
+/** 그림의 갈라진 다른 갈래 상자 머리 */
+export const OTHER_BRANCHES_TITLE = "다른 갈래";
+
+/** 갈래 상자의 하위 스토리라인 수 */
+export function descendantsText(count: number): string {
+  return `하위 ${numbers.format(count)}`;
+}
+
+/** 정리된 흐름에 들지 않은 다른 갈래의 수 — 화면이 열리지 않아 이름 없이 수만 보인다 */
+export function otherBranches(count: number): string {
+  return `다른 갈래 ${numbers.format(count)}개`;
+}
+
 /** 갈래의 공용 타임라인으로 가는 링크 */
 export const TIMELINE_LINK = "사건 타임라인 보기";
 
