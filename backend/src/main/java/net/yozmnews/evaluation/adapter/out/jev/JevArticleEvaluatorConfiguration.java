@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Configuration;
  * <p>
  * 키가 없을 때의 동작은 로컬 대체물 결선(profile {@code local})과 작업 역할 기동 검사({@link JevKeyRequirement})가 정한다.
  */
+@Conditional(JevKeyCondition.Present.class)
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(JevProperties.class)
 class JevArticleEvaluatorConfiguration {
@@ -26,7 +27,6 @@ class JevArticleEvaluatorConfiguration {
 	 * @throws IllegalStateException 키 형식 · 모델 · 기본 주소가 틀렸을 때 — 문구에 설정 이름과 환경 변수 이름이 있고, 키 값은 없다
 	 */
 	@Bean(destroyMethod = "close")
-	@Conditional(JevKeyCondition.Present.class)
 	ArticleEvaluator jevArticleEvaluator(JevProperties properties) {
 		JevApiKey key;
 		try {
