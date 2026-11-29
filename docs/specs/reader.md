@@ -42,7 +42,7 @@
 - RSS 요약문 · 피드 섹션 · RSS 카테고리를 내지 않는다([ADR-0068](../adr/0068-rss-summaries-shown-only-on-operator-screens-and-users-get-processed-information.md))
 - 사용자를 인증하지 않는다. 세션 · 키 관문은 `account` 의 보안 구성이 한다([account Spec](account.md#화면용-api-의-공개와-세션-사용자) account-R5 · R6)
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -89,20 +89,10 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 
 패키지와 책임:
 
-- (최상위) — 모듈 선언. 의존을 `storyline` · `event` · `article` · `digest` · `report` · `tag` · `user` · `platform` 으로 둔다(`package-info`)
+- (최상위) — 모듈 선언. 의존을 [§4 다른 모듈](#다른-모듈)의 모듈로 둔다(`package-info`)
 - `adapter/in/web` — 독자 화면 컨트롤러와 응답 레코드, 아래 보조 맞붙이기
 
-`application` · `domain` 이 없다. 판단이 없기 때문이다([ADR-0192](../adr/0192-reader-screens-are-composed-by-the-reader-module-over-module-public-queries.md)). 컨트롤러는 다른 모듈의 공개 조회 · 공개 API 만 부르고, 결과를 응답 레코드의 정적 팩토리로 옮긴다. 오류 응답은 `platform` 의 문제 응답 형식이다. 부르는 것은 아래와 같다.
-
-| 모듈 | 부르는 공개 조회 · 공개 API |
-|---|---|
-| `storyline` | `StorylineDirectory`(`find` · `findAll` · `events` · `relationsOf` · `topsOfStorylines`) |
-| `user` | `UserStorylineSummaries`(`shown` · `find` · `ofTops`). 그 밖에는 값 타입 `TopicSubscriptionAction` · `GenerationFailureCause` 만 쓴다 |
-| `event` | `EventDirectory`(`representativesOfAll` · `articleIdsOf`) |
-| `article` | `ArticleDirectory`(`headlines`) |
-| `digest` | `ReceivedArticles`(`receivedAmong`) · `InterestHistory`(`recent`) · `TopicSuggestions`(`suggestionsOf`) · `DigestDirectory`(`latest` · `on` · `dates` · `requestStatus` · `itemsOfStorylines`) · `DigestRequests`(`request`) |
-| `report` | `ReportDirectory`(`list` · `find`) · `ReportRequests`(`regenerate`) · `ReportConditions`(`current`) |
-| `tag` | `TagSetDirectory`(`names`)와 그 결과 `TagSetNames`(`topicName` · `categoryOf` · `topicOrder`) |
+`application` · `domain` 이 없다. 판단이 없기 때문이다([ADR-0192](../adr/0192-reader-screens-are-composed-by-the-reader-module-over-module-public-queries.md)). 컨트롤러는 다른 모듈의 공개 조회 · 공개 API 만 부르고, 결과를 응답 레코드의 정적 팩토리로 옮긴다. 오류 응답은 `platform` 의 문제 응답 형식이다. 부르는 것은 [§4 다른 모듈](#다른-모듈)에 있다.
 
 보조 맞붙이기는 스프링 구성 요소가 아니고 컨트롤러가 만든다.
 
@@ -151,7 +141,22 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 
 ### 나가는 쪽
 
-해당 없음 — 다른 모듈의 공개 조회만 부른다.
+포트가 없다.
+
+#### 다른 모듈
+
+독자 화면의 응답을 다른 모듈의 공개 조회로 엮는다. 응답 모양은 이 모듈이 정하고, 판단(상태와 대표, 받은 소식의 뜻, 무엇이 정리된 사용자 스토리라인인지, 리포트의 비교와 숨기기)은 그 모듈이 갖는다([ADR-0192](../adr/0192-reader-screens-are-composed-by-the-reader-module-over-module-public-queries.md)).
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `article` | `ArticleDirectory`(`headlines`) | 제목 · 출처 이름 · 발행 시각 · 원문 링크 |
+| `tag` | `TagSetDirectory`(`names`)와 그 결과 `TagSetNames`(`topicName` · `categoryOf` · `topicOrder`) | 주제 이름 · 대분류 · 체계 순서 |
+| `event` | `EventDirectory`(`representativesOfAll` · `articleIdsOf`) | 대표 기사, 사건 여럿의 기사 ID |
+| `storyline` | `StorylineDirectory`(`find` · `findAll` · `events` · `relationsOf` · `topsOfStorylines`) | 스토리라인 · 여럿 찾기 · 타임라인 · 관계 · 포함 나무의 꼭대기 |
+| `digest` | `ReceivedArticles`(`receivedAmong`) · `DigestDirectory`(`latest` · `on` · `dates` · `requestStatus` · `itemsOfStorylines`) · `DigestRequests`(`request`) · `InterestHistory`(`recent`) · `TopicSuggestions`(`suggestionsOf`) | 받은 소식, 다이제스트 조회 · 스토리라인에 묶인 지난 항목, 수동 생성 요청, 관심사 히스토리, 구독 제안. 모두 세션 사용자의 것이다 |
+| `user` | `UserStorylineSummaries`(`shown` · `find` · `ofTops`) · 값 타입 `TopicSubscriptionAction` · `GenerationFailureCause` | 정리된 사용자 스토리라인(세션 사용자의 것). 그 밖의 것은 값 타입만 쓴다 |
+| `report` | `ReportDirectory`(`list` · `find`) · `ReportRequests`(`regenerate`) · `ReportConditions`(`current`) | 변화 리포트 목록 · 한 편, 실패한 리포트 다시 만들기(둘 다 세션 사용자의 것), 생성 조건의 값 |
+| `platform` | 키 없이 허용 표시 `@AllowedWithoutLlmKey` · 문제 응답 `ApiProblem` · 사용자 식별자 `UserId` | 화면 처리기가 키 없이 열리고, 오류를 문제 응답으로 내고, 세션 사용자를 받는다 |
 
 ## 5. 규칙과 불변식
 

@@ -38,7 +38,7 @@
 - 사건 배정 기준을 바꾸지 않는다. 그 기준은 설정이고([event-R17](event.md#기준과-재판정)), 판정 기록 응답은 지금 값을 읽기만 한다
 - 스토리라인 관계와 잇기 기준 · 관계 기준을 바꾸지 않는다. 관계는 관계 판정만 맺고 기준은 설정이다([ADR-0137](../adr/0137-storyline-relations-are-not-edited-one-by-one-by-operators-and-are-tuned-through-relation-criteria.md)). 스토리라인 응답은 지금 기준을 읽기만 한다
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -171,23 +171,12 @@ HTTP 엔드포인트는 모두 운영자 경로다. `ADMIN` 계정 세션이나 
 
 패키지와 책임:
 
-- (최상위) — 모듈 선언. 의존을 `source` · `article` · `tag` · `evaluation` · `event` · `storyline` · `account` · `platform` 으로 둔다(`package-info`)
+- (최상위) — 모듈 선언. 의존을 [§4 다른 모듈](#다른-모듈)의 모듈로 둔다(`package-info`)
 - `adapter/in/web` — 운영자 컨트롤러, 결과 · 목록의 응답 레코드, 요청 매개변수 읽기, 없는 대상의 404
 
 `application` · `domain` 이 없다. 판단은 부르는 모듈에 있다.
 
-컨트롤러가 부르는 공개 API 는 아래뿐이다.
-
-| 모듈 | 운영 API | 공개 조회 |
-|---|---|---|
-| `source` | `SourceAdministration` | `FeedLabels` |
-| `article` | `ArticleAdministration` | `ArticleDirectory` |
-| `tag` | `TagSetAdministration` · `EvaluationAdministration` · `EvaluationReview` · `TagBackfillAdministration` | `TopicCoverage` |
-| `evaluation` | — | `EventJudgementLog` · `RelationJudgementLog` |
-| `event` | `EventIntakeAdministration` | `EventDirectory` · `EventReview` |
-| `storyline` | `StorylineLinkingAdministration` · `BigStorylineAdministration` | `StorylineDirectory` · 운영자 조회 `StorylineReview` |
-| `account` | `AccountAdministration` · `InvitationAdministration` · `SignUpPolicyAdministration` | — |
-| `platform` | `EventPublicationAdministration` · `MeasurementClockAdministration` | — |
+컨트롤러가 부르는 공개 API 는 [§4 다른 모듈](#다른-모듈)의 것뿐이다.
 
 협력은 과정마다 아래와 같다. 그림이 있는 과정의 호출 순서는 그림에 있다.
 
@@ -311,7 +300,22 @@ sequenceDiagram
 
 ### 나가는 쪽
 
-해당 없음 — 포트가 없다. 부르는 것은 다른 모듈의 공개 API 다.
+포트가 없다.
+
+#### 다른 모듈
+
+운영자 기능을 가진 모듈의 공개 운영 API 를 부르고, 운영자 화면에 기사 정보를 맞붙이려고 공개 조회도 부른다. 운영 결과의 타입은 그 모듈이 공개하고 HTTP 응답 모양은 이 모듈이 정한다([ADR-0045](../adr/0045-admin-module-serves-operator-api-over-module-public-operation-apis.md)).
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `source` | 운영 API `SourceAdministration` · 공개 조회 `FeedLabels` | 소스 · 피드 관리 · 숨김 · 삭제 · 수집 상태. 피드의 출처 이름 · 섹션을 맞붙인다 |
+| `article` | 운영 API `ArticleAdministration` · 공개 조회 `ArticleDirectory` | 엔트리 집계 · 삭제하면 함께 지워질 기사 수. 기사의 제목 · 요약문 · 정규 URL · 발행 시각 · 엔트리 · 헤드라인을 맞붙인다 |
+| `tag` | 운영 API `TagSetAdministration` · `EvaluationAdministration` · `TagBackfillAdministration` · `EvaluationReview` · 공개 조회 `TopicCoverage` · `TagProcessing` | 태그 체계 버전 목록 · 원문 · 확인 · 활성화와 태그 기준 · 저장 기준의 상태 · 미리보기 · 변경. 평가 대기 · 평가 현황. 빠진 태그 채움의 확인 · 요청 · 목록. 평가 결과 목록 · 표본 · 상세. 주제별 보도량. 처리 현황(회차마다 남은 수 · 미룬 수 · 최근 처리량) |
+| `evaluation` | 공개 조회 `EventJudgementLog` · `RelationJudgementLog` | 사건 소속 판정 원본, 관계 판정 원본과 다시 읽은 확률 |
+| `event` | 운영 API `EventIntakeAdministration` · 공개 조회 `EventDirectory` · `EventReview` · `EventProcessing` | 사건 묶기 채우기. 사건 목록 · 사건 · 대표 기사. 사건 배정 기준 · 합쳐진 사건 · 판정 원본의 쓰임. 처리 현황 |
+| `storyline` | 운영 API `StorylineLinkingAdministration` · `BigStorylineAdministration` · 공개 조회 `StorylineDirectory` · 운영자 조회 `StorylineReview` · `StorylineProcessing` | 스토리라인 잇기 채우기. 큰 판정 기준의 지금 값 · 변경 · 이력 · 미리보기. 스토리라인 목록 · 스토리라인 · 타임라인 · 사건의 스토리라인 · 큰 스토리라인 · 소속 없는 사건. 소속 근거 · 관계의 확률 · 물은 기록 · 지금 기준. 처리 현황 |
+| `account` | 운영 API `AccountAdministration` · `InvitationAdministration` · `SignUpPolicyAdministration` | 운영자 계정 생성 · 초기 비밀번호 다시 정하기. 초대 발급 · 목록 · 취소. 가입 정책 · 이력 · 변경 |
+| `platform` | 운영 API `EventPublicationAdministration` · `MeasurementClockAdministration` · 문제 응답 `ProblemResponses` · `ApiProblem` | 남겨진 이벤트 발행의 다시 처리 · 폐기. 측정용 시계의 상태 · 앞으로 돌리기. 오류 응답을 문제 응답으로 쓴다 |
 
 ## 5. 규칙과 불변식
 
