@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import net.yozmnews.platform.UserId;
 import net.yozmnews.storyline.StorylineId;
@@ -37,5 +38,13 @@ public interface UserStorylineSummaries {
 	 * @throws IllegalArgumentException 서로 다른 스토리라인이 상한보다 많을 때
 	 */
 	Map<StorylineId, List<UserStorylineSummaryTop>> summariesOf(UserId user, Collection<StorylineId> storylines);
+
+	/**
+	 * 그 사용자가 공용 타임라인을 볼 수 있는 꼭대기의 저장 값 — 정리된 사용자 스토리라인들의 저장 추적 대상 전부(user-R146). {@code storyline} 이
+	 * 지금 꼭대기로 풀면 {@link #summariesOf} 가 값을 내는 꼭대기 전부와 같다(user-R143). 풀지 않은 저장 값이다 — 합쳐진 옛 ID · 그새 하위가 된
+	 * 것이 들 수 있다. 독자 화면이 공용 타임라인의 앞 · 이어진 흐름을 걸을 때 멈출 꼭대기로 넘긴다.
+	 * @return 정리된 사용자 스토리라인이 없으면 빈 집합
+	 */
+	Set<StorylineId> summarizedMembers(UserId user);
 
 }

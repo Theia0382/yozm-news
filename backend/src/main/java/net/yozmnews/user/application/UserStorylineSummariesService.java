@@ -85,22 +85,18 @@ class UserStorylineSummariesService implements UserStorylineSummaries {
 		if (asked.isEmpty()) {
 			return Map.of();
 		}
-		List<StorylineSummary> loaded = this.summaries.load(user);
+		List<SummaryRow> loaded = summaryRows(user);
 		if (loaded.isEmpty()) {
 			return Map.of();
 		}
-		Map<Long, UserStorylineRow> rows = this.userStorylines.load(user)
-			.stream()
-			.collect(Collectors.toMap(UserStorylineRow::id, row -> row));
 		List<HeldSummary> held = new ArrayList<>();
 		Set<Long> resolving = new LinkedHashSet<>();
 		asked.forEach(id -> resolving.add(id.value()));
-		for (StorylineSummary summary : loaded) {
-			UserStorylineRow row = rows.get(summary.userStorylineId());
-			if (row != null) {
-				held.add(new HeldSummary(summary.userStorylineId(), summary.whole().title(), row.members(), summary.tops()));
-				resolving.addAll(row.members());
-			}
+		for (SummaryRow loadedRow : loaded) {
+			StorylineSummary summary = loadedRow.summary();
+			UserStorylineRow row = loadedRow.row();
+			held.add(new HeldSummary(summary.userStorylineId(), summary.whole().title(), row.members(), summary.tops()));
+			resolving.addAll(row.members());
 		}
 		Map<Long, Long> tops = topsOf(resolving);
 		Map<Long, Long> askedTops = new LinkedHashMap<>();
@@ -115,6 +111,41 @@ class UserStorylineSummariesService implements UserStorylineSummaries {
 			.forEach((id, holders) -> found.put(new StorylineId(id),
 					holders.stream().map(UserStorylineSummariesService::summaryTop).toList()));
 		return Map.copyOf(found);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Set<StorylineId> summarizedMembers(UserId user) {
+		Objects.requireNonNull(user, "user");
+		Set<StorylineId> members = new LinkedHashSet<>();
+		summaryRows(user).forEach(loaded -> loaded.row().members().forEach(member -> members.add(new StorylineId(member))));
+		return Set.copyOf(members);
+	}
+
+	/**
+	 * 그 사용자의 정리와 그 사용자 스토리라인 행 — 볼 수 있는 꼭대기의 저장 값은 이 행들의 추적 대상이다({@link #summariesOf} ·
+	 * {@link #summarizedMembers} 가 함께 쓴다). 행이 없는 정리(그새 사용자 스토리라인이 지워짐)는 빠진다
+	 */
+	private List<SummaryRow> summaryRows(UserId user) {
+		List<StorylineSummary> loaded = this.summaries.load(user);
+		if (loaded.isEmpty()) {
+			return List.of();
+		}
+		Map<Long, UserStorylineRow> rows = this.userStorylines.load(user)
+			.stream()
+			.collect(Collectors.toMap(UserStorylineRow::id, row -> row));
+		List<SummaryRow> found = new ArrayList<>();
+		for (StorylineSummary summary : loaded) {
+			UserStorylineRow row = rows.get(summary.userStorylineId());
+			if (row != null) {
+				found.add(new SummaryRow(summary, row));
+			}
+		}
+		return found;
+	}
+
+	/** 정리 하나와 그 사용자 스토리라인 행 */
+	private record SummaryRow(StorylineSummary summary, UserStorylineRow row) {
 	}
 
 	/** 받은 ID 마다 지금 꼭대기 — {@link StorylineDirectory#MAX_TOP_STORYLINES} 씩 묻는다. 지워진 스토리라인은 빠진다 */

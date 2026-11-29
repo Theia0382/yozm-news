@@ -241,6 +241,39 @@ class UserStorylineSummariesServiceTests {
 	}
 
 	@Test
+	void summarizedMembersAreTheStoredTrackedTargetsOfEverySummarizedUserStorylineOfThatUserOnly() {
+		long s11 = storyline();
+		long s12 = storyline();
+		long s21 = storyline();
+		long s31 = storyline();
+		long s41 = storyline();
+		long two = userStoryline(this.alice, Set.of(s11, s12), false);
+		long one = userStoryline(this.alice, Set.of(s21), false);
+		userStoryline(this.alice, Set.of(s31), true);
+		long bobs = userStoryline(this.bob, Set.of(s41), false);
+		summarize(two, "둘", Map.of(s11, new SummaryText("가", "요약", "최근"), s12, SummaryText.NONE), FIRST, FIRST);
+		summarize(one, "하나", Map.of(s21, new SummaryText("나", "요약", "최근")), FIRST, FIRST);
+		summarize(bobs, "밥", Map.of(s41, new SummaryText("다", "요약", "최근")), FIRST, FIRST);
+
+		// 정리된 두 흐름의 저장 추적 대상 — 글 없는 꼭대기(s12)도 든다. 정리 없는 추적 흐름(s31)과 다른 사용자의 흐름(s41)은 빠진다
+		Set<StorylineId> members = this.directory.summarizedMembers(this.alice);
+		assertThat(members).containsExactlyInAnyOrder(new StorylineId(s11), new StorylineId(s12), new StorylineId(s21));
+		// 대조 — 같은 픽스처에서 summariesOf 가 값을 내는 스토리라인과 같은 집합이다
+		assertThat(this.directory.summariesOf(this.alice, List.of(new StorylineId(s11), new StorylineId(s12),
+				new StorylineId(s21), new StorylineId(s31), new StorylineId(s41))).keySet())
+			.isEqualTo(members);
+		assertThat(this.directory.summarizedMembers(this.bob)).containsExactly(new StorylineId(s41));
+	}
+
+	@Test
+	void summarizedMembersAreEmptyWithoutSummaries() {
+		long s11 = storyline();
+		userStoryline(this.alice, Set.of(s11), true);
+
+		assertThat(this.directory.summarizedMembers(this.alice)).isEmpty();
+	}
+
+	@Test
 	void moreThanAHundredStorylinesAreRefused() {
 		List<StorylineId> hundred = new ArrayList<>();
 		for (long id = 1; id <= 100; id++) {

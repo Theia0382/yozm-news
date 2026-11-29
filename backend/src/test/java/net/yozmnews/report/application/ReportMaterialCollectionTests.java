@@ -485,6 +485,11 @@ class ReportMaterialCollectionTests {
 			throw new UnsupportedOperationException("재료 조립은 스토리라인으로 정리를 찾지 않는다");
 		}
 
+		@Override
+		public java.util.Set<StorylineId> summarizedMembers(UserId user) {
+			throw new UnsupportedOperationException("재료 조립은 볼 수 있는 꼭대기를 읽지 않는다");
+		}
+
 	}
 
 	/** 추적 이력 대역 — 기간 안 이력 행을 그대로 낸다 */
