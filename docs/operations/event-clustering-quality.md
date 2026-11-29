@@ -1,8 +1,8 @@
-# 사건 묶기 평가하기
+# 사건 묶기 품질 재기
 
-자기 인스턴스의 사건 묶기를 정답 라벨과 견줘 재는 방법이다. 재는 값은 사건 묶기의 정확도(B-cubed)다. 사건 배정 기준을 맞추거나 임베딩 모델을 바꾼 뒤 다시 볼 때 쓰고, 기본값도 이 방법으로 정한다. 큰 화제 판정은 [흐름 평가하기](storyline-evaluation.md)가 잰다.
+자기 인스턴스의 사건 묶기를 정답 라벨과 견줘 재는 방법이다. 재는 값은 사건 묶기의 정확도(B-cubed)다. 사건 배정 기준을 맞추거나 임베딩 모델을 바꾼 뒤 다시 볼 때 쓰고, 기본값도 이 방법으로 정한다. 큰 화제 판정은 [흐름 품질 재기](storyline-quality.md)가 잰다.
 
-도구는 저장소의 [`tools/event-eval`](../../tools/event-eval/)이다. 도구는 운영자 API 를 스크립트용 [운영자 토큰](configuration.md#운영자)으로 읽으므로, 평가 도구를 쓰는 인스턴스는 토큰을 둔다. 도구는 사건 묶기의 판정(배정 · 병합)을 계산하지 않고, 시스템이 낸 사건을 받아 라벨과 견준다. 판단의 이유는 [ADR-0095](../adr/0095-event-clustering-evaluated-by-an-operator-tool-comparing-admin-api-results-with-full-day-labels.md) · [ADR-0096](../adr/0096-instance-bound-evaluation-data-kept-out-of-the-public-repository-and-defaults-cite-only-the-evaluation-set.md) · [ADR-0097](../adr/0097-event-clustering-evaluation-labels-reports-of-one-happening-narrower-than-the-system-event.md), 증거로서의 한계는 [테스트 전략](../qa/test-strategy.md) ⑪ 에 있다.
+도구는 저장소의 [`tools/cluster-quality`](../../tools/cluster-quality/)에 있는 군집 품질 도구의 `event` 명령이다. 도구는 운영자 API 를 스크립트용 [운영자 토큰](configuration.md#운영자)으로 읽으므로, 군집 품질 도구를 쓰는 인스턴스는 토큰을 둔다. 도구는 사건 묶기의 판정(배정 · 병합)을 계산하지 않고, 시스템이 낸 사건을 받아 라벨과 견준다. 판단의 이유는 [ADR-0095](../adr/0095-event-clustering-evaluated-by-an-operator-tool-comparing-admin-api-results-with-full-day-labels.md) · [ADR-0096](../adr/0096-instance-bound-evaluation-data-kept-out-of-the-public-repository-and-defaults-cite-only-the-evaluation-set.md) · [ADR-0097](../adr/0097-event-clustering-evaluation-labels-reports-of-one-happening-narrower-than-the-system-event.md), 증거로서의 한계는 [테스트 전략](../qa/test-strategy.md) ⑪ 에 있다.
 
 ## 재는 것
 
@@ -12,25 +12,27 @@
 
 ## 준비
 
-- **평가 디렉터리** — 표본마다 디렉터리 하나를 체크아웃 밖에 둔다(예: `~/event-eval/2026-11-04`). 라벨 · 결과는 이 인스턴스의 데이터라 저장소에 넣지 않는다. `deploy/.env` 와 함께 백업한다. 도구는 이 경로를 `--data` 로 꼭 받는다
+- **표본 디렉터리** — 표본마다 디렉터리 하나를 체크아웃 밖에 둔다(예: `~/cluster-quality/event/2026-11-04`). 라벨 · 결과는 이 인스턴스의 데이터라 저장소에 넣지 않는다. `deploy/.env` 와 함께 백업한다. 도구는 이 경로를 `--data` 로 꼭 받는다
 - **운영자 토큰** — 앱에 넣은 [운영자 토큰](configuration.md#운영자)과 같은 값을 환경 변수 `YOZMNEWS_ADMIN_TOKEN` 으로만 받는다. 운영자 계정의 로그인 세션으로는 읽지 않는다. 셸 이력에 남지 않게 넣는다:
 
   ```bash
   read -rs YOZMNEWS_ADMIN_TOKEN && export YOZMNEWS_ADMIN_TOKEN
   ```
 
-- **실행** — Python 3.12 이상이 있으면 저장소 루트에서 `python3 tools/event-eval/event_eval.py …` 로 돌린다. 운영자 API 주소는 `--base-url` 이고 기본은 배포 구성 proxy 의 기본 공개 주소 `http://127.0.0.1:8000` 이다. Python 이 없으면 공식 이미지로 배포 구성의 네트워크에서 돌린다:
+- **실행** — 도구 이미지를 저장소 루트에서 한 번 빌드하고, 배포 구성의 네트워크에서 돌린다. 운영자 API 주소는 `--base-url` 이고 기본은 배포 구성 proxy 의 기본 공개 주소 `http://127.0.0.1:8000` 이다. 배포 구성의 네트워크 안에서는 `http://proxy:8080` 으로 붙는다:
 
   ```bash
+  docker build -f tools/Dockerfile --target cluster-quality -t yozmnews-cluster-quality .
   docker run --rm --network yozmnews-deploy_default -e YOZMNEWS_ADMIN_TOKEN \
-    -v "$PWD/tools/event-eval:/tool:ro" -v "$HOME/event-eval/2026-11-04:/data" \
-    python:3-slim python /tool/event_eval.py measure --data /data --base-url http://proxy:8080 --embedding-model onnx
+    -v "$HOME/cluster-quality/event/2026-11-04:/data" yozmnews-cluster-quality \
+    event measure --data /data --base-url http://proxy:8080 --embedding-model onnx
   ```
 
   - 네트워크 이름은 Compose 프로젝트 이름에 `_default` 를 붙인 것이다. 프로젝트 이름의 기본은 `yozmnews-deploy` 다([Compose](configuration.md#compose))
-  - SELinux 를 쓰는 호스트는 바인드 마운트 끝에 `:z` 를 붙인다(`…:/tool:ro,z`, `…:/data:z`)
-  - Docker 데몬이 root 로 돌면(rootless 가 아니면) 컨테이너가 쓴 시트 · 결과 기록이 root 소유가 된다 — `--user "$(id -u):$(id -g)"` 를 붙인다
+  - SELinux 를 쓰는 호스트는 바인드 마운트 끝에 `:z` 를 붙인다(`…:/data:z`)
+  - 도구는 컨테이너의 root 로 돌며 표본 디렉터리에 파일을 쓴다. Docker 데몬이 root 로 돌면(rootless 가 아니면) 시트 · 결과 기록이 root 소유가 된다 — `--user "$(id -u):$(id -g)"` 를 붙인다
   - `--env-file deploy/.env` 로 넘기지 않는다 — 다른 비밀 값까지 넘어간다
+  - JDK 25 가 있으면 이미지 없이 돌릴 수 있다 — 저장소 루트에서 `backend/gradlew -p tools/cluster-quality installDist` 뒤 `tools/cluster-quality/build/install/cluster-quality/bin/cluster-quality event …`
 
 ## 표본 고르기
 
@@ -41,7 +43,7 @@
 
 ## 라벨 기준 2판
 
-라벨 기준 버전은 이 절 제목의 숫자다. 라벨을 붙이는 규칙(이 절의 항목)을 고치면 버전을 올리고, 도구의 버전(`tools/event-eval/labels.py` 의 `LABEL_RULE_VERSION`)도 함께 올린다. 결과 기록은 쓴 버전을 적고, 버전이 다른 결과는 견주지 않는다.
+라벨 기준 버전은 이 절 제목의 숫자다. 라벨을 붙이는 규칙(이 절의 항목)을 고치면 버전을 올리고, 도구의 버전(`tools/cluster-quality` 의 `ArticleLabels.LABEL_RULE_VERSION`)도 함께 올린다. 결과 기록은 쓴 버전을 적고, 버전이 다른 결과는 견주지 않는다.
 
 - **같은 사건** — 한 번 일어난 일을 다룬 보도들이다. 같은 일의 속보 · 종합 · 추가 사실은 같은 사건이다. 예정된 일을 앞서 다룬 보도(오늘 있을 선고 · 투표)는 그 일의 사건이다. 한 번 일어난 일은 아래와 같은 것이다
   - 사고 · 발표 · 결정
@@ -57,11 +59,11 @@
   - 모음 기사 · 브리핑
   - 방송 · 연재의 예고와 편성표
   - 날씨 · 운세 · 광고성 기사
-- **애매하면** — `note` 칸을 `?` 로 시작하고 이유를 적는다. 검토(`review --sample`)가 이 기사를 모두 보인다
+- **애매하면** — `note` 를 `?` 로 시작하고 이유를 적는다. 검토(`review --sample`)가 이 기사를 모두 보인다
 
 ## 지금 시스템과의 차이
 
-이 라벨 기준의 사건과 지금 사건 묶기의 사건은 범위가 같다. 둘 다 한 번 일어난 일이다([사건 소속 판정](../specs/evaluation.md#사건-소속-판정) · [ADR-0102](../adr/0102-an-event-is-the-reports-of-one-happening-narrowed-by-the-event-membership-question-wording.md)). 다른 점은 아래이고, 평가에서는 정의의 차이로 읽는다.
+이 라벨 기준의 사건과 지금 사건 묶기의 사건은 범위가 같다. 둘 다 한 번 일어난 일이다([사건 소속 판정](../specs/evaluation.md#사건-소속-판정) · [ADR-0102](../adr/0102-an-event-is-the-reports-of-one-happening-narrowed-by-the-event-membership-question-wording.md)). 다른 점은 아래이고, 품질을 잴 때는 정의의 차이로 읽는다.
 
 - **일이 없는 경향 · 기획 기사** — 라벨은 혼자인 사건이고, 시스템은 같은 경향을 다룬 기사를 시각이 가까우면 같은 사건으로 묶는다. 정밀도 손실로 잡힌다
 - **같은 취재물을 다시 낸 기사 · 전재** — 라벨은 첫 기사로부터 48시간 안이면 같은 사건이다. 시스템은 이 시간을 따로 두지 않고, 점수의 시간 감쇠와 사건 배정의 아래 기준([사건 묶기](configuration.md#사건-묶기))이 정한다. 질문 문구에도 다시 낸 기사를 따로 적은 조항이 없다. 시각 차가 크거나 판정이 갈리면 새 사건이 되어 재현율 손실로 잡힌다
@@ -69,13 +71,15 @@
 
 ## 순서
 
-1. `sheet` — 시트를 만든다. `sample.json` 과 `articles.csv` 가 생기고, 이미 있으면 덮지 않고 멈춘다
+1. `sheet` — 시트를 만든다. `sample.json` 과 `articles.json` 이 생기고, 이미 있으면 덮지 않고 멈춘다
 
    ```bash
-   python3 tools/event-eval/event_eval.py sheet --data ~/event-eval/2026-11-04 --from 2026-11-04 --to 2026-11-05 --zone Asia/Seoul
+   docker run --rm --network yozmnews-deploy_default -e YOZMNEWS_ADMIN_TOKEN \
+     -v "$HOME/cluster-quality/event/2026-11-04:/data" yozmnews-cluster-quality \
+     event sheet --data /data --base-url http://proxy:8080 --from 2026-11-04 --to 2026-11-05 --zone Asia/Seoul
    ```
 
-2. `articles.csv` 의 `event` 칸에 정답 사건 표지를 적는다. 표지는 아무 문자열이고, 같은 사건이면 같은 표지다. 뺄 기사는 `-`. 빈 칸이 남으면 다음 단계가 멈춘다
+2. `articles.json` 의 기사마다 `event` 에 정답 사건 표지를 적는다. 표지는 아무 문자열이고, 같은 사건이면 같은 표지다. 뺄 기사는 `"-"`. `null` 이 남으면 다음 단계가 멈춘다
 3. `review` — 정답 사건별 제목 목록을 보고 라벨을 고친다. `--sample N` 은 기사 2건 이상인 정답 사건 N 개를 무작위로(`--seed` 로 다시 뽑을 수 있다) 고르고, 애매한 기사를 모두 더한다
 4. `measure` — 시스템의 지금 결과를 재고 결과 기록을 `results/` 에 쓴다. 임베딩 방식 · 모델은 운영자 API 가 내지 않으므로 `--embedding-model` 로 적는다. 앱 버전 · 닫는 기간처럼 함께 남길 값은 `--note KEY=VALUE` 로 적는다
 
@@ -88,12 +92,12 @@
 
 ## 파일
 
-평가 디렉터리의 파일(UTF-8):
+표본 디렉터리의 파일(UTF-8 JSON):
 
 | 파일 | 형식 |
 |---|---|
 | `sample.json` | `labelRule`(라벨 기준 버전) · `start` · `end`(날짜, 둘 다 포함) · `zone`(IANA 시간대) |
-| `articles.csv` | 칸 `article_id,published_at,sources,title,event,note`. `published_at` 은 운영자 API 의 발행 시각(UTC, 소수 초가 있을 수 있다)이고 고치지 않는다. `sources` 는 출처를 `;` 로 잇는다. `event` 는 정답 사건 표지 또는 `-` |
+| `articles.json` | `{"articles": [...]}` — 기사마다 한 줄이고 칸은 `articleId` · `publishedAt` · `sources`(출처 배열) · `title` · `event` · `note`. `publishedAt` 은 운영자 API 의 발행 시각(UTC, 소수 초가 있을 수 있다)이고 고치지 않는다. `event` 는 정답 사건 표지 · `"-"`(뺀 기사) · `null`(아직 붙이지 않음) |
 | `results/<UTC 측정 시각>.json` | 결과 기록 — 아래 |
 
 `measure` 는 라벨 기사의 발행 시각을 운영자 API 의 값과 견준다. 다르면 다른 인스턴스의 라벨일 수 있어 멈춘다.
@@ -102,9 +106,9 @@
 
 | 키 | 내용 |
 |---|---|
-| `format` · `measuredAt` | 기록 형식 버전(`3`) · 측정 시각(UTC) |
+| `format` · `measuredAt` | 기록 형식 버전(`4`) · 측정 시각(UTC) |
 | `sample` | 기간 · 시간대 · 라벨 기준 버전 |
-| `labels` | `articles.csv` 의 sha256. 어느 라벨로 쟀는지 가린다 |
+| `labels` | `articles.json` 의 sha256. 어느 라벨로 쟀는지 가린다 |
 | `counts` | 표본의 건수(아래 목록) |
 | `settings` | 잰 때의 설정(아래 목록) |
 | `bCubed` | B-cubed 지표와 그 건수(아래 목록) |
@@ -137,7 +141,7 @@
 
 종료 코드 `2` 의 경우는 아래다.
 
-- 라벨 · 표본 파일이 형식에 어긋남. 어긋난 줄을 보이고, 많으면 앞부분과 나머지 수를 보인다
+- 라벨 · 표본 파일이 형식에 어긋남. 어긋난 자리(`articles[번호]`)를 보이고, 많으면 앞부분과 나머지 수를 보인다
 - 다른 버전의 라벨 기준으로 만든 표본
 - 라벨과 시스템 결과가 어긋남(한 기사가 두 사건 · 발행 시각 불일치)
 - 이미 있는 파일

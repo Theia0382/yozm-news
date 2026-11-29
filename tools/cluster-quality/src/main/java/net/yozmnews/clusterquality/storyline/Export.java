@@ -26,7 +26,7 @@ import net.yozmnews.clusterquality.common.Json;
 import net.yozmnews.clusterquality.common.LabelError;
 
 /**
- * 평가 인스턴스의 스토리라인을 결과 파일 · 물은 쌍 파일로 — 운영자 API 를 읽는 일은 명령이 하고, 여기서는 읽은 값을 두 파일의
+ * 덤프 인스턴스의 스토리라인을 결과 파일 · 물은 쌍 파일로 — 운영자 API 를 읽는 일은 명령이 하고, 여기서는 읽은 값을 두 파일의
  * 모양으로 조립하기만 한다.
  *
  * @param result 결과 파일(형식 {@value Result#FORMAT})

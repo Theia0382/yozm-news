@@ -42,7 +42,7 @@ import net.yozmnews.clusterquality.storyline.Universe.Weighting;
 
 /**
  * 스토리라인 품질 명령 — {@code sheet} · {@code seeds} · {@code review} · {@code measure} · {@code export}. 사용법은 운영 안내
- * {@code docs/operations/storyline-evaluation.md}.
+ * {@code docs/operations/storyline-quality.md}.
  */
 public final class StorylineCommands implements CommandGroup {
 

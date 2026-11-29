@@ -36,8 +36,8 @@ application {
 
 // 시험이 읽는 저장소 파일 — 결선은 docs/development/infrastructure.md "테스트가 저장소 파일을 읽는 결선"
 val openApiSpecFile = layout.projectDirectory.file("../../api/openapi.json")
-val eventGuideFile = layout.projectDirectory.file("../../docs/operations/event-evaluation.md")
-val storylineGuideFile = layout.projectDirectory.file("../../docs/operations/storyline-evaluation.md")
+val eventGuideFile = layout.projectDirectory.file("../../docs/operations/event-clustering-quality.md")
+val storylineGuideFile = layout.projectDirectory.file("../../docs/operations/storyline-quality.md")
 
 tasks.withType<Test> {
 	useJUnitPlatform()

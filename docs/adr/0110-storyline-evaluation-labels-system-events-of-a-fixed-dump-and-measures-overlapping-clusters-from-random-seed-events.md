@@ -47,4 +47,4 @@
 
 ## 후속 기록
 
-- 2026-11-13: 결정의 층 보기와 관계 지표 — 시스템 쪽도 포함을 닫아 보기마다 견주고, 양 끝이 같은 정답에 대응된 관계는 판정에서 뺀다. 관계 품질은 시스템 스토리라인 쌍의 직접 판정으로 잰다 — [ADR-0133](0133-storyline-evaluation-closes-system-containment-per-layer-view-and-measures-relations-by-direct-pair-judgement.md), 지금 상태는 [스토리라인 평가하기](../operations/storyline-evaluation.md)
+- 2026-11-13: 결정의 층 보기와 관계 지표 — 시스템 쪽도 포함을 닫아 보기마다 견주고, 양 끝이 같은 정답에 대응된 관계는 판정에서 뺀다. 관계 품질은 시스템 스토리라인 쌍의 직접 판정으로 잰다 — [ADR-0133](0133-storyline-evaluation-closes-system-containment-per-layer-view-and-measures-relations-by-direct-pair-judgement.md), 지금 상태는 [스토리라인 평가하기](../operations/storyline-quality.md)

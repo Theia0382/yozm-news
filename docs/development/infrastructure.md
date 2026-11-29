@@ -10,7 +10,7 @@
 | [.env.example](../../.env.example) | 개발용 Compose 가 읽는 값의 목록 | 바꿀 수 있는 호스트 포트 |
 | [compose.check.yaml](../../compose.check.yaml) | 검사 정의(CI 와 로컬이 함께 쓴다) | 검사 서비스 목록 |
 | [backend/Dockerfile](../../backend/Dockerfile) · [frontend/Dockerfile](../../frontend/Dockerfile) | 측별 이미지(검사 target 과 배포 target) | 빌드 환경(기반 이미지 · 버전 대조 · 의존성 설치) |
-| [tools/docs-check/Dockerfile](../../tools/docs-check/Dockerfile) · [tools/Dockerfile](../../tools/Dockerfile) | 문서 검사 이미지 · 저장소 도구 검사 이미지 | 검사 실행 환경(기반 이미지 · 검사 명령) |
+| [tools/docs-check/Dockerfile](../../tools/docs-check/Dockerfile) · [tools/Dockerfile](../../tools/Dockerfile) | 문서 검사 이미지 · 저장소 도구 이미지(검사 target · 군집 품질 도구 실행 target) | 검사 실행 환경(기반 이미지 · 검사 명령) |
 | 각 Dockerfile 옆의 `Dockerfile.dockerignore` | 이미지에 들어가는 파일의 허용 목록 | 검사 · 빌드 입력 |
 | [.github/workflows/ci.yml](../../.github/workflows/ci.yml) | CI | job · 계기 · 캐시 · 보고서 |
 | [frontend/proxy/](../../frontend/proxy/) | 배포 proxy(Caddy) 설정 | 앱으로 넘기는 경로(`backend-paths.caddy`), 클라이언트 IP 의 신뢰 범위 · 앱으로 넘기는 헤더(`Caddyfile`) |
@@ -47,7 +47,7 @@ PostgreSQL 이미지는 `compose.yaml` 의 `postgres` 서비스 `image` 한 줄�
 | `backend` | 백엔드 검사 이미지(target `check`)에서 Gradle `build` 를 돌린다. 컴파일 · 전체 테스트 · 검사를 하고, 검사에 Javadoc 형식 검사가 든다 |
 | `frontend` | 프론트엔드 검사 이미지(target `check`)에서 `build` · `lint` · `format:check` · `test` 를 모두 돌리고 하나라도 실패하면 실패 |
 | `docs` | 문서 검사 이미지에서 저장소의 링크 검사를 돌린다 |
-| `tools` | 저장소 도구 검사 이미지에서 `tools/` 아래 도구마다 단위 테스트를 돌리고 하나라도 실패하면 실패 |
+| `tools` | 저장소 도구 이미지(target `check`)에서 `tools/` 아래 도구마다 단위 테스트를 돌리고 하나라도 실패하면 실패 |
 | `docker` | 백엔드 테스트의 Testcontainers 가 쓰는 Docker 엔진(DinD) |
 
 - **소스는 이미지에 복사한다.** 작업 트리를 bind mount 하지 않는다
@@ -58,7 +58,7 @@ PostgreSQL 이미지는 `compose.yaml` 의 `postgres` 서비스 `image` 한 줄�
   - 그래서 호스트 종류(rootful · rootless · Docker Desktop)와 무관하게 구성이 같다
   - 엔진은 privileged 로 돌고, 공개 포트 없이 검사 정의의 내부 네트워크에만 열린다
 - 네 검사 이미지는 시간대 · 로캘을 같은 값으로 고정한다(각 Dockerfile 의 `ENV`)
-- 도구 버전은 공식 이미지의 태그가 갖는다. JDK 태그는 Gradle toolchain 의, Node 태그는 `frontend/.nvmrc` 의 사본이고, 어긋나면 이미지 빌드가 실패한다. pnpm 은 corepack 이 `frontend/package.json` 의 `packageManager` 를 읽어 받는다
+- 도구 버전은 공식 이미지의 태그가 갖는다. JDK 태그는 Gradle toolchain 의(`backend/Dockerfile` 은 `backend/build.gradle.kts`, `tools/Dockerfile` 은 `tools/cluster-quality/build.gradle.kts`), Node 태그는 `frontend/.nvmrc` 의 사본이고, 어긋나면 이미지 빌드가 실패한다. pnpm 은 corepack 이 `frontend/package.json` 의 `packageManager` 를 읽어 받는다
 
 ### 테스트 DB
 
@@ -104,12 +104,12 @@ PostgreSQL 이미지는 `compose.yaml` 의 `postgres` 서비스 `image` 한 줄�
 
 IDE 에서 테스트를 Gradle 에 맡기는 것은 1 때문이다([CONTRIBUTING.md §1](../../CONTRIBUTING.md#1-개발-환경)). 4 가 빠지면 복사할 파일이 빌드 컨텍스트에 없어 검사 이미지 빌드가 실패하고, 3 이 빠지면 이미지는 만들어지지만 그 안의 백엔드 검사가 파일이 없어 실패한다.
 
-사건 · 스토리라인 평가 도구의 테스트는 저장소 파일 셋을 읽는다.
+군집 품질 도구의 테스트는 저장소 파일 셋을 읽는다.
 
 - `api/openapi.json` — 도구가 읽는 응답 필드와 대조한다
-- `docs/operations/event-evaluation.md` · `docs/operations/storyline-evaluation.md` — 운영 안내. 도구의 라벨 기준 버전과 대조한다
+- `docs/operations/event-clustering-quality.md` · `docs/operations/storyline-quality.md` — 운영 안내. 도구의 라벨 기준 버전과 대조한다
 
-테스트가 자기 파일 위치에서 저장소 루트를 찾아 읽고, 검사 이미지는 빌드 컨텍스트를 저장소 구조 그대로 복사한다. 그래서 맞물리는 곳은 저장소 도구 검사의 허용 목록(`tools/Dockerfile.dockerignore`) 하나다. 빠지면 이미지는 만들어지지만 그 안의 테스트가 파일이 없어 실패한다.
+도구의 Gradle 빌드(`tools/cluster-quality/build.gradle.kts`)가 파일 경로를 테스트에 시스템 속성으로 넘기고 테스트 입력으로 등록한다. 검사 이미지는 빌드 컨텍스트를 저장소 구조 그대로 복사한다. 그래서 맞물리는 곳은 그 빌드 파일과 저장소 도구 검사의 허용 목록(`tools/Dockerfile.dockerignore`) 둘이다. 허용 목록에서 빠지면 이미지는 만들어지지만 그 안의 테스트가 파일이 없어 실패한다.
 
 빌드 자체도 저장소 파일 하나, 기본 로컬 임베딩 모델의 정보 `backend/embedding-model.properties` 를 읽는다.
 
@@ -131,19 +131,22 @@ IDE 에서 테스트를 Gradle 에 맡기는 것은 1 때문이다([CONTRIBUTING
 `tools/` 아래 도구마다 단위 테스트를 돌린다([ADR-0100](../adr/0100-repository-tool-unit-tests-run-in-one-tools-check-service-and-docs-check-checks-links-only.md)).
 
 - 컨테이너는 도구 디렉터리마다 테스트를 찾아 돌리고, 하나라도 실패하면(테스트가 없는 도구 포함) 실패한다. 새 도구는 `tools/` 에 디렉터리를 더하면 이 검사에 든다
-- 도구는 모두 표준 라이브러리 Python 이라 이미지에 설치 단계가 없다
-- 이미지에는 `tools/` 와 도구의 테스트가 읽는 저장소 파일만 들어간다(`tools/Dockerfile.dockerignore`, [위 결선](#테스트가-저장소-파일을-읽는-결선)). 실제 앱 · 실제 기사로 재는 측정은 검사에 없다
+- 도구 디렉터리의 종류로 명령을 가른다. Gradle 빌드(`build.gradle.kts`)가 있는 도구는 `check`(테스트 · Javadoc 형식)와 `installDist` 뒤 실행 스크립트의 `--help` 를 돌리고, 그 밖은 Python `unittest` 다
+- 이미지는 `python:3-slim` 위에 JDK 를 공식 이미지에서 복사한다(패키지 설치 명령 없음). Gradle wrapper 는 백엔드 것(`backend/gradlew`)을 쓰고, Gradle 배포판과 의존성은 의존성 계층에서 미리 받는다 — 빌드 파일이 그대로면 그 계층을 다시 쓴다. Gradle 은 toolchain 을 내려받지 않는다
+- 이미지에는 `tools/` 와 Gradle wrapper, 도구의 테스트가 읽는 저장소 파일만 들어간다(`tools/Dockerfile.dockerignore`, [위 결선](#테스트가-저장소-파일을-읽는-결선)). Java 도구의 빌드 산출물(`build/` · `.gradle/`)은 다시 뺀다. 실제 앱 · 실제 기사로 재는 측정은 검사에 없다
+- 같은 Dockerfile 의 target `cluster-quality` 는 운영자가 돌리는 군집 품질 도구 이미지다(운영 안내 [사건 묶기 품질 재기](../operations/event-clustering-quality.md#준비)). 검사는 이 target 을 빌드하지 않고, 검사 target 의 `--help` 가 같은 설치 결과의 실행 경로를 확인한다
 - 도구와 테스트
   - `tools/docs-check` — 문서 링크 검사기([문서 링크 검사](#문서-링크-검사)). 단위 테스트 `test_check_links.py`
-  - `tools/event-eval` — 운영자가 사건 묶기 · 스토리라인 잇기를 라벨과 견주는 도구([사건 묶기 평가하기](../operations/event-evaluation.md) · [흐름 평가하기](../operations/storyline-evaluation.md) · [ADR-0095](../adr/0095-event-clustering-evaluated-by-an-operator-tool-comparing-admin-api-results-with-full-day-labels.md) · [ADR-0110](../adr/0110-storyline-evaluation-labels-system-events-of-a-fixed-dump-and-measures-overlapping-clusters-from-random-seed-events.md)). 테스트는 아래다
+  - `tools/cluster-quality` — 운영자가 사건 묶기 · 스토리라인 잇기를 라벨과 견주는 군집 품질 도구(Java, [사건 묶기 품질 재기](../operations/event-clustering-quality.md) · [흐름 품질 재기](../operations/storyline-quality.md) · [ADR-0095](../adr/0095-event-clustering-evaluated-by-an-operator-tool-comparing-admin-api-results-with-full-day-labels.md) · [ADR-0110](../adr/0110-storyline-evaluation-labels-system-events-of-a-fixed-dump-and-measures-overlapping-clusters-from-random-seed-events.md)). 테스트는 아래다
     - 가짜 운영자 API 서버로 도는 명령 테스트
-    - 손 셈 리터럴로 스토리라인 지표 · 라벨 · 결과 파일과 평가 인스턴스에서 내보낸 결과 파일 · 물은 쌍 파일을 검증하는 테스트(`test_storyline_*.py`)
-    - 도구가 읽는 응답 필드를 `api/openapi.json` 의 스키마와 대조하는 계약 테스트(`test_contract.py`)
-    - 두 평가(사건 묶기 · 스토리라인)의 라벨 기준 버전을 저마다의 운영 안내의 절 제목 "라벨 기준 N판"과 대조하는 테스트(`test_label_rule.py`)
+    - 손 셈 리터럴로 스토리라인 지표 · 라벨 · 결과 파일과 덤프 인스턴스에서 내보낸 결과 파일 · 물은 쌍 파일을 검증하는 테스트(`storyline` 패키지)
+    - CPython 의 난수 · 분위수 · 넷째 자리 반올림과 같은 값을 내는지 CPython 으로 뽑은 리터럴로 검증하는 테스트(`PythonRandomTest` · `NumbersTest`)
+    - 도구가 읽는 응답 필드를 `api/openapi.json` 의 스키마와 대조하는 계약 테스트(`ContractTest`)
+    - 두 도구 쪽(사건 묶기 · 스토리라인)의 라벨 기준 버전을 저마다의 운영 안내의 절 제목 "라벨 기준 N판"과 대조하는 테스트(`LabelRuleTest`)
 
 ## 이미지
 
-- **측별 Dockerfile 하나** — `backend/Dockerfile` 은 target `check` · `app`, `frontend/Dockerfile` 은 target `check` · `proxy` 를 갖는다. 의존성 단계를 검사 target 과 배포 빌드가 함께 쓴다. 검사 전용 이미지는 문서 검사 `tools/docs-check/Dockerfile` 과 저장소 도구 검사 `tools/Dockerfile` 이다([ADR-0022](../adr/0022-image-targets-per-side-dockerfile-without-run-in-runtime-stage.md))
+- **측별 Dockerfile 하나** — `backend/Dockerfile` 은 target `check` · `app`, `frontend/Dockerfile` 은 target `check` · `proxy` 를 갖는다. 의존성 단계를 검사 target 과 배포 빌드가 함께 쓴다. 검사 전용 이미지는 문서 검사 `tools/docs-check/Dockerfile` 이고, 저장소 도구 `tools/Dockerfile` 은 target `check`(저장소 도구 검사) · `cluster-quality`(군집 품질 도구 실행)를 갖는다([ADR-0022](../adr/0022-image-targets-per-side-dockerfile-without-run-in-runtime-stage.md))
 - **두 아키텍처** — 배포 이미지는 `linux/amd64` · `linux/arm64` 로 빌드한다([ADR-0006](../adr/0006-deployment-compose-cloudflare.md)). 빌드 단계는 빌더 플랫폼에서 돌고(jar · 정적 파일은 아키텍처와 무관하다), 실행 단계는 대상 플랫폼 이미지에 복사와 메타데이터만 둔다. 실행 단계에 명령(`RUN`)이 있으면 에뮬레이션이 없는 빌더에서 빌더와 다른 아키텍처의 빌드가 깨진다
 - 두 아키텍처 빌드는 buildx bake 로 `deploy/` 에서 한다. bake 는 `extends` 대상과 빌드 컨텍스트를 작업 디렉터리 기준으로 읽는다([ADR-0021](../adr/0021-separate-deploy-compose-with-single-app-service.md))
   - 빌드 컨텍스트가 작업 디렉터리의 상위(저장소 루트)라, 파일 시스템 권한을 검사하는 buildx 는 `--allow=fs.read=..` 로 그 읽기를 허락해야 한다
@@ -152,7 +155,7 @@ IDE 에서 테스트를 Gradle 에 맡기는 것은 1 때문이다([CONTRIBUTING
   - 모델 파일은 jar 의 사용자 정의 계층 `embedding-model` 에 든다(`backend/build.gradle.kts` 의 `bootJar`). 계층 패턴은 jar 안 경로가 아니라 classpath 기준 경로(`embedding-model/**`)에 맞는다. build 단계가 계층을 푼 뒤 모델 파일이 그 계층에 있는지 확인하고, 없으면 빌드가 멈춘다
   - 실행 단계는 그 계층을 따로 복사한다 — 코드만 바뀌면 모델 계층(약 135 MB)은 그대로다. 앱은 풀린 파일을 읽고 기동 때 해시를 다시 확인한다
   - 실행 단계는 ONNX Runtime 의 사용 통계 전송을 끄는 `ENV ORT_DISABLE_TELEMETRY=1` 과, 네이티브 라이브러리를 올리는 JVM 인자 `--enable-native-access=ALL-UNNAMED`(`ENTRYPOINT`)를 갖는다. 변수가 없으면 앱이 로컬 모델을 열지 않는다. ONNX Runtime 의 네이티브는 실행 계정(root 아님)으로 `/tmp` 에 풀린다
-- **실행 계정** — 우리가 만드는 이미지(`app` · `proxy`)는 root 가 아닌 숫자 uid 로 돈다. 계정을 만드는 명령 없이 `USER` 로 정한다(값은 각 Dockerfile). proxy 는 이 계정으로 돌 수 있게 관리 API 를 열지 않고 설정을 디스크에 저장하지 않는다(`frontend/proxy/Caddyfile`)
+- **실행 계정** — 우리가 만드는 배포 이미지(`app` · `proxy`)는 root 가 아닌 숫자 uid 로 돈다. 군집 품질 도구 이미지(`cluster-quality`)는 바인드 마운트한 표본 디렉터리에 파일을 쓰므로 기반 이미지의 root 로 돈다 — 숫자 uid 로 돌면 rootless Docker 에서 그 디렉터리에 쓰지 못한다. 계정을 만드는 명령 없이 `USER` 로 정한다(값은 각 Dockerfile). proxy 는 이 계정으로 돌 수 있게 관리 API 를 열지 않고 설정을 디스크에 저장하지 않는다(`frontend/proxy/Caddyfile`)
 
 ### 이미지 버전
 
@@ -220,7 +223,7 @@ IDE 에서 테스트를 Gradle 에 맡기는 것은 1 때문이다([CONTRIBUTING
 
 | 불변식 | 지키는 장치 | 정의 위치 |
 |---|---|---|
-| 이미지의 JDK 메이저 = Gradle toolchain | 빌드 실패 — 의존성 단계가 JDK 를 내려받지 않아 다르면 실패 | `backend/Dockerfile` · `backend/build.gradle.kts` |
+| 이미지의 JDK 메이저 = Gradle toolchain | 빌드 실패 — 이미지의 Gradle 이 JDK 를 내려받지 않아 다르면 실패 | `backend/Dockerfile` · `backend/build.gradle.kts` · `tools/Dockerfile` · `tools/cluster-quality/build.gradle.kts` |
 | 이미지의 Node 메이저 = `frontend/.nvmrc` | 빌드 실패 — 의존성 단계의 버전 대조 | `frontend/Dockerfile` |
 | 프론트엔드 의존성은 lockfile 그대로 설치한다 | 빌드 실패 — `--frozen-lockfile` | `frontend/Dockerfile` |
 | 배포 target 의 실행 단계에 `RUN` 이 없다 | CI 단계 — `deploy-amd64` · `deploy-arm64` 의 두 아키텍처 빌드와 상대 아키텍처 에뮬레이션 확인 | `backend/Dockerfile` · `frontend/Dockerfile` · `ci.yml` |
@@ -235,13 +238,13 @@ IDE 에서 테스트를 Gradle 에 맡기는 것은 1 때문이다([CONTRIBUTING
 | 운영 인스턴스에서 스모크를 돌려도 시험 소스를 등록하지 않는다 | 구조 — K14 는 시험 피드 서버(스모크 덧씌우기)가 떠 있을 때만 돈다 | `deploy/smoke.sh` |
 | 배포 이미지가 저장소의 프리셋을 모두 적재한다 | 스모크 K12 — 앱의 적재 로그 줄의 수 = 저장소의 프리셋 파일 수(로그 문구는 [source-R12](../specs/source.md#수집-프로필)) | `backend/src/main/resources/source-presets/` · `deploy/smoke.sh` |
 | 테스트가 읽는 저장소 파일이 검사 이미지에 있다 | 빌드 실패(허용 목록에 없으면 복사가 실패) · 검사 실패(복사하지 않으면 이미지 안에 파일이 없다). 저장소 도구 검사는 검사 실패만 — 빌드 컨텍스트를 통째로 복사한다 | [결선](#테스트가-저장소-파일을-읽는-결선) |
-| 사건 · 스토리라인 평가 도구가 읽는 운영자 API 응답 필드가 커밋된 명세에 있고 필수다 | 테스트 `test_contract.py`(도구의 필드 목록 `USED_FIELDS` 를 명세의 스키마와 대조한다. 도구는 응답 필드를 이 목록을 거쳐서만 읽는다). 부분 — 요청의 경로 · 질의 이름 · 본문은 대조하지 않는다 | `tools/event-eval/admin_api.py` · `api/openapi.json` |
-| 사건 묶기 평가의 라벨 기준 버전 = 운영 안내의 라벨 기준 버전 | 테스트 `test_label_rule.py`(운영 안내의 절 제목 "라벨 기준 N판"은 한 번). 문면만 고치고 버전을 그대로 둔 것은 잡지 못한다 | `tools/event-eval/labels.py` · [사건 묶기 평가하기](../operations/event-evaluation.md) |
-| 스토리라인 평가의 라벨 기준 버전 = 운영 안내의 라벨 기준 버전 | 테스트 `test_label_rule.py`(같은 정규식으로 읽고, 운영 안내의 절 제목 "라벨 기준 N판"은 한 번). 문면만 고치고 버전을 그대로 둔 것은 잡지 못한다 | `tools/event-eval/storyline_labels.py` · [흐름 평가하기](../operations/storyline-evaluation.md) |
+| 군집 품질 도구가 읽는 운영자 API 응답 필드가 커밋된 명세에 있고 필수다 | 테스트 `ContractTest`(도구의 필드 목록 `UsedFields.FIELDS` 를 명세의 스키마와 대조한다. 도구는 응답 필드를 이 목록을 거쳐서만 읽는다). 부분 — 요청의 경로 · 질의 이름 · 본문은 대조하지 않는다 | `tools/cluster-quality` 의 `UsedFields` · `api/openapi.json` |
+| 사건 묶기 라벨 기준 버전 = 운영 안내의 라벨 기준 버전 | 테스트 `LabelRuleTest`(운영 안내의 절 제목 "라벨 기준 N판"은 한 번). 문면만 고치고 버전을 그대로 둔 것은 잡지 못한다 | `tools/cluster-quality` 의 `ArticleLabels.LABEL_RULE_VERSION` · [사건 묶기 품질 재기](../operations/event-clustering-quality.md) |
+| 스토리라인 라벨 기준 버전 = 운영 안내의 라벨 기준 버전 | 테스트 `LabelRuleTest`(같은 정규식으로 읽고, 운영 안내의 절 제목 "라벨 기준 N판"은 한 번). 문면만 고치고 버전을 그대로 둔 것은 잡지 못한다 | `tools/cluster-quality` 의 `StorylineSample.LABEL_RULE_VERSION` · [흐름 품질 재기](../operations/storyline-quality.md) |
 | 커밋된 화면용 API 명세 = 코드의 명세 | 테스트 `OpenApiSpecTests` | `api/openapi.json` · `backend/build.gradle.kts` |
 | 운영 안내서의 예시 프로필이 지금의 검증기를 통과한다 | 테스트 `SourcesGuideExampleTests`(코드 블록은 `yaml` · `sh` 만, `yaml` 블록 1개 이상) | `docs/operations/sources.md` · `backend/build.gradle.kts` |
 | 태그 체계 안내서의 예시 원문을 기본 체계에 적용하면 확인을 통과한다 | 테스트 `TagSetsGuideExampleTests`(코드 블록은 `yaml` · `sh` 만, 받은 원문의 같은 절을 `yaml` 블록으로 바꾸거나 끝에 더한 원문이 형식 검증과 기본 체계와의 대조를 통과하고 계보가 하나 이상) | `docs/operations/tag-sets.md` · `backend/build.gradle.kts` |
-| main · 테스트 소스에 Javadoc 형식 오류(깨진 참조 · HTML · 태그)가 없다 | 빌드 실패(표 아래 Javadoc 목록) | `backend/build.gradle.kts` |
+| main · 테스트 소스에 Javadoc 형식 오류(깨진 참조 · HTML · 태그)가 없다 | 빌드 실패(표 아래 Javadoc 목록) | `backend/build.gradle.kts` · `tools/cluster-quality/build.gradle.kts` |
 | 넘기는 경로의 정본 하나를 Caddy · Vite 가 함께 읽는다 | 테스트 `backendPaths.test.ts` + 스모크 K5 · K6 · K10 | `frontend/proxy/` |
 | 운영자 경로는 로그인하지 않은 요청에 열리지 않는다. 운영자 토큰을 설정했든 안 했든 세션 없는 요청은 401 `unauthenticated`, 틀린 운영자 토큰(Bearer)은 401 `admin-unauthorized` 다 | 스모크 K13 — CI 는 두 구성을 돌린다 | [운영 설정 — 운영자](../operations/configuration.md#운영자) |
 | proxy 가 관리 · 명세 엔드포인트를 넘기지 않는다 | 스모크 K7 · K8 | `frontend/proxy/backend-paths.caddy` |

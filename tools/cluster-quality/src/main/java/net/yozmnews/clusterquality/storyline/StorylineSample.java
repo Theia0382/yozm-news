@@ -20,7 +20,7 @@ import net.yozmnews.clusterquality.common.Sample;
  * 라벨은 고정 덤프의 사건에 붙인다 — 사건 ID 는 그 덤프에서만 뜻이 있다.
  *
  * @param period 기간 · 시간대 · 버전({@link #LABEL_RULE_VERSION})
- * @param dump 평가 인스턴스가 되살린 고정 덤프
+ * @param dump 덤프 인스턴스가 되살린 고정 덤프
  * @param lineage 고정 덤프를 만든 계보 덤프
  */
 public record StorylineSample(Sample period, Snapshot dump, Snapshot lineage) {

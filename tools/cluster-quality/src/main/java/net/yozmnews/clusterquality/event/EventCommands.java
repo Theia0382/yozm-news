@@ -39,7 +39,7 @@ import net.yozmnews.clusterquality.event.ArticleLabels.ArticleLabel;
 
 /**
  * 사건 묶기 품질 명령 — {@code sheet} · {@code review} · {@code measure}. 사용법은 운영 안내
- * {@code docs/operations/event-evaluation.md}.
+ * {@code docs/operations/event-clustering-quality.md}.
  */
 public final class EventCommands implements CommandGroup {
 

@@ -1,12 +1,12 @@
-# 흐름 평가하기
+# 흐름 품질 재기
 
 사건을 흐름으로 잇는 방법을 정답 라벨과 견줘 재는 방법이다. 재는 것은 겹치는 군집의 품질, 흐름 사이 관계, 큰 화제 정밀도 · 재현율이다. 잇는 방법과 그 기준을 고르거나 바꾼 뒤 다시 볼 때 쓴다.
 
-도구는 저장소의 [`tools/event-eval`](../../tools/event-eval/)에 있는 `storyline_eval.py` 다. 도구는 잇기 규칙을 계산하지 않고, 후보 방법이 낸 결과 파일을 받아 라벨과 견준다. 평가 인스턴스(운영하는 앱)의 흐름은 `export` 가 운영자 API 로 읽어 결과 파일로 낸다. 도구의 파일 · 칸은 흐름을 개발 이름 스토리라인(`storylines`)으로 부른다. 화면 이름과 개발 이름의 대응은 [web Spec §2](../specs/web.md#2-용어)에 있다. 판단의 이유는 [ADR-0110](../adr/0110-storyline-evaluation-labels-system-events-of-a-fixed-dump-and-measures-overlapping-clusters-from-random-seed-events.md) · [ADR-0111](../adr/0111-storyline-gold-links-by-matter-with-mixed-events-on-their-central-happening-and-events-without-a-happening-following-their-matter.md) · [ADR-0133](../adr/0133-storyline-evaluation-closes-system-containment-per-layer-view-and-measures-relations-by-direct-pair-judgement.md) · [ADR-0096](../adr/0096-instance-bound-evaluation-data-kept-out-of-the-public-repository-and-defaults-cite-only-the-evaluation-set.md), 증거로서의 한계는 [테스트 전략](../qa/test-strategy.md) ⑪ 에 있다. 사건 묶기를 재는 일은 [사건 묶기 평가하기](event-evaluation.md)다.
+도구는 저장소의 [`tools/cluster-quality`](../../tools/cluster-quality/)에 있는 군집 품질 도구의 `storyline` 명령이다. 도구는 잇기 규칙을 계산하지 않고, 후보 방법이 낸 결과 파일을 받아 라벨과 견준다. 덤프 인스턴스(운영하는 앱)의 흐름은 `export` 가 운영자 API 로 읽어 결과 파일로 낸다. 도구의 파일 · 칸은 흐름을 개발 이름 스토리라인(`storylines`)으로 부른다. 화면 이름과 개발 이름의 대응은 [web Spec §2](../specs/web.md#2-용어)에 있다. 판단의 이유는 [ADR-0110](../adr/0110-storyline-evaluation-labels-system-events-of-a-fixed-dump-and-measures-overlapping-clusters-from-random-seed-events.md) · [ADR-0111](../adr/0111-storyline-gold-links-by-matter-with-mixed-events-on-their-central-happening-and-events-without-a-happening-following-their-matter.md) · [ADR-0133](../adr/0133-storyline-evaluation-closes-system-containment-per-layer-view-and-measures-relations-by-direct-pair-judgement.md) · [ADR-0096](../adr/0096-instance-bound-evaluation-data-kept-out-of-the-public-repository-and-defaults-cite-only-the-evaluation-set.md), 증거로서의 한계는 [테스트 전략](../qa/test-strategy.md) ⑪ 에 있다. 사건 묶기를 재는 일은 [사건 묶기 품질 재기](event-clustering-quality.md)다.
 
 ## 재는 것
 
-라벨은 고정 덤프의 사건에 붙이고, 계산은 그 사건의 시트 기사로 펼쳐서 한다. 시스템 결과는 결과 파일의 흐름(직접 가진 기사 ID)과 관계다. 도구는 시스템 쪽도 포함을 따라 위로 닫아, 하위 흐름의 기사를 그 상위 전부에도 든 것으로 센다. 정의의 정본은 `tools/event-eval/storyline_metrics.py` 다. 아래 상수는 그 파일의 이름이고, 값은 결과 기록의 `settings` 에 남는다.
+라벨은 고정 덤프의 사건에 붙이고, 계산은 그 사건의 시트 기사로 펼쳐서 한다. 시스템 결과는 결과 파일의 흐름(직접 가진 기사 ID)과 관계다. 도구는 시스템 쪽도 포함을 따라 위로 닫아, 하위 흐름의 기사를 그 상위 전부에도 든 것으로 센다. 정의의 정본은 `tools/cluster-quality` 의 `StorylineMetrics` 다. 아래 상수는 그 파일의 이름이고, 값은 결과 기록의 `settings` 에 남는다.
 
 - **무게** — 주 지표는 사건 가중이다. 기사마다 1 ÷ 그 사건의 시트 기사 수를 주어, 사건 하나가 같은 무게를 갖는다. 기사 가중(기사마다 1)은 보조로 함께 낸다
 - **없음 군집** — 정답 흐름이 없는 사건(라벨 파일에 줄이 없는 사건 포함)과 결과에서 어느 흐름에도 들지 않은 기사는, 저마다 그 덤프 사건 하나만의 군집에 든다
@@ -28,59 +28,61 @@
 
 ## 준비
 
-- **평가 인스턴스** — 사건이 바뀌지 않는 인스턴스에서 시트를 만든다. 덤프를 되살린 인스턴스는 작업 역할 없이(`web` 만) 띄운다 — 작업 역할(수집 · 사건 묶기 · 병합 · 잇기)이 돌면 시트를 만들기 전에 사건이 바뀔 수 있고, 도구는 시트와 덤프가 같은지 검사하지 못한다
-- **고정 덤프 · 계보 덤프** — 고정 덤프는 평가 인스턴스가 되살린 덤프 파일, 계보 덤프는 그 고정 덤프를 만든 원래 인스턴스의 덤프 파일이다. 도구는 두 파일의 sha256 을 표본에 적고, 결과 파일을 견줄 때 계보 덤프로 대조한다
-- **평가 디렉터리** — 표본마다 디렉터리 하나를 체크아웃 밖에 둔다(예: `~/storyline-eval/2026-11`). 시트 · 라벨 · 결과는 이 인스턴스의 데이터라 저장소에 넣지 않는다. 덤프와 함께 백업한다. 도구는 이 경로를 `--data` 로 꼭 받는다
-- **운영자 토큰** — `sheet` · `export` 가 쓴다. [사건 묶기 평가하기 "준비"](event-evaluation.md#준비)처럼 환경 변수 `YOZMNEWS_ADMIN_TOKEN` 으로 넣는다. `seeds` · `review` · `measure` 는 토큰을 읽지 않고 운영자 API 를 부르지 않는다
-- **평가 인스턴스의 Jev 키** — `export` 가 내는 물은 쌍의 확률은 평가 인스턴스의 평가기가 저장된 판정 원본을 다시 읽어 낸다. 다시 읽기는 Jev 를 부르지 않지만, 평가기는 Jev 키를 설정해야 켜진다. 배포 구성은 Jev 키 없이 뜨지 않는다. Jev 키 없이 띄운 프로세스면 모든 쌍의 확률이 비고 `reading` 이 `NO_EVALUATOR` 다
-- **실행** — 사건 묶기 평가와 같다(Python 3.12 이상, 또는 공식 이미지). 운영자 API 를 부르지 않는 명령은 네트워크 없이 돌린다:
+- **덤프 인스턴스** — 사건이 바뀌지 않는 인스턴스에서 시트를 만든다. 덤프를 되살린 인스턴스는 작업 역할 없이(`web` 만) 띄운다 — 작업 역할(수집 · 사건 묶기 · 병합 · 잇기)이 돌면 시트를 만들기 전에 사건이 바뀔 수 있고, 도구는 시트와 덤프가 같은지 검사하지 못한다
+- **고정 덤프 · 계보 덤프** — 고정 덤프는 덤프 인스턴스가 되살린 덤프 파일, 계보 덤프는 그 고정 덤프를 만든 원래 인스턴스의 덤프 파일이다. 도구는 두 파일의 sha256 을 표본에 적고, 결과 파일을 견줄 때 계보 덤프로 대조한다
+- **표본 디렉터리** — 표본마다 디렉터리 하나를 체크아웃 밖에 둔다(예: `~/cluster-quality/storyline/2026-11`). 시트 · 라벨 · 결과는 이 인스턴스의 데이터라 저장소에 넣지 않는다. 덤프와 함께 백업한다. 도구는 이 경로를 `--data` 로 꼭 받는다
+- **운영자 토큰** — `sheet` · `export` 가 쓴다. [사건 묶기 품질 재기 "준비"](event-clustering-quality.md#준비)처럼 환경 변수 `YOZMNEWS_ADMIN_TOKEN` 으로 넣는다. `seeds` · `review` · `measure` 는 토큰을 읽지 않고 운영자 API 를 부르지 않는다
+- **덤프 인스턴스의 Jev 키** — `export` 가 내는 물은 쌍의 확률은 덤프 인스턴스의 평가기가 저장된 판정 원본을 다시 읽어 낸다. 다시 읽기는 Jev 를 부르지 않지만, 평가기는 Jev 키를 설정해야 켜진다. 배포 구성은 Jev 키 없이 뜨지 않는다. Jev 키 없이 띄운 프로세스면 모든 쌍의 확률이 비고 `reading` 이 `NO_EVALUATOR` 다
+- **실행** — 사건 묶기 품질 재기와 같다(도구 이미지, 또는 JDK 25 와 `installDist`). 운영자 API 를 부르지 않는 명령은 네트워크 없이 돌린다:
 
   ```bash
-  docker run --rm --network none -v "$PWD/tools/event-eval:/tool:ro" -v "$HOME/storyline-eval/2026-11:/data" \
-    -v "$HOME/candidates:/candidates:ro" python:3-slim python /tool/storyline_eval.py measure --data /data \
+  docker run --rm --network none -v "$HOME/cluster-quality/storyline/2026-11:/data" \
+    -v "$HOME/candidates:/candidates:ro" yozmnews-cluster-quality storyline measure --data /data \
     --result /candidates/baseline.json
   ```
 
 ## 표본
 
 - **기간** — 몇 주에 걸쳐 바뀌어 가는 전개를 담을 만큼 길게 잡는다. 시트의 사건은 기간 안에 기사가 있는 사건이고, 기간 앞뒤로 이어지는 흐름은 시트의 사건만 견준다. `sheet` 의 기간은 운영자 사건 목록 한 번의 기간 상한까지다 — 넘으면 운영자 API 가 거부하고 도구가 그 설명을 보이고 멈춘다
-- **씨앗** — 시트의 사건에서 씨앗 값으로 고정해 무작위로 뽑는다. 사건 묶기 평가의 [라벨 기준](event-evaluation.md#라벨-기준-2판)에서 "뺀다" 항목의 기사로만 된 사건도 모집단에 두고 "없음"으로 적는다
-- **늘리기** — 같은 씨앗 값으로 수만 늘린다(앞부분이 같다). 기간을 늘리려면 같은 평가 인스턴스에서 새 평가 디렉터리에 더 긴 시트를 만들고 라벨 파일을 옮겨, 정의된 흐름의 새 날짜 구성 사건을 더한 뒤 씨앗을 새 시트에서 다시 뽑는다. 고정 덤프 시각보다 뒤의 기간은 새 덤프가 필요하고, 라벨을 새 덤프의 사건에 다시 붙인다
+- **씨앗** — 시트의 사건에서 씨앗 값으로 고정해 무작위로 뽑는다. 사건 묶기 품질 재기의 [라벨 기준](event-clustering-quality.md#라벨-기준-2판)에서 "뺀다" 항목의 기사로만 된 사건도 모집단에 두고 "없음"으로 적는다
+- **늘리기** — 같은 씨앗 값으로 수만 늘린다(앞부분이 같다). 기간을 늘리려면 같은 덤프 인스턴스에서 새 표본 디렉터리에 더 긴 시트를 만들고 라벨 파일을 옮겨, 정의된 흐름의 새 날짜 구성 사건을 더한 뒤 씨앗을 새 시트에서 다시 뽑는다. 고정 덤프 시각보다 뒤의 기간은 새 덤프가 필요하고, 라벨을 새 덤프의 사건에 다시 붙인다
 
 ## 라벨 기준 1판
 
-라벨 기준 버전은 이 절 제목의 숫자다. 라벨을 붙이는 규칙(이 절의 항목)을 고치면 버전을 올리고, 도구의 버전(`tools/event-eval/storyline_labels.py` 의 `STORYLINE_LABEL_RULE_VERSION`)도 함께 올린다. 결과 기록은 쓴 버전을 적고, 버전이 다른 결과는 견주지 않는다. 사건의 범위는 사건 묶기 평가의 [라벨 기준](event-evaluation.md#라벨-기준-2판)이 말하는 한 번 일어난 일이다.
+라벨 기준 버전은 이 절 제목의 숫자다. 라벨을 붙이는 규칙(이 절의 항목)을 고치면 버전을 올리고, 도구의 버전(`tools/cluster-quality` 의 `StorylineSample.LABEL_RULE_VERSION`)도 함께 올린다. 결과 기록은 쓴 버전을 적고, 버전이 다른 결과는 견주지 않는다. 사건의 범위는 사건 묶기 품질 재기의 [라벨 기준](event-clustering-quality.md#라벨-기준-2판)이 말하는 한 번 일어난 일이다.
 
 - **흐름** — 같은 사안의 전개다. 그 사안이 낳은 다른 사안은 새 흐름이고 이어짐 관계로 잇는다. 넓은 사안의 흐름과 그 안의 좁은 사안의 흐름은 포함 관계로 잇는다. 행사(포럼 · 박람회)는 흐름이고, 강연 · 발표 · 행사 자체를 다룬 사건이 든다
 - **최소** — 흐름은 서로 다른 일을 둘 이상 담는다. 시스템이 한 일을 사건 둘로 나눈 것만으로는 흐름이 아니다. 도구는 구성 사건(위로 닫은 뒤) 둘 이상만 검사한다
 - **여러 흐름에 걸친 일** — 한 일이 여러 사안을 함께 진전시키면 그 사안의 흐름 모두에 넣는다(행사 흐름과 발표 내용의 흐름 등). 지나가며 언급만 한 사안에는 넣지 않는다 — 그 일이 그 사안의 전개(새 사실 · 결정 · 반응)인가로 가른다. 같은 일이 사건 둘로 나뉘면 두 사건에 같은 흐름들을 적는다
 - **섞인 사건** — 시스템 사건이 여러 일을 섞었으면 중심 일의 흐름에만 넣는다. 중심은 사건 묶기 라벨 기준의 "여러 일을 다룬 기사"와 같은 꼴로 정한다. `note` 를 `?` 로 시작해 표시한다
 - **일이 없는 사건** — 경향 · 기획 · 해설처럼 한 번 일어난 일이 없는 사건은, 한 사안을 다룬 것만 그 사안의 흐름에 넣는다. 특정 사안이 없는 것(소비 경향 · 주제 칼럼 · 여러 사안을 크게 다룬 분석)은 어디에도 넣지 않고(`-`), 서로 다른 일로 세지 않는다
-- **없음(`-`)** — 어느 흐름에도 들지 않는 사건. 빈 칸은 아직 붙이지 않은 줄이라 도구가 멈춘다
-- **포함** — `relations.csv` 에 `CONTAINS`(앞이 뒤를 포함)로 적는다. 사건에는 가장 좁은 흐름만 적어도 된다 — 도구가 포함을 따라 상위에도 넣는다(위로 닫음). 깊이는 제한하지 않는다. 구성 사건이 같은 상위 · 하위는 만들지 않는다 — 같으면 한 흐름이다
+- **없음(`-`)** — 어느 흐름에도 들지 않는 사건. `storylines` 가 `null` 인 사건은 아직 붙이지 않은 것이라 도구가 멈춘다
+- **포함** — `labels.json` 의 `relations` 에 `CONTAINS`(앞이 뒤를 포함)로 적는다. 사건에는 가장 좁은 흐름만 적어도 된다 — 도구가 포함을 따라 상위에도 넣는다(위로 닫음). 깊이는 제한하지 않는다. 구성 사건이 같은 상위 · 하위는 만들지 않는다 — 같으면 한 흐름이다
 - **이어짐** — `FOLLOWS`(앞 흐름이 뒤 흐름을 낳음). 두 흐름 사이의 관계는 하나다. 포함이 아닌 겹침에는 관계를 두지 않는다
 - **전수로 적는 범위** — 정의하는 흐름은 씨앗 흐름 · 큰 화제와, 그 둘과 관계(포함 · 이어짐)로 한 걸음 이어진 흐름뿐이다. 정의한 흐름은 구성 사건을 기간 안에서 모두 찾는다. 구성 사건이 다른 흐름에도 드는지는 그 흐름이 이 범위일 때만 적는다. 정의한 흐름은 모두 전수로 적힌 것으로 셈한다 — 도구는 이를 검사하지 못한다
-- **큰 화제** — 날마다, 구독과 무관하게 그날 알려 줄 만한 흐름을 모두 `big.csv` 에 표시한다
+- **큰 화제** — 날마다, 구독과 무관하게 그날 알려 줄 만한 흐름을 모두 `labels.json` 의 `big` 에 표시한다
 - **애매하면** — `note` 를 `?` 로 시작하고 이유를 적는다. 대조 검토로 고친 줄은 `!` 로 시작한다(아래 순서 5)
 
 ## 순서
 
-1. `sheet` — 평가 인스턴스에서 기간의 사건 · 기사로 시트를 만든다. `sample.json` · `sheet.csv` · `sheet-articles.csv` 가 생긴다. 이미 있으면 덮지 않고 멈춘다. 기사 정보가 없는 기사와 기간 밖 기사는 뺀다
+1. `sheet` — 덤프 인스턴스에서 기간의 사건 · 기사로 시트를 만든다. `sample.json` · `sheet.json` 이 생긴다. 이미 있으면 덮지 않고 멈춘다. 기사 정보가 없는 기사와 기간 밖 기사는 뺀다
 
    ```bash
-   python3 tools/event-eval/storyline_eval.py sheet --data ~/storyline-eval/2026-11 --from 2026-11-01 --to 2026-11-10 \
-     --zone Asia/Seoul --dump ~/dumps/fixed.dump --lineage ~/dumps/lineage.dump
+   docker run --rm --network yozmnews-deploy_default -e YOZMNEWS_ADMIN_TOKEN \
+     -v "$HOME/cluster-quality/storyline/2026-11:/data" -v "$HOME/dumps:/dumps:ro" yozmnews-cluster-quality \
+     storyline sheet --data /data --base-url http://proxy:8080 --from 2026-11-01 --to 2026-11-10 \
+     --zone Asia/Seoul --dump /dumps/fixed.dump --lineage /dumps/lineage.dump
    ```
 
-2. `seeds --count N` — 씨앗을 뽑아 `seeds.json` 과 라벨 틀(`labels.csv` 의 씨앗 줄, 나머지 세 파일의 머리줄)을 쓴다. `--seed` 가 없으면 있는 씨앗 값을 쓰고, 처음이면 정해 출력한다. 수를 늘려 다시 돌리면 새 씨앗 줄만 더한다
-3. 라벨을 적는다 — 씨앗마다 흐름을 정해 `storylines.csv` 에 표지와 이름을 두고, 구성 사건을 기간 안에서 모두 찾아 `labels.csv` 에 줄을 더한다. 관계 · 큰 표시를 적는다. 시트를 훑을 때는 `sheet.csv`(사건마다 한 줄, 첫 기사 시각 순)와 `sheet-articles.csv` 를 본다
-4. `review` — 흐름별 구성 사건(`*` 씨앗, `^` 포함으로 든 사건)과 관계 · 큰 날짜, 없음으로 적은 씨앗, `?` · `!` 메모 줄을 보고 라벨을 고친다. 라벨이 형식에 어긋나면 어긋난 줄을 보이고 멈춘다
+2. `seeds --count N` — 씨앗을 뽑아 `seeds.json` 과 라벨 틀(`labels.json` 의 `events` 에 씨앗 사건마다 `storylines` 가 `null` 인 줄, 처음이면 빈 `storylines` · `relations` · `big`)을 쓴다. `--seed` 가 없으면 있는 씨앗 값을 쓰고, 처음이면 정해 출력한다. 수를 늘려 다시 돌리면 새 씨앗 줄만 더한다
+3. 라벨을 적는다 — 씨앗마다 흐름을 정해 `labels.json` 의 `storylines` 에 표지(`id`)와 이름(`name`)을 두고, 구성 사건을 기간 안에서 모두 찾아 `events` 에 줄을 더한다. 관계(`relations`) · 큰 표시(`big`)를 적는다. 시트를 훑을 때는 `sheet.json`(사건마다 한 줄, 첫 기사 시각 순, 사건의 기사를 안에 담는다)을 본다
+4. `review` — 흐름별 구성 사건(`*` 씨앗, `^` 포함으로 든 사건)과 관계 · 큰 날짜, 없음으로 적은 씨앗, `?` · `!` 메모 줄을 보고 라벨을 고친다. 라벨이 형식에 어긋나면 어긋난 자리를 보이고 멈춘다
 5. `review --against 결과파일` — **첫 라벨을 시스템 결과 없이 끝낸 뒤에만** 한다. 씨앗 흐름마다 대응한 시스템 흐름(포함을 따라 위로 닫은 것이라 상위는 하위의 기사까지 가진다)과 견주어 "시스템만"(시스템이 함께 두었는데 정답은 아닌 사건)과 "정답만"(정답인데 대응한 시스템 흐름에 기사가 하나도 없는 사건)을 덤프 사건 단위로 보인다. 고칠지는 라벨 기준으로 다시 판단하고, 시스템이 함께 두었다는 것은 근거가 아니다. 고친 줄은 `note` 를 `!` 로 시작한다 — 그 수가 결과 기록에 남는다. 고치면 라벨 sha256 이 바뀌어 이전 결과와 견주지 않는다
 6. `measure --result 결과파일` — 라벨 · 시트 · 씨앗 · 결과 파일만으로 재고 결과 기록을 `results/` 에 쓴다. 보기마다 확장 B-cubed 를, 이어서 큰 화제 정밀도 · 재현율 한 줄을 출력한다(정답 큰 표시가 없으면 그 줄은 없다). 함께 남길 값(라벨 검수 불일치율 · 주제별 건수 등)은 `--note KEY=VALUE` 로 적는다
 
 ## 결과 파일
 
-후보 방법이 내는 파일이다(JSON, UTF-8). 평가 인스턴스의 흐름은 [`export`](#평가-인스턴스에서-내보내기)가 이 꼴로 낸다.
+후보 방법이 내는 파일이다(JSON, UTF-8). 덤프 인스턴스의 흐름은 [`export`](#덤프-인스턴스에서-내보내기)가 이 꼴로 낸다.
 
 ```json
 {
@@ -101,65 +103,64 @@
 - 흐름은 **직접 가진 기사**의 ID 로 적는다 — 그 흐름에 직접 든 사건의 기사다. 포함의 상위에 하위의 기사를 다시 담지 않고, 포함은 `relations` 의 `CONTAINS` 로 낸다. 도구가 위로 닫아 견준다. 상위가 하위의 사건을 직접도 가졌으면 그 기사는 두 흐름에 모두 적는다. 시트에 없는 기사(기간 밖 · 사건에 들지 않음)는 빼고 그 수를 남긴다
 - 관계의 `kind` 는 `CONTAINS`(source 가 target 을 포함) · `FOLLOWS`(target 이 source 에 이어짐)다. `CONTAINS` 가 순환을 이루면 도구가 멈춘다. 하위의 상위가 여럿이어도 받는다 — 그 기사는 상위 모두에 든다
 
-### 평가 인스턴스에서 내보내기
+### 덤프 인스턴스에서 내보내기
 
-`export` 는 평가 인스턴스의 운영자 API(흐름 목록 · 상세, 사건 상세, 큰 화제, 판정 기록)를 읽어 결과 파일과 [물은 쌍 파일](#물은-쌍-파일)을 쓴다. 두 파일 가운데 하나라도 이미 있으면 아무것도 쓰지 않고 멈춘다.
+`export` 는 덤프 인스턴스의 운영자 API(흐름 목록 · 상세, 사건 상세, 큰 화제, 판정 기록)를 읽어 결과 파일과 [물은 쌍 파일](#물은-쌍-파일)을 쓴다. 두 파일 가운데 하나라도 이미 있으면 아무것도 쓰지 않고 멈춘다.
 
 ```bash
-python3 tools/event-eval/storyline_eval.py export --data ~/storyline-eval/2026-11 --result ~/candidates/instance.json \
-  --pairs ~/candidates/instance-pairs.csv --method instance --embedding-model "onnx multilingual-e5-small"
+docker run --rm --network yozmnews-deploy_default -e YOZMNEWS_ADMIN_TOKEN \
+  -v "$HOME/cluster-quality/storyline/2026-11:/data" -v "$HOME/candidates:/candidates" yozmnews-cluster-quality \
+  storyline export --data /data --base-url http://proxy:8080 --result /candidates/instance.json \
+  --pairs /candidates/instance-pairs.json --method instance --embedding-model "onnx multilingual-e5-small"
 ```
 
 - **흐름** — 표본 기간에 기사가 있는 흐름마다 직접 가진 사건의 기사다. 직접 기사가 하나도 남지 않은 흐름(기사가 그새 모두 지워짐)은 내지 않고 그 수를 출력한다. 표지는 흐름 번호다
 - **관계** — 내보낸 흐름 사이의 관계다. 한쪽 끝이 내보내지 않은 흐름이면 뺀다
 - **큰 표시** — 표본의 날마다 그날 하루의 큰 화제 목록의 행이다. 행은 포함 나무마다 하나이고, 지금 큰 화제 기준으로 정한다. `--big-branches` 를 주면 행 아래에 실린 큰 화제도 넣는다 — 정답 큰 표시와 견주는 단위를 고른다. 내보낸 흐름만 적는다
 - **`meta`** — 키마다 아래 값을 적는다
-  - `lineage` · `dump` — 표본의 sha256 이다. 평가 인스턴스는 고정 덤프를 되살린 것이라 같은 덤프 위의 결과다
+  - `lineage` · `dump` — 표본의 sha256 이다. 덤프 인스턴스는 고정 덤프를 되살린 것이라 같은 덤프 위의 결과다
   - `method` · `embeddingModel` — 인자다
   - `eventCriteria` — 지금 사건 배정 기준이다
   - `linking` — 지금 잇기 기준(시간 창 · 아래 기준 · 위 기준 · 확률 기준)과 관계 기준이다. 띠는 점수가 아래 기준 이상 · 위 기준 미만이라 Jev 에 묻는 구간이고, 잇기 기준 이력이 띠가 생기기 전의 것이면 확률 기준이 `null` 이다
   - `judgementModels` — 표본 기간 사건 소속 판정과 내보낸 관계 · 물은 쌍의 판정 원본에 적힌 모델 버전이다
 - 끝에 내보낸 흐름 · 관계 · 큰 표시 · 물은 쌍의 수와, 그 가운데 확률 없는 쌍의 수를 출력한다
-- 기준을 바꿔 평가 인스턴스를 다시 이어 견줄 때는 흐름 표와 함께 잇기 물은 기록(`storyline_link_asked` · `storyline_pair_asked`)도 비운다 — 짝의 물은 기록은 사건 쌍에 붙어 흐름 표를 비워도 남아, 앞 설정이 받은 Jev 답을 다음 설정이 다시 쓴다([storyline Spec "띠 판정"](../specs/storyline.md#띠-판정))
+- 기준을 바꿔 덤프 인스턴스를 다시 이어 견줄 때는 흐름 표와 함께 잇기 물은 기록(`storyline_link_asked` · `storyline_pair_asked`)도 비운다 — 짝의 물은 기록은 사건 쌍에 붙어 흐름 표를 비워도 남아, 앞 설정이 받은 Jev 답을 다음 설정이 다시 쓴다([storyline Spec "띠 판정"](../specs/storyline.md#띠-판정))
 
 ### 물은 쌍 파일
 
-`export` 가 쓰는 CSV(UTF-8)다. 내보낸 흐름이 든, 관계를 물은 쌍마다 한 줄이고 그 쌍에 마지막으로 물은 결말이다 — 같은 쌍을 다시 물으면 앞의 결말은 남지 않는다.
+`export` 가 쓰는 JSON(UTF-8)이다. `{"pairs": [...]}` 의 원소는 내보낸 흐름이 든, 관계를 물은 쌍 하나이고 그 쌍에 마지막으로 물은 결말이다 — 같은 쌍을 다시 물으면 앞의 결말은 남지 않는다. 쌍은 (작은 쪽, 큰 쪽) 순이다.
 
 | 칸 | 뜻 |
 |---|---|
 | `low` · `high` | 쌍의 두 흐름 번호 — 작은 쪽 · 큰 쪽 |
-| `smaller_events` | 물었을 때 작은 쪽 흐름의 사건 수 |
+| `smallerEvents` | 물었을 때 작은 쪽 흐름의 사건 수 |
 | `outcome` | 결말 — `LINKED` · `NOT_RELATED` · `LOW_PROBABILITY` · `NOT_ONE_MATTER` · `CYCLE` · `SECOND_PARENT` · `UNMERGED` · `NOTHING_TO_ASK` · `REJECTED`(뜻은 [흐름 상세](events.md#흐름-상세)의 결말 표) |
-| `asked_at` | 물은 시각(UTC ISO-8601) |
-| `judgement_id` | 판정 원본 번호 — `NOTHING_TO_ASK` · `REJECTED` 는 원본이 없어 비어 있다 |
-| `reading` | 원본을 다시 읽은 결과 — `READ` · `NO_EVALUATOR` · `OTHER_EVALUATOR` · `UNREADABLE`, 원본이 없거나 지워졌으면 비어 있다 |
-| `first` · `second` | 판정을 물을 때의 앞 · 뒤 흐름 번호 — 아래 확률의 방향이 이것을 기준으로 한다. 원본이 없거나 지워졌으면 비어 있다 |
-| `none` | 해당 없음이라는 답의 확률 |
-| `same_matter` | 같은 사안의 조각이라는 답의 확률. 그 답이 없는 옛 문구 버전의 원본이면 비어 있다 |
-| `second_part_of_first` | 뒤가 앞의 부분이라는 답의 확률 |
-| `first_part_of_second` | 앞이 뒤의 부분이라는 답의 확률 |
-| `first_led_to_second` | 앞이 뒤를 낳았다는 답의 확률 |
-| `second_led_to_first` | 뒤가 앞을 낳았다는 답의 확률 |
-| `first_one_matter` · `second_one_matter` | 앞 · 뒤 흐름이 각각 한 사안의 전개일 확률 |
+| `askedAt` | 물은 시각(UTC ISO-8601) |
+| `judgementId` | 판정 원본 번호 — `NOTHING_TO_ASK` · `REJECTED` 는 원본이 없어 `null` 이다 |
+| `reading` | 원본을 다시 읽은 결과 — `READ` · `NO_EVALUATOR` · `OTHER_EVALUATOR` · `UNREADABLE`, 원본이 없거나 지워졌으면 `null` 이다 |
+| `first` · `second` | 판정을 물을 때의 앞 · 뒤 흐름 번호 — 아래 확률의 방향이 이것을 기준으로 한다. 원본이 없거나 지워졌으면 `null` 이다 |
+| `probabilities` | 답마다의 확률 — 키는 아래 여섯이다 |
+| `probabilities.none` | 해당 없음이라는 답의 확률 |
+| `probabilities.sameMatter` | 같은 사안의 조각이라는 답의 확률. 그 답이 없는 옛 문구 버전의 원본이면 `null` 이다 |
+| `probabilities.secondPartOfFirst` | 뒤가 앞의 부분이라는 답의 확률 |
+| `probabilities.firstPartOfSecond` | 앞이 뒤의 부분이라는 답의 확률 |
+| `probabilities.firstLedToSecond` | 앞이 뒤를 낳았다는 답의 확률 |
+| `probabilities.secondLedToFirst` | 뒤가 앞을 낳았다는 답의 확률 |
+| `firstOneMatter` · `secondOneMatter` | 앞 · 뒤 흐름이 각각 한 사안의 전개일 확률 |
 
-- 확률 칸(`none` ~ `second_one_matter`)은 `reading` 이 `READ` 가 아니면 비어 있다
+- 확률(`probabilities` 의 값 · `firstOneMatter` · `secondOneMatter`)은 `reading` 이 `READ` 가 아니면 `null` 이다. 값은 응답의 자릿수 그대로의 수다
 - 합친 쌍은 물은 기록이 없어 이 파일에 없다
 
 ## 파일
 
-평가 디렉터리의 파일(UTF-8):
+표본 디렉터리의 파일(UTF-8 JSON):
 
 | 파일 | 형식 |
 |---|---|
 | `sample.json` | `kind`(`storyline`) · `labelRule`(라벨 기준 버전) · `start` · `end`(날짜, 둘 다 포함) · `zone`(IANA 시간대) · `dump` · `lineage`(덤프 파일 이름 · sha256) |
-| `sheet.csv` | 칸 `event_id,first_published_at,last_published_at,articles,sources,title`. 사건마다 한 줄이다. 시각 칸은 기간 안 기사의 첫 · 마지막 발행 시각(UTC), `articles` 는 기사 수, `sources` 는 `;` 로 이은 소스, `title` 은 첫 기사 제목이다 |
-| `sheet-articles.csv` | 칸 `event_id,article_id,published_at,sources,title` — 기사마다 한 줄. 고치지 않는다 |
+| `sheet.json` | `{"events": [...]}` — 사건마다 한 줄이고 칸은 `eventId` · `firstPublishedAt` · `lastPublishedAt`(기간 안 기사의 첫 · 마지막 발행 시각, UTC) · `sources`(출처 배열) · `title`(첫 기사 제목) · `articles`(기사마다 `articleId` · `publishedAt` · `sources` · `title`, 발행 시각 순). 고치지 않는다 |
 | `seeds.json` | `seed`(씨앗 값) · `events`(뽑은 순서의 사건 ID) |
-| `labels.csv` | 칸 `event_id,storylines,note`. `storylines` 는 표지를 `;` 로 잇거나 `-`(없음) |
-| `storylines.csv` | 칸 `storyline,name` — 표지(빈 칸 · `-` · `;` 를 쓸 수 없다)와 알아볼 이름 |
-| `relations.csv` | 칸 `source,target,kind` — `kind` 는 `CONTAINS` · `FOLLOWS` |
-| `big.csv` | 칸 `storyline,day` — `day` 는 표본 시간대의 날짜 |
+| `labels.json` | 원소마다 한 줄인 네 배열이다. `storylines` — 표지 `id`(빈 문자열 · `-` 를 쓸 수 없다)와 알아볼 이름 `name`. `relations` — `source` · `target` · `kind`(`CONTAINS` · `FOLLOWS`). `big` — `storyline` · `day`(표본 시간대의 날짜). `events` — `eventId` · `storylines`(표지 배열 · `["-"]`(없음) · `null`(아직 붙이지 않음)) · `note` |
 | `results/<UTC 측정 시각>.json` | 결과 기록 — 아래 |
 
 ## 결과 기록
@@ -168,7 +169,7 @@ python3 tools/event-eval/storyline_eval.py export --data ~/storyline-eval/2026-1
 |---|---|
 | `format` · `measuredAt` | 기록 형식 버전 · 측정 시각(UTC). 버전이 다른 기록은 칸의 뜻이 달라 견주지 않는다 |
 | `sample` | 기간 · 시간대 · 라벨 기준 버전과 두 덤프(고정 · 계보) |
-| `files` | 시트 두 파일 · `seeds.json` · 라벨 네 파일 · 결과 파일(`result`)의 sha256 |
+| `files` | `sheet.json` · `seeds.json` · `labels.json` · 결과 파일(`result`)의 sha256 |
 | `result` | 결과 파일의 `meta` 그대로와 실행 종류 `runKind`(`SAME_DUMP` · `OTHER_RUN`) |
 | `counts` | 표본 · 라벨 · 결과의 건수(아래 목록) |
 | `metrics` | 지표(아래 목록) |
@@ -205,7 +206,7 @@ python3 tools/event-eval/storyline_eval.py export --data ~/storyline-eval/2026-1
 
 ## 관계를 쌍 판정으로 재기
 
-정답 라벨의 관계는 기간이 짧은 표본에 몇 건뿐이라, 관계를 맺는 방법의 품질은 시스템 흐름 쌍을 사람이 직접 판정해 잰다([ADR-0133](../adr/0133-storyline-evaluation-closes-system-containment-per-layer-view-and-measures-relations-by-direct-pair-judgement.md)). 관계의 기준([운영 설정 "흐름 관계"](configuration.md#흐름-관계))을 고르거나 관계 판정의 문구를 바꾼 뒤 다시 볼 때 쓴다. 쌍 판정 세트는 이 인스턴스의 데이터라 저장소에 넣지 않고 평가 디렉터리에 덤프와 함께 둔다. 그 셈은 `storyline_eval.py` 가 하지 않는다 — 판정 파일과 방법이 맺은 관계를 견주는 셈은 운영자가 한다.
+정답 라벨의 관계는 기간이 짧은 표본에 몇 건뿐이라, 관계를 맺는 방법의 품질은 시스템 흐름 쌍을 사람이 직접 판정해 잰다([ADR-0133](../adr/0133-storyline-evaluation-closes-system-containment-per-layer-view-and-measures-relations-by-direct-pair-judgement.md)). 관계의 기준([운영 설정 "흐름 관계"](configuration.md#흐름-관계))을 고르거나 관계 판정의 문구를 바꾼 뒤 다시 볼 때 쓴다. 쌍 판정 세트는 이 인스턴스의 데이터라 저장소에 넣지 않고 표본 디렉터리에 덤프와 함께 둔다. 그 셈은 군집 품질 도구가 하지 않는다 — 판정 파일과 방법이 맺은 관계를 견주는 셈은 운영자가 한다.
 
 - **쌍을 고르는 범위** — 고정 덤프의 흐름 가운데 관계 후보가 되는 쌍을 모두 판정한다. 관계 후보는 사건을 함께 가졌거나 표현 점수가 후보 점수 기준 이상이고, 두 흐름 모두 사건 수가 하한 이상인 쌍이다([storyline Spec "스토리라인 사이 관계"](../specs/storyline.md#스토리라인-사이-관계)). 범위 밖의 관계는 세지 못한다. 범위를 쓴 기준값과 함께 적어 둔다
 - **보는 것** — 쌍마다 두 흐름의 사건(제목 · 시각 · 기사 수)과 함께 가진 사건을 본다. 방법이 낸 답을 보기 전에 판정한다. 운영 인스턴스의 물은 쌍과 그 결말 · 확률은 [물은 쌍 파일](#물은-쌍-파일)로 낸다 — 판정을 마친 뒤에 견준다
@@ -234,12 +235,12 @@ python3 tools/event-eval/storyline_eval.py export --data ~/storyline-eval/2026-1
 |---|---|
 | `0` | 성공 |
 | `2` | 실행을 멈춤(경우는 아래 목록) |
-| `3` | 운영자 API 를 읽지 못함(`sheet` · `export`). 경우는 [사건 묶기 평가하기 "멈출 때"](event-evaluation.md#멈출-때)와 같다 |
+| `3` | 운영자 API 를 읽지 못함(`sheet` · `export`). 경우는 [사건 묶기 품질 재기 "멈출 때"](event-clustering-quality.md#멈출-때)와 같다 |
 
 종료 코드 `2` 의 경우는 아래다.
 
-- 표본 · 시트 · 씨앗 · 라벨 · 결과 파일이 형식에 어긋남. 어긋난 줄을 보이고, 많으면 앞부분과 나머지 수를 보인다
-- 흐름 평가의 표본이 아님(`kind`)
+- 표본 · 시트 · 씨앗 · 라벨 · 결과 파일이 형식에 어긋남. 어긋난 자리를 보이고, 많으면 앞부분과 나머지 수를 보인다
+- 흐름 품질의 표본이 아님(`kind`)
 - 다른 버전의 라벨 기준으로 만든 표본
 - 계보 덤프가 다른 결과 파일
 - 포함이 순환하는 결과 파일

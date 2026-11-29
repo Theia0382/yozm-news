@@ -34,7 +34,7 @@
 - 프론트엔드 자동 테스트 — `frontend/` 안 대상 옆의 `*.test.ts(x)` 다. 화면 코드는 `frontend/src`, 개발 서버 · proxy 설정은 `frontend/proxy` 에 있다
 - 배포 구성 스모크(⑩) — `deploy/smoke.sh`
 - 공개 마크다운의 링크 검사(⑤)와 그 단위 테스트 — `tools/docs-check`
-- 사건 묶기 · 스토리라인 평가 도구(⑪)의 단위 테스트 — `tools/event-eval`
+- 군집 품질 도구(⑪)의 단위 테스트 — `tools/cluster-quality`
 
 | # | 계층 | 증명할 수 있는 것 | 증명할 수 없는 것 |
 |---|---|---|---|
@@ -48,7 +48,7 @@
 | ⑧ | **실제 외부 서비스 확인** | 실제 Jev · LLM 공급자와의 호출 형식 · 응답 형식 · 오류 거동 | 결정적 재현(응답이 매번 다르다) |
 | ⑨ | **사람 확인** | 화면 · 조작 순서의 실제 결과, 다이제스트 내용의 품질 | 없음. 자동 계층이 대신할 수 없는 것의 최종 증거다 |
 | ⑩ | **배포 구성 스모크** (배포 이미지 빌드 + `deploy/compose.yaml` 기동 + `deploy/smoke.sh`) | 표 아래 ⑩ 목록 | 브라우저에서 화면이 그려지는지(⑨), 운영 호스트 · Tunnel · 레지스트리 경로, 앱 기능의 동작(① ~ ④), 러너 CPU 에 없는 명령어 조합의 코어에서의 추론 |
-| ⑪ | **품질 평가** (라벨 평가 세트) | 표 아래 ⑪ 목록 | 표 아래 ⑪ 목록 |
+| ⑪ | **품질 측정** (라벨 세트) | 표 아래 ⑪ 목록 | 표 아래 ⑪ 목록 |
 
 표에 다 적지 못한 항목은 아래와 같다.
 
@@ -71,13 +71,13 @@
   - 호스트 공개 범위
   - 배포 이미지가 저장소의 프리셋을 모두 적재하는지
   - 시험 피드의 기사 하나가 기본 로컬 임베딩 모델의 표현까지 가는지. 시험 피드 서버를 얹은 구성에서 보고, CI 에서는 아키텍처마다 그 러너에서 본다
-- ⑪ 품질 평가가 증명하는 것
+- ⑪ 품질 측정이 증명하는 것
   - 정답 라벨을 붙인 표본에서 사건 묶기의 정확도(B-cubed F1)
   - 정답 라벨을 붙인 표본에서 스토리라인 잇기의 겹치는 군집 품질(확장 B-cubed F1)
   - 정답 라벨을 붙인 표본에서 스토리라인 관계의 정밀도 · 재현율과 큰 판정의 정밀도 · 재현율
   - 시스템 스토리라인 쌍을 직접 판정한 세트에서 스토리라인 관계 판정의 정밀도 · 재현율
   - 위 수치를 근거로 한 임계값
-- ⑪ 품질 평가가 증명할 수 없는 것
+- ⑪ 품질 측정이 증명할 수 없는 것
   - 표본 밖 운영 분포에서의 품질
   - 쌍 판정의 후보 범위 밖 관계
   - 쌍 판정에서 판정한 사람 사이의 차이
@@ -98,7 +98,7 @@
 - **⑪ 은 CI 에서 돌리지 않는다.** 판단의 이유는 [ADR-0095](../adr/0095-event-clustering-evaluated-by-an-operator-tool-comparing-admin-api-results-with-full-day-labels.md) · [ADR-0096](../adr/0096-instance-bound-evaluation-data-kept-out-of-the-public-repository-and-defaults-cite-only-the-evaluation-set.md)에 있다
   - 결과는 수치와 표본 정보(기간 · 건수 · 라벨 기준 · 모델 버전)로 기록한다
   - 표본의 실제 기사 텍스트는 공개 저장소에 넣지 않는다([security.md](../security.md))
-  - 라벨 기준 · 측정 방법 · 결과 기록 형식은 [사건 묶기 평가하기](../operations/event-evaluation.md) · [흐름 평가하기](../operations/storyline-evaluation.md)에 있다
+  - 라벨 기준 · 측정 방법 · 결과 기록 형식은 [사건 묶기 품질 재기](../operations/event-clustering-quality.md) · [흐름 품질 재기](../operations/storyline-quality.md)에 있다
 - **사람에게는 자동화할 수 없는 것만 맡긴다.**
   - 측정으로 판정되는 항목을 사람의 체감으로 다시 확인하지 않는다
   - 이미 받아들인 항목을 다시 묻지 않는다
@@ -239,8 +239,8 @@
 - [ADR-0013](../adr/0013-architecture-patterns.md) — 테스트 계층과 모듈 구조
 - [ADR-0014](../adr/0014-spring-data-jdbc.md) — 데이터 접근과 실제 PostgreSQL 테스트
 - [ADR-0016](../adr/0016-containerized-checks.md) — 검사 실행 환경(컨테이너 · CI 와 로컬의 공용 정의)
-- [ADR-0026](../adr/0026-event-clustering-with-local-embeddings-and-jev.md) — 사건 묶기 평가 세트(⑪)
-- [ADR-0110](../adr/0110-storyline-evaluation-labels-system-events-of-a-fixed-dump-and-measures-overlapping-clusters-from-random-seed-events.md) — 스토리라인 평가 세트(⑪)
+- [ADR-0026](../adr/0026-event-clustering-with-local-embeddings-and-jev.md) — 사건 묶기 라벨 세트(⑪)
+- [ADR-0110](../adr/0110-storyline-evaluation-labels-system-events-of-a-fixed-dump-and-measures-overlapping-clusters-from-random-seed-events.md) — 스토리라인 라벨 세트(⑪)
 - [ADR-0125](../adr/0125-screen-api-handlers-need-a-session-unless-marked-public-and-take-the-user-only-as-a-session-filled-argument.md) — 사용자 격리 시험의 등록 가드(§13)
 - [ADR-0133](../adr/0133-storyline-evaluation-closes-system-containment-per-layer-view-and-measures-relations-by-direct-pair-judgement.md) — 스토리라인 관계의 쌍 판정(⑪)
 
