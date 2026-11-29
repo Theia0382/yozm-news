@@ -25,7 +25,7 @@ import net.yozmnews.clusterquality.storyline.Sheet;
 import net.yozmnews.clusterquality.storyline.StorylineSample;
 
 /**
- * 그대로 읽는 파일 — Python 판(tools/event-eval)이 쓴 {@code sample.json} · {@code seeds.json} · 결과 파일을 시험 자원
+ * 그대로 읽는 파일 — 이 도구가 대신한 Python 판이 쓴 {@code sample.json} · {@code seeds.json} · 결과 파일을 시험 자원
  * {@code python-written/} 에 두고 Java 판이 읽는다. 자원은 Python 판의 {@code write_sample} · {@code write_storyline_sample} ·
  * {@code draw_seeds}(시트 사건 1 ~ 40, 씨앗 20261111, 셋) · {@code write_seeds} 와 내보내기 시험의 결과를 {@code json.dump}
  * 로 쓴 것이다(외부 기준 구현의 출력).
