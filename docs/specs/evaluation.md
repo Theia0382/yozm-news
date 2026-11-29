@@ -553,7 +553,7 @@ public enum EmbedderFailureKind { TRANSIENT, INPUT_REJECTED, EMBEDDER_UNAVAILABL
 - **관계 판정** — `storyline` 이 `StorylineRelation.judge` 를 부르면 `StorylineRelationService` 가 두 스토리라인의 서술 기사를 읽어 포트에 묻고, 지금 문구 버전의 답과 대조한 판정 원본을 짧은 트랜잭션으로 쓴다(evaluation-R48 · R49). 판정할 기사가 따로 없어 커밋 뒤에 다시 보지 않는다. 순서는 아래 "관계 판정의 순서"다
 - **관계 판정 원본 조회** — `RelationJudgementLogService` 가 원본을 한 번에 읽고, 원본마다 그 문구 버전으로 포트를 불러 다시 읽는다. 포트는 모델을 부르지 않는다. 다시 읽지 못한 원본은 읽지 못한 까닭과 나머지 값을 낸다(evaluation-R50 · R95 ~ R97)
 - **임베딩** — `TextEmbeddingService` 가 포트 `ArticleEmbedder` 에 텍스트 목록을 한 번에 넘기고 수 · 차원을 확인해 돌려준다(evaluation-R45). 저장소를 쓰지 않는다. 순서는 아래 "임베딩의 순서"다
-- **지운 기사 따르기** — `JudgementRemovalListener` 가 `ArticlesRemoved` 를 받아 한 트랜잭션에서 그 기사의 판정 원본을 지운다(evaluation-R44). 순서는 아래 "지운 기사 따르기의 순서"다
+- **지운 기사 따르기** — `JudgementRemovalListener` 가 `ArticlesRemoved` 를 받아 한 트랜잭션에서 그 기사의 태그 판정 원본 · 사건 소속 판정 원본 · 스토리라인 소속 판정 원본을 지운다(evaluation-R44). 관계 판정 원본은 판정할 기사가 없어 따르지 않는다. 순서는 아래 "지운 기사 따르기의 순서"다
 
 포트에 구현을 등록하는 결선은 아래와 같다. 설정 값은 §7 에 있다.
 
