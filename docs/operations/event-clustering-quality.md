@@ -2,7 +2,7 @@
 
 자기 인스턴스의 사건 묶기를 정답 라벨과 견줘 재는 방법이다. 재는 값은 사건 묶기의 정확도(B-cubed)다. 사건 배정 기준을 맞추거나 임베딩 모델을 바꾼 뒤 다시 볼 때 쓰고, 기본값도 이 방법으로 정한다. 큰 화제 판정은 [흐름 품질 재기](storyline-quality.md)가 잰다.
 
-도구는 저장소의 [`tools/cluster-quality`](../../tools/cluster-quality/)에 있는 군집 품질 도구의 `event` 명령이다. 도구는 운영자 API 를 스크립트용 [운영자 토큰](configuration.md#운영자)으로 읽으므로, 군집 품질 도구를 쓰는 인스턴스는 토큰을 둔다. 도구는 사건 묶기의 판정(배정 · 병합)을 계산하지 않고, 시스템이 낸 사건을 받아 라벨과 견준다. 판단의 이유는 [ADR-0095](../adr/0095-event-clustering-evaluated-by-an-operator-tool-comparing-admin-api-results-with-full-day-labels.md) · [ADR-0096](../adr/0096-instance-bound-evaluation-data-kept-out-of-the-public-repository-and-defaults-cite-only-the-evaluation-set.md) · [ADR-0097](../adr/0097-event-clustering-evaluation-labels-reports-of-one-happening-narrower-than-the-system-event.md), 증거로서의 한계는 [테스트 전략](../qa/test-strategy.md) ⑪ 에 있다.
+도구는 저장소의 [`tools/cluster-quality`](../../tools/cluster-quality/)에 있는 군집 품질 도구의 `event` 명령이다. 도구는 운영자 API 를 스크립트용 [운영자 토큰](configuration.md#운영자)으로 읽으므로, 군집 품질 도구를 쓰는 인스턴스는 토큰을 둔다. 도구는 사건 묶기의 판정(배정 · 병합)을 계산하지 않고, 시스템이 낸 사건을 받아 라벨과 견준다. 판단의 이유는 [ADR-0095](../adr/0095-event-clustering-evaluated-by-an-operator-tool-comparing-admin-api-results-with-full-day-labels.md) · [ADR-0096](../adr/0096-instance-bound-evaluation-data-kept-out-of-the-public-repository-and-defaults-cite-only-the-evaluation-set.md) · [ADR-0097](../adr/0097-event-clustering-evaluation-labels-reports-of-one-happening-narrower-than-the-system-event.md) · [ADR-0362](../adr/0362-cluster-quality-tool-is-one-java-program-reading-json-sample-directories-with-a-port-of-cpython-random.md), 증거로서의 한계는 [테스트 전략](../qa/test-strategy.md) ⑪ 에 있다.
 
 ## 재는 것
 

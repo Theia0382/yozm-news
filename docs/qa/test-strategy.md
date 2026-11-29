@@ -243,6 +243,7 @@
 - [ADR-0110](../adr/0110-storyline-evaluation-labels-system-events-of-a-fixed-dump-and-measures-overlapping-clusters-from-random-seed-events.md) — 스토리라인 라벨 세트(⑪)
 - [ADR-0125](../adr/0125-screen-api-handlers-need-a-session-unless-marked-public-and-take-the-user-only-as-a-session-filled-argument.md) — 사용자 격리 시험의 등록 가드(§13)
 - [ADR-0133](../adr/0133-storyline-evaluation-closes-system-containment-per-layer-view-and-measures-relations-by-direct-pair-judgement.md) — 스토리라인 관계의 쌍 판정(⑪)
+- [ADR-0363](../adr/0363-repository-tool-check-image-carries-a-jdk-and-splits-tests-by-tool-kind-with-the-cluster-quality-run-target-in-the-same-dockerfile.md) — 저장소 도구의 단위 테스트를 돌리는 검사 이미지(도구 종류별 시험)
 
 ---
 

@@ -32,3 +32,7 @@
 |---|---|
 | 도구마다 검사 서비스와 CI 체크를 둔다 | 도구가 늘 때마다 서비스 · 이미지 · CI 체크 · 필수 체크가 늘고, 체크 이름이 디렉터리가 아니라 도구를 따라 다른 체크와 어긋난다 |
 | 사건 평가 도구의 검사 이름만 `tools` 로 바꾼다 | 이름이 실제 범위(도구 하나)보다 넓고, 문서 검사기의 테스트는 `docs` 에 남아 도구 테스트가 두 검사에 흩어진다 |
+
+## 후속 기록
+
+- 2026-11-30: 결과 절 "표준 라이브러리 Python 이 아닌 도구가 생기면 이 이미지에 설치 단계가 필요해진다"의 설치 단계 — [ADR-0363](0363-repository-tool-check-image-carries-a-jdk-and-splits-tests-by-tool-kind-with-the-cluster-quality-run-target-in-the-same-dockerfile.md)

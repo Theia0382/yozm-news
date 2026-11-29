@@ -128,7 +128,7 @@ IDE 에서 테스트를 Gradle 에 맡기는 것은 1 때문이다([CONTRIBUTING
 
 ### 저장소 도구 검사
 
-`tools/` 아래 도구마다 단위 테스트를 돌린다([ADR-0100](../adr/0100-repository-tool-unit-tests-run-in-one-tools-check-service-and-docs-check-checks-links-only.md)).
+`tools/` 아래 도구마다 단위 테스트를 돌린다([ADR-0100](../adr/0100-repository-tool-unit-tests-run-in-one-tools-check-service-and-docs-check-checks-links-only.md) · [ADR-0363](../adr/0363-repository-tool-check-image-carries-a-jdk-and-splits-tests-by-tool-kind-with-the-cluster-quality-run-target-in-the-same-dockerfile.md)).
 
 - 컨테이너는 도구 디렉터리마다 테스트를 찾아 돌리고, 하나라도 실패하면(테스트가 없는 도구 포함) 실패한다. 새 도구는 `tools/` 에 디렉터리를 더하면 이 검사에 든다
 - 도구 디렉터리의 종류로 명령을 가른다. Gradle 빌드(`build.gradle.kts`)가 있는 도구는 `check`(테스트 · Javadoc 형식)와 `installDist` 뒤 실행 스크립트의 `--help` 를 돌리고, 그 밖은 Python `unittest` 다
