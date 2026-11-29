@@ -32,3 +32,4 @@
 ## 후속 기록
 
 - 2026-11-23: 결정의 목록 제목(카드 처리기로 붙인다)에 정리의 제목을 더한다 — [ADR-0290](0290-the-readers-storyline-tab-shows-the-users-summarized-flows-and-the-tracking-list-has-one-row-per-user-storyline.md) · [`user` user-R52](../specs/user.md#스토리라인-구독)
+- 2026-11-29: 결정의 카드 처리기 — 카드를 여는 범위(볼 수 있는 스토리라인 · 추적 헤드 · 직접 한 구독 이력): [ADR-0355](0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md) · [`reader` reader-R71](../specs/reader.md#스토리라인-카드)

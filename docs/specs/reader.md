@@ -16,8 +16,8 @@
     - 관심 설정 · 구독
     - 알림
 - **정리된 사용자 스토리라인** — 세션 사용자의 정리된 사용자 스토리라인의 목록과 하나, 그 사용자 스토리라인에 묶인 지난 다이제스트 항목을 낸다(reader-R13 · R14). 공용 스토리라인의 목록은 내지 않는다. 그 목록은 운영자 화면(`admin`)에 있다
-- **스토리라인 타임라인** — 스토리라인 하나의 값과 관계, 사건마다 대표 기사와 그 사용자가 받은 날짜를 낸다(reader-R3 ~ R5)
-- **스토리라인 카드** — 스토리라인 ID 여럿의 표시 정보를 낸다. 추적 중인 사용자 스토리라인 목록처럼 ID 만 가진 화면이 쓴다(reader-R6)
+- **스토리라인 타임라인** — 세션 사용자가 볼 수 있는 스토리라인 하나의 값과 관계, 사건마다 대표 기사와 그 사용자가 받은 날짜, 그 스토리라인이 든 그 사용자의 정리를 낸다(reader-R3 ~ R5 · R69 · R70)
+- **스토리라인 카드** — 스토리라인 ID 여럿 가운데 세션 사용자가 카드를 볼 수 있는 것의 표시 정보를 낸다. 추적 중인 사용자 스토리라인 목록처럼 ID 만 가진 화면이 쓴다(reader-R6 · R71)
 - **기사 정보** — 사용자 화면의 기사 한 줄을 정한다(reader-R7)
 - **관심사 히스토리** — 세션 사용자의 주제 관심과 정리된 사용자 스토리라인의 관심을 고른 기간(주 · 월)으로 낸다(reader-R8)
 - **다이제스트** — 세션 사용자의 홈 · 날짜 하나 · 날짜 목록을 내고 수동 생성 요청을 받는다. 항목을 묶은 스토리라인이 정리돼 있으면 그 정리의 제목을 붙인다(reader-R9 ~ R11)
@@ -33,6 +33,7 @@
   | 리포트의 비교 · 풀기 · 숨기기 · 기간 날짜 | `report`(report-R11 · R12 · R25 · R26) |
   | 받은 소식의 뜻 | `digest`(digest-R13) |
   | 무엇이 정리된 사용자 스토리라인인가 | `user`(user-R73) |
+  | 세션 사용자가 볼 수 있는 스토리라인인가 | `user`(user-R143 · R144) |
   | 스토리라인에 묶인 지난 항목 | `digest`(digest-R53) |
   | 스토리라인의 상태 | `storyline` |
   | 사건의 대표 기사 | `event` |
@@ -96,8 +97,8 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 
 | 모듈 | 부르는 공개 조회 · 공개 API |
 |---|---|
-| `storyline` | `StorylineDirectory`(`find` · `findAll` · `events` · `relationsOf` · `topsOfStorylines`) |
-| `user` | `UserStorylineSummaries`(`shown` · `find` · `ofTops`). 그 밖에는 값 타입 `TopicSubscriptionAction` · `GenerationFailureCause` 만 쓴다 |
+| `storyline` | `StorylineDirectory`(`find` · `findAll` · `events` · `relationsOf` · `topLinksOf`) |
+| `user` | `UserStorylineSummaries`(`shown` · `find` · `summariesOf`) · `ViewableStorylines`(`cardable`). 그 밖에는 값 타입 `TopicSubscriptionAction` · `GenerationFailureCause` 만 쓴다 |
 | `event` | `EventDirectory`(`representativesOfAll` · `articleIdsOf`) |
 | `article` | `ArticleDirectory`(`headlines`) |
 | `digest` | `ReceivedArticles`(`receivedAmong`) · `InterestHistory`(`recent`) · `TopicSuggestions`(`suggestionsOf`) · `DigestDirectory`(`latest` · `on` · `dates` · `requestStatus` · `itemsOfStorylines`) · `DigestRequests`(`request`) |
@@ -110,17 +111,17 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 - `ScreenArticles` — 기사 정보 맞붙이기(reader-R7)
 - `StorylineTitles` — 사건의 대표 기사 맞붙이기(reader-R3)
 - `ReceivedMarks` — 사건마다 받은 날짜 맞붙이기(reader-R5)
-- `UserStorylineRefs` — 꼭대기마다 그 꼭대기를 가진 정리된 사용자 스토리라인 맞붙이기. 다이제스트와 변화 리포트가 함께 쓴다(reader-R53 · R62)
+- `UserStorylineRefs` — 스토리라인마다 그 스토리라인이 든 정리된 사용자 스토리라인 맞붙이기. 다이제스트 · 변화 리포트 · 개인 흐름 화면의 흐름 밖 갈래가 함께 쓴다(reader-R53 · R62 · R42)
 - `ReportNames` — 변화 리포트가 가리키는 스토리라인 · 사건의 표시 이름 맞붙이기(reader-R62 ~ R64)
 
 역할: 모든 구성 요소가 화면 역할(`@WebRole`)이다(platform-R9).
 
 협력은 과정마다 아래와 같다.
 
-- **타임라인** — `GET /api/storylines/{id}` 가 스토리라인 · 사건 · 관계를 읽고 대표 기사와 받은 날짜를 붙인다(reader-R4 · R5). 대표 기사는 카드 · 사건 · 상위 · 관계 상대의 대표 사건을 모아 한 번에 읽는다(reader-R3 · R7)
-- **카드 여럿** — `GET /api/storyline-cards` 가 받은 ID 의 스토리라인을 한 번에 읽어 카드로 낸다(reader-R6)
+- **타임라인** — `GET /api/storylines/{id}` 가 스토리라인과 관계를 읽고, 그 스토리라인과 상위 · 관계 상대가 든 세션 사용자의 정리를 `user` 에 묻는다. 그 스토리라인의 값이 비었으면 404 이고, 아니면 사건을 읽어 대표 기사와 받은 날짜를 붙인다(reader-R4 · R5 · R69 · R70). 대표 기사는 카드 · 사건 · 상위 · 관계 상대의 대표 사건을 모아 한 번에 읽는다(reader-R3 · R7)
+- **카드 여럿** — `GET /api/storyline-cards` 가 받은 ID 가운데 `user` 가 카드를 볼 수 있다고 한 것의 스토리라인을 한 번에 읽어 카드로 낸다(reader-R6 · R71)
 - **정리된 사용자 스토리라인의 목록** — `user` 의 `shown` 결과를 카드로 옮긴다(reader-R38)
-- **개인 흐름 화면** — 사용자 스토리라인 하나를 찾아 추적 대상 꼭대기를 읽거나, 그 추적 대상으로 지난 다이제스트 항목 한 쪽을 읽는다(reader-R13 · R14). 지난 항목은 커서를 검사한 뒤 사용자 스토리라인을 찾는다(reader-R46)
+- **개인 흐름 화면** — 사용자 스토리라인 하나를 찾아 추적 대상 꼭대기와 꼭대기마다의 한 걸음 고리를 읽고 흐름 밖 뒤 꼭대기에 정리된 흐름을 붙이거나, 그 추적 대상으로 지난 다이제스트 항목 한 쪽을 읽는다(reader-R13 · R14). 지난 항목은 커서를 검사한 뒤 사용자 스토리라인을 찾는다(reader-R46)
 - **날짜 보기** — 홈과 날짜 하나가 `digest` 의 날짜 보기를 읽고 인용 기사의 정보와 항목의 정리를 붙인다(reader-R9). 홈은 날짜 보기를 엮은 뒤 수동 생성 상태를 읽는다(reader-R47)
 - **날짜 목록 · 수동 생성** — `digest` 의 날짜 목록 · 수동 생성 요청을 한 번 부르고 결과를 옮긴다(reader-R10 · R11)
 - **관심사 히스토리** — `digest` 의 관심사 히스토리를 읽고 주제 이름과 정리된 사용자 스토리라인을 붙인다(reader-R8). `span` 의 열거 변환은 처리기 앞에서 한다(reader-R27)
@@ -134,7 +135,7 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 
 | 진입점 | 구성 요소 | 계기 | 규칙 |
 |---|---|---|---|
-| 스토리라인 | `StorylineScreenController` | `GET /api/storylines/{id}` · `GET /api/storyline-cards` | reader-R3 ~ R7 |
+| 스토리라인 | `StorylineScreenController` | `GET /api/storylines/{id}` · `GET /api/storyline-cards` | reader-R3 ~ R7 · R69 ~ R71 |
 | 정리된 사용자 스토리라인 | `UserStorylineScreenController` | `GET /api/user-storylines` · `GET /api/user-storylines/{id}` · `GET /api/user-storylines/{id}/items` | reader-R13 · R14 |
 | 다이제스트 | `DigestScreenController` | `GET /api/digests/latest` · `GET /api/digests/{date}` · `GET /api/digests` · `POST /api/digests` | reader-R9 ~ R11 |
 | 변화 리포트 | `ReportScreenController` | `GET /api/reports` · `GET /api/reports/{id}` · `POST /api/reports/{id}/regeneration` · `GET /api/reports/conditions` | reader-R15 ~ R17 |
@@ -180,10 +181,12 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
   - reader-R22 — 상위
   - reader-R23 — 상위 · 관계 상대의 표시
   - reader-R24 — 판정 근거를 싣지 않음
+  - reader-R69 — 볼 수 있는 스토리라인
+  - reader-R70 — 그 스토리라인이 든 정리
 - **reader-R5** — 타임라인의 사건마다 그 사건 기사들을 세션 사용자가 받은 날짜 가운데 가장 이른 날짜를 단다. 받은 기사가 없는 사건은 비어 있다. 받은 소식의 뜻은 digest-R13 이다([ADR-0193](../adr/0193-the-per-user-storyline-information-is-the-received-news-counted-from-the-digest-shown-for-each-date.md)).
   - 사건의 기사 ID 는 `EventDirectory.articleIdsOf` 로 얻는다
   - 받은 날짜는 `ReceivedArticles.receivedAmong` 에 세션 사용자로 `ReceivedArticles.MAX_ARTICLES` 개씩 나눠 묻는다
-- **reader-R18** — 경로 ID 가 1 미만이거나 `StorylineDirectory.find` 가 빈 값이면 404 다
+- **reader-R18** — 경로 ID 가 1 미만이거나 `StorylineDirectory.find` 가 빈 값이거나 세션 사용자가 그 스토리라인을 볼 수 없으면(reader-R69) 404 다. 셋은 같은 문제 응답이다 — 응답으로 있음 · 없음을 가르지 않는다
 - **reader-R19** — 합쳐진 스토리라인이면 남는 스토리라인을 낸다. 응답의 ID 가 경로 ID 와 다르다(storyline-R21)
 - **reader-R20** — 사건은 `StorylineDirectory.events` 의 순서(첫 기사 시각 · 사건 ID)와 직접 소속인지를 그대로 싣는다. 사건마다 기사 수 · 첫 · 마지막 기사 시각 · 대표 기사를 싣고, 대표는 사건 기사 전체에서 고른 것이다(event-R14)
 - **reader-R21** — 관계는 `relationsOf` 를 보고 있는 스토리라인 S 기준으로 나눈다.
@@ -195,18 +198,32 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
   - ID 는 합쳐졌으면 남는 쪽이다
   - 그새 없어진 상대는 뺀다
   - 한 목록에 같은 ID 는 한 번이다
+  - 상대마다 세션 사용자가 그 타임라인을 볼 수 있는가(`viewable`)를 싣는다. 판정은 reader-R69 를 남는 쪽 ID 로 한 것이다. 화면은 볼 수 없는 상대에 링크를 달지 않는다([web-R32](web.md#사건-흐름))
 - **reader-R24** — 타임라인은 판정 근거를 싣지 않는다
+- **reader-R69** — 세션 사용자가 볼 수 있는 스토리라인은 `UserStorylineSummaries.summariesOf` 가 그 스토리라인에 값을 내는 것이다 — 그 사용자의 정리된 사용자 스토리라인이 그 스토리라인의 지금 꼭대기를 추적 대상으로 가진다(user-R143). 판정은 `user` 의 것이고 이 모듈은 빈 값을 404 로 옮긴다(reader-R18). 그 까닭은 [ADR-0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md)에 있다
+  - 남는 스토리라인과 상위 · 관계 상대의 남는 ID 를 모아 `UserStorylineSummaries.MAX_STORYLINES` 씩 한 번에 묻는다
+- **reader-R70** — 타임라인의 정리 `summaries` 는 그 스토리라인에 대한 `summariesOf` 의 값이다. 사용자 스토리라인 ID 순이고, 볼 수 있는 스토리라인만 열리므로 비지 않는다. 그 까닭은 [ADR-0357](../adr/0357-the-public-timeline-shows-the-top-text-of-each-summarized-flow-holding-its-top.md)에 있다
+
+  | 칸 | 값 |
+  |---|---|
+  | `userStorylineId` | 사용자 스토리라인 ID — 개인 흐름 화면의 주소 |
+  | `title` | 사용자 스토리라인 전체의 제목 |
+  | `topTitle` · `topSummary` | 그 꼭대기의 제목 · 흐름 요약. 글이 없으면 null 이다. 꼭대기의 최근 전개는 싣지 않는다 |
+
 
 ### 스토리라인 카드
 
 - **reader-R6** — 카드 여럿(`GET /api/storyline-cards`)의 입력과 응답 줄을 덮는다.
   - reader-R25 — `ids` 의 검사
   - reader-R26 — 응답 줄
+  - reader-R71 — 카드를 볼 수 있는 ID
 - **reader-R25** — `ids` 는 받은 값의 수(같은 ID 포함)가 1 ~ 100개(`StorylineDirectory.MAX_PAGE_SIZE`)이고 모두 1 이상이어야 한다. 아니면 400 이다
 - **reader-R26** — 응답은 `StorylineDirectory.findAll` 의 결과를 받은 ID 순으로 싣고, 줄마다 받은 ID 와 카드(reader-R3)를 싣는다.
   - 같은 ID 는 처음 자리 한 번만 본다
   - 합쳐진 ID 면 카드의 ID 가 남는 스토리라인이다
-  - 없는 ID 는 빠진다
+  - 없는 ID 와 카드를 볼 수 없는 ID(reader-R71)는 빠진다
+  - 줄마다 그 ID 의 타임라인을 볼 수 있는가(`viewable` — 받은 ID 가 `summariesOf` 에 나오는가, reader-R69)를 싣는다
+- **reader-R71** — 카드는 `ViewableStorylines.cardable` 이 세션 사용자로 낸 ID 만 싣는다(user-R144) — 볼 수 있는 스토리라인, 추적 중인 사용자 스토리라인의 헤드, 그 사용자가 직접 한 구독 이력의 스토리라인이다. 받은 ID 는 상한(reader-R25) 안이라 한 번에 묻는다. 그 까닭은 [ADR-0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md)에 있다
 
 ### 관심사 히스토리
 
@@ -290,10 +307,11 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 - **reader-R39** — 하나는 `UserStorylineSummaries.find` 로 읽는다. ID 가 1 보다 작거나 빈 값(다른 사용자의 것 · 정리 없음)이면 404 다
 - **reader-R40** — 하나의 응답은 카드의 칸(reader-R38)에 꼭대기마다의 글 `tops[]`(reader-R42) · 사용량 `usage`(reader-R43) · 처음 정리 시각을 더한다
 - **reader-R41** — 헤드는 `UserStorylineSummaryView.head` 이고 [user-R73](user.md#사용자-스토리라인의-정리)이 정한다. 헤드를 저장하기 전의 개체의 대체도 거기 한 곳에 있다. 흐름 추적 버튼이 이 ID 를 쓴다([web-R12](web.md#사건-흐름))
-- **reader-R42** — 꼭대기는 추적 대상을 `StorylineDirectory.findAll` 로 읽어 낸 지금 스토리라인만 싣는다. 꼭대기마다 스토리라인 ID · 상태 · 글 셋을 싣는다.
+- **reader-R42** — 꼭대기는 추적 대상을 `StorylineDirectory.findAll` 로 읽어 낸 지금 스토리라인만 싣는다. 꼭대기마다 스토리라인 ID · 상태 · 글 셋 · 하위 수 `descendants` · 바로 뒤 꼭대기 `next` 를 싣는다. 하위 수와 바로 뒤 꼭대기는 `StorylineDirectory.topLinksOf`(storyline-R145)를 저장한 추적 대상으로 `MAX_TOP_STORYLINES` 씩 물어 얻는다. 화면의 그림은 [web-R12](web.md#사건-흐름)이고 그 까닭은 [ADR-0358](../adr/0358-the-personal-flow-screen-draws-its-tops-with-follows-descendant-counts-and-sibling-branches.md)에 있다
   - ID 는 합쳐졌으면 남는 쪽이다
   - 그새 없어진 스토리라인은 뺀다
   - 글 없는 꼭대기는 글 셋이 모두 null 이다
+  - `next` 는 스토리라인 ID 순이고, 줄마다 뒤 꼭대기 ID · 흐름 안인가(`inFlow` — 그 사용자 스토리라인의 저장한 추적 대상을 지금 꼭대기로 푼 값 가운데 있는가) · 흐름 밖이면 그 꼭대기가 든 세션 사용자의 다른 정리된 사용자 스토리라인(`userStorylines` — ID · 제목, 사용자 스토리라인 ID 순, 이 사용자 스토리라인은 뺀다)이다. 흐름 안이면 `userStorylines` 는 빈 목록이다
 - **reader-R43** — 사용량은 금액으로 바꾸지 않고 아래를 싣는다.
   - 마지막 정리의 공급자 키 · 모델 ID · 입력 · 출력 토큰
   - 호출 수
@@ -364,10 +382,10 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
   | `storylineId` | 항목을 묶은 스토리라인. 스토리라인 포함 나무의 지금 꼭대기다. 개요 · 스토리라인 없는 항목은 null 이다([digest-R38](digest.md#다이제스트-조회)) |
   | `userStorylines` | 그 스토리라인의 정리(reader-R53) |
 
-- **reader-R53** — 항목의 정리 `userStorylines` 는 그 꼭대기를 저장한 추적 대상으로 가진 정리된 사용자 스토리라인 모두의 ID 와 제목이고, 사용자 스토리라인 ID 순이다.
+- **reader-R53** — 항목의 정리 `userStorylines` 는 그 항목의 스토리라인이 든 정리된 사용자 스토리라인 모두의 ID 와 제목이고, 사용자 스토리라인 ID 순이다. 저장한 추적 대상을 지금 꼭대기로 풀어 맞춘 것이다(user-R143).
   - 갈라지기 전 스토리라인이면 그 뒤 여러 사용자 스토리라인의 것이 든다
   - 없으면 빈 배열이다
-  - 보이는 다이제스트의 서로 다른 `storylineId` 를 `UserStorylineSummaries.ofTops` 에 한 번의 상한(`MAX_TOPS`)씩 나눠 물어 붙인다
+  - 보이는 다이제스트의 서로 다른 `storylineId` 를 `UserStorylineSummaries.summariesOf` 에 한 번의 상한(`MAX_STORYLINES`)씩 나눠 물어 붙인다
 - **reader-R54** — 인용마다 기사 ID 와 기사 정보(reader-R7)만 싣는다. 모든 섹션의 인용 기사 정보를 한 응답에 한 번 읽고, 그새 지운 기사의 인용은 뺀다
 - **reader-R55** — `DigestRequests.request` 를 세션 사용자로 부르고, 결과 넷을 판별자 `result` 의 200 으로 망라 분기해 옮긴다.
 
@@ -425,7 +443,7 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
   - 종류 · 제목 · 본문 · 인용. 제목은 언제나 있고, 모델이 쓴 그 섹션 종류의 요지다
   - 그 섹션 종류의 숫자. 칸은 사용자 스토리라인 보도량과 생성 때 상태 `userStorylines` · 관심 `interests` 둘이고, 그 섹션 종류의 칸이 아니거나 숫자가 없으면 null 이다. 응답은 수를 그대로 싣고, 화면이 수를 보이는 꼴은 [web-R26](web.md#변화-리포트)이다
 - **reader-R62** — 스토리라인의 표시는 `ReportNames` 가 붙이고, 정리된 사용자 스토리라인 모두(ID · 제목)와 그 스토리라인의 대표 사건 대표 기사를 싣는다.
-  - 정리는 그 스토리라인의 지금 꼭대기(`StorylineDirectory.topsOfStorylines`, `MAX_TOP_STORYLINES` 씩)를 `UserStorylineSummaries.ofTops`(`MAX_TOPS` 씩)에 물어 얻는다
+  - 정리는 그 스토리라인을 `UserStorylineSummaries.summariesOf`(`MAX_STORYLINES` 씩)에 물어 얻는다 — 지금 꼭대기로 푸는 일은 `user` 가 한다(user-R143)
   - 대표 기사는 `findAll` 로 읽은 대표 사건의 것이다(reader-R3)
   - 생성 뒤 다른 스토리라인의 하위로 들어간 스토리라인도 지금 꼭대기의 정리로 잇는다
 - **reader-R63** — 사건 인용은 대표 기사(reader-R7)를 싣고, 찾지 못하면 null 이다
@@ -488,3 +506,6 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 | [0338](../adr/0338-a-change-report-writes-only-kind-sections-without-an-overview.md) | 변화 리포트는 개요 없이 종류 섹션만 쓴다 — 섹션의 제목은 언제나 있다 |
 | [0339](../adr/0339-change-report-kinds-are-tracked-flows-and-interest-changes-and-it-leaves-out-subscribed-topic-coverage.md) | 변화 리포트의 섹션 종류는 추적한 사용자 스토리라인 · 관심 변화 둘이다 — 주제 보도량 칸이 없다 |
 | [0341](../adr/0341-a-monthly-report-does-not-compare-flow-coverage-with-the-previous-monthly-and-shows-the-flow-state-kept-at-generation.md) | 월간 리포트는 사용자 스토리라인 보도량을 견주지 않고 생성 때의 헤드 상태를 보인다 — 숫자 줄이 상태를 싣는다 |
+| [0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md) | 공용 타임라인은 그 사용자의 정리된 흐름에 든 스토리라인만 열리고, 카드는 추적 목록 · 이력의 스토리라인까지 연다 |
+| [0357](../adr/0357-the-public-timeline-shows-the-top-text-of-each-summarized-flow-holding-its-top.md) | 공용 타임라인은 그 꼭대기를 가진 정리된 흐름마다 꼭대기의 글을 보인다 |
+| [0358](../adr/0358-the-personal-flow-screen-draws-its-tops-with-follows-descendant-counts-and-sibling-branches.md) | 개인 흐름 화면은 꼭대기와 이어짐 · 하위 수 · 형제 갈래를 그림으로 보인다 |

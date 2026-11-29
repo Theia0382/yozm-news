@@ -183,6 +183,7 @@ public interface StorylineDirectory {
     Map<EventId, List<StorylineId>> topsOf(Collection<EventId> events);
     Map<StorylineId, StorylineId> topsOfStorylines(Collection<StorylineId> storylines);
     Map<StorylineId, Set<StorylineId>> continuationsOf(Collection<StorylineId> storylines);
+    Map<StorylineId, TopLinks> topLinksOf(Collection<StorylineId> storylines);
     StorylinePage list(EventPeriod period, @Nullable StorylineCursor after, int size);
     List<BigStoryline> bigStorylines(EventPeriod period);
     UnlinkedEvents unlinked(EventPeriod period);
@@ -200,6 +201,7 @@ public interface StorylineDirectory {
 | `topsOf` | 사건마다 그 사건이 걸친 포함 나무의 꼭대기를 소속 점수 순으로 낸다. 점수는 싣지 않는다(storyline-R98 ~ R100) |
 | `topsOfStorylines` | 스토리라인마다 그 포함 나무의 꼭대기(storyline-R101 · R104) |
 | `continuationsOf` | 스토리라인마다 그 포함 나무의 꼭대기에서 이어짐을 앞에서 뒤로 끝까지 따라 닿는 꼭대기(storyline-R102 ~ R104) |
+| `topLinksOf` | 스토리라인마다 그 포함 나무의 꼭대기 · 그 꼭대기에서 이어짐으로 바로 뒤에 오는 꼭대기 · 그 나무의 하위 수(storyline-R145 · R104) |
 | `list` | 기간의 스토리라인 한 쪽(storyline-R94 · R95). 집계 · 큰 여부는 그 기간 · 지금 기준이다. `size` 가 1 ~ `MAX_PAGE_SIZE` 밖이면 `IllegalArgumentException` |
 | `bigStorylines` | 기간의 큰 스토리라인을 지금 기준으로 판정해 포함 나무마다 한 행으로 낸다(storyline-R77 · R82 · R83) |
 | `unlinked` | 조회 기간 안 기사가 있는 사건 가운데 소속 없는 사건의 수와 그 사건들의 기간 안 기사 수(storyline-R23) |
@@ -224,6 +226,8 @@ public record StorylineEvent(EventView event, boolean direct) {}
 public record EventStoryline(StorylineView storyline, boolean direct) {}
 public enum StorylineRelationKind { CONTAINS, FOLLOWS }
 public record StorylineRelationView(StorylineRelationKind kind, StorylineId source, StorylineId target, Instant linkedAt) {}
+
+public record TopLinks(StorylineId top, Set<StorylineId> next, int descendants) {}
 public record StorylineSummary(StorylineView storyline, EventTally tally, BigDecimal intensity, boolean big) {}
 public record StorylineCursor(Instant lastArticleAt, StorylineId id) {}
 public record StorylinePage(List<StorylineSummary> storylines, @Nullable StorylineCursor next) {}
@@ -686,7 +690,7 @@ sequenceDiagram
     end
 ```
 
-**공개 조회** — `StorylineDirectoryService` 가 저장소와 `event` 의 공개 조회를 엮어 낸다. 닫은 사건 집합은 `ClosedMembers` 로 만들고, 꼭대기는 `StorylineTops`, 이어짐으로 닿는 꼭대기는 `TopContinuations`, 큰 판정은 `BigStorylineRule` · `BigTrees` 가 정한다(storyline-R19 · R21 ~ R24 · R33 · R37 · R38).
+**공개 조회** — `StorylineDirectoryService` 가 저장소와 `event` 의 공개 조회를 엮어 낸다. 닫은 사건 집합은 `ClosedMembers` 로 만들고, 꼭대기는 `StorylineTops`, 이어짐으로 닿는 꼭대기와 한 걸음 뒤 꼭대기는 `TopContinuations`, 큰 판정은 `BigStorylineRule` · `BigTrees` 가 정한다(storyline-R19 · R21 ~ R24 · R33 · R37 · R38).
 
 **운영자 조회** — `StorylineReviewService` 가 가족(`ClosedMembers.families`)의 소속 근거와 기준 이력 값, 관계 · 물은 기록 · 합쳐진 스토리라인을 저장소에서 읽어 낸다(storyline-R34).
 
@@ -792,7 +796,7 @@ sequenceDiagram
 - `RelationCriteria` — 관계 기준(§7)
 - `RelationGraph` — 구조 제약의 정본(storyline-R106 ~ R109). 지금 관계의 목록으로 만들어 상위 · 하위 · 순환 여부를 답한다
 - `StorylineTops` — 꼭대기와 그 순서의 정본(storyline-R98 · R99 · R101)
-- `TopContinuations` — 이어짐으로 닿는 꼭대기의 정본(storyline-R102 · R103)
+- `TopContinuations` — 이어짐으로 닿는 꼭대기의 정본(storyline-R102 · R103)과 꼭대기 사이 한 걸음 이어짐(`nextTops`)의 정본(storyline-R145)
 - `RelationCandidates` — 후보 쌍과 다시 물을 때, 요청의 first 의 정본(storyline-R112 ~ R116 · R125)
 - `RelationRule` — 관계 판정의 정본(storyline-R119 ~ R122). 판정의 결말(`RelationOutcome`)도 정한다
 - `FragmentMerge` — 조각을 합칠지의 정본(storyline-R73)
@@ -1107,7 +1111,7 @@ sequenceDiagram
   - 합쳐진 사건의 소속을 아직 옮기지 않은 동안에는 남는 사건이 소속 없는 사건으로 세어질 수 있다
 - **storyline-R24** — 여러 스토리라인의 합계와 보도량을 정한다. 하위 규칙: storyline-R96 · storyline-R97 · storyline-R104
 - **storyline-R37** — 꼭대기 조회를 정한다. 정본은 `StorylineTops` 다. 하위 규칙: storyline-R98 ~ R101 · storyline-R104 · storyline-R105
-- **storyline-R38** — 이어짐으로 닿는 꼭대기 조회를 정한다. 정본은 `TopContinuations` 다. 하위 규칙: storyline-R102 ~ R105
+- **storyline-R38** — 이어짐으로 닿는 꼭대기 조회와 꼭대기의 한 걸음 고리 조회를 정한다. 정본은 `TopContinuations` 다. 하위 규칙: storyline-R102 ~ R105 · storyline-R145
 - **storyline-R89** — 스토리라인 ID 로 찾는 조회(`find` · `findAll` · `events`)는 합쳐진 스토리라인이면 남는 스토리라인을 낸다. 가리킴이 평평해 한 번 따른다(storyline-R76)
   - `findAll` 은 받은 ID 마다 그 값을 싣고, 없는 ID 는 뺀다
 - **storyline-R90** — 사건의 스토리라인(`storylinesOf`)은 `EventDirectory.find` 로 남는 사건을 얻어 그 소속을 찾는다
@@ -1151,13 +1155,17 @@ sequenceDiagram
   - 뒤 스토리라인에서 앞 스토리라인은 닿지 않는다
   - 닿는 것은 이행 닫힘이다. 뒤의 뒤도 닿는다
   - 자기 꼭대기는 결과에 없다. 닿는 것이 없으면 빈 집합이다
-- **storyline-R104** — 스토리라인 여럿을 묻는 조회(`topsOfStorylines` · `continuationsOf` · `tallies`): 받은 스토리라인을 남는 스토리라인으로 푼다. `findAll` 과 같은 길이다(storyline-R89)
-  - 꼭대기 · 이어짐 조회의 키는 받은 ID 이고, 없는 스토리라인은 결과에 없다
+- **storyline-R104** — 스토리라인 여럿을 묻는 조회(`topsOfStorylines` · `continuationsOf` · `topLinksOf` · `tallies`): 받은 스토리라인을 남는 스토리라인으로 푼다. `findAll` 과 같은 길이다(storyline-R89)
+  - 꼭대기 · 이어짐 · 한 걸음 고리 조회의 키는 받은 ID 이고, 없는 스토리라인은 결과에 없다
   - 서로 다른 스토리라인이 `StorylineDirectory.MAX_TOP_STORYLINES`(1,000, 측정 전)를 넘으면 `IllegalArgumentException` 이다. 같은 스토리라인이 여러 번 와도 한 번 센다
   - 빈 입력이면 빈 맵이다
 - **storyline-R105** — 조회의 일관성: 공개 조회(`StorylineDirectory`)와 운영자 조회(`StorylineReview`)는 모듈 잠금(storyline-R5)을 잡지 않는다. 질의마다 그 순간의 값이다
   - 한 질의 안에서도 사건 · 소속 · 관계를 따로 읽어 한 스냅숏이 아니다. 사건 · 기간 집계는 `event` 의 공개 조회로 따로 읽는다
   - 질의 사이에 소속 · 관계가 바뀔 수 있다
+- **storyline-R145** — 꼭대기의 한 걸음 고리(`topLinksOf`): 스토리라인마다 그 포함 나무의 꼭대기(storyline-R101), 그 꼭대기에서 이어짐으로 바로 뒤에 오는 꼭대기, 그 나무의 하위 수를 낸다. 독자의 개인 흐름 화면이 그림을 그리는 재료다([ADR-0358](../adr/0358-the-personal-flow-screen-draws-its-tops-with-follows-descendant-counts-and-sibling-branches.md))
+  - 뒤 꼭대기는 storyline-R102 와 같이 두 끝을 꼭대기로 올리고 한 나무 안의 고리는 버린다. 정본은 `TopContinuations.nextTops` 이고 닿는 꼭대기(storyline-R103)도 이것을 쓴다
+  - 한 걸음만 낸다 — 뒤의 뒤는 없다. 자기 꼭대기는 없다
+  - 하위 수는 포함을 따라 내려간 모든 하위(`RelationGraph.descendants`)의 수이고 꼭대기 자신은 세지 않는다
 
 ### 스토리라인 사이 관계
 
@@ -1479,3 +1487,4 @@ sequenceDiagram
 | [0326](../adr/0326-development-names-call-a-shared-storyline-storyline-a-user-storyline-user-storyline-and-a-judgement-candidate-of-unknown-kind-candidate.md) | 개발 이름은 공유 스토리라인을 `Storyline`, 사용자 스토리라인을 `UserStoryline` 으로 부르고, 종류를 모르는 판정 후보는 `Candidate` 로 부른다 |
 | [0347](../adr/0347-a-recurring-round-takes-another-batch-of-the-same-size-within-a-time-budget-while-its-queue-has-more.md) | 반복 회차는 뭉치를 마친 뒤 가져올 대기가 남았으면 시간 예산 안에서 같은 크기의 뭉치를 다시 가져온다 |
 | [0348](../adr/0348-each-round-leaves-a-round-record-in-platform-and-the-operator-screen-shows-backlog-and-recent-throughput-per-round.md) | 회차마다 회차 기록을 남기고, 운영자 화면 처리 현황이 회차마다 밀린 수와 최근 1시간 처리량을 보인다 |
+| [0358](../adr/0358-the-personal-flow-screen-draws-its-tops-with-follows-descendant-counts-and-sibling-branches.md) | 개인 흐름 화면은 꼭대기와 이어짐 · 하위 수 · 형제 갈래를 그림으로 보인다 |

@@ -46,3 +46,4 @@
 ## 후속 기록
 
 - 2026-11-23: 결정 "해제는 그 스토리라인의 꼭대기가 든 사용자 스토리라인의 추적을 끈다" · "추적 상태 조회" — 그 꼭대기를 가진 사용자 스토리라인이 여럿일 때(모두 끈다 · 하나라도 추적 중이면 참): [ADR-0294](0294-a-user-storyline-is-one-per-head-and-a-top-before-a-fork-belongs-to-several-of-them.md) · [`user` user-R52](../specs/user.md#스토리라인-구독) · [`user` user-R67](../specs/user.md#사용자-스토리라인)
+- 2026-11-29: 추적이 받는 스토리라인 — 그 사용자에게 닿은 흐름만: [ADR-0356](0356-flow-tracking-accepts-only-flows-that-reached-the-user.md) · [`user` user-R145](../specs/user.md#스토리라인-구독)
