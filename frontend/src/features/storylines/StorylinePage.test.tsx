@@ -19,28 +19,15 @@ const ROUTES = [
 ];
 
 describe("StorylinePage", () => {
-  it("머리 · 관계 넷 · 사건(대표 기사 원문 링크 · 갈래 · 받은 소식)을 보인다", async () => {
+  it("머리(ID 제목) · 앞 · 이어진 흐름 · 사건(대표 기사 원문 링크 · 갈래 · 받은 소식)을 보인다", async () => {
     renderRoutes(ROUTES, "/storylines/7", {
       "GET /api/storylines/7": () =>
         json(
           timeline({
-            parent: {
-              id: 2,
-              title: "선거 정국",
-              state: "ACTIVE",
-              viewable: true,
-            },
-            children: [{ id: 8, title: null, state: "QUIET", viewable: true }],
-            preceding: [
-              { id: 3, title: "법안 발의", state: "ENDED", viewable: true },
-            ],
+            preceding: [{ id: 3, title: "법안 발의 단계", state: "ENDED" }],
             following: [
-              {
-                id: 9,
-                title: "헌법 소원 제기",
-                state: "ACTIVE",
-                viewable: true,
-              },
+              { id: 9, title: "헌법 소원 갈래", state: "ACTIVE" },
+              { id: 12, title: null, state: "QUIET" },
             ],
             events: [
               event(70, { receivedOn: "2026-11-04" }),
@@ -50,52 +37,49 @@ describe("StorylinePage", () => {
         ),
     });
 
+    // 스토리라인은 대표 기사로 부르지 않는다 — 제목은 ID 이고 머리에 원문 줄이 없다
     expect(
-      await screen.findByRole("heading", {
-        level: 1,
-        name: "국회 본회의 통과",
-      }),
+      await screen.findByRole("heading", { level: 1, name: "흐름 7" }),
     ).toBeInTheDocument();
+    const header = screen.getByRole("heading", { level: 1 }).closest("header")!;
+    expect(within(header).queryByRole("link", { name: "원문" })).toBeNull();
+    expect(within(header).queryByText(ARTICLE.title)).toBeNull();
     const relations = screen.getByRole("navigation", { name: "관계" });
     expect(
-      within(relations).getByRole("link", { name: "선거 정국" }),
-    ).toHaveAttribute("href", "/storylines/2");
-    expect(
-      within(relations).getByRole("link", {
-        name: "제목을 아직 정하지 못한 흐름",
-      }),
-    ).toHaveAttribute("href", "/storylines/8");
-    expect(
-      within(relations).getByRole("link", { name: "법안 발의" }),
+      within(relations).getByRole("link", { name: "법안 발의 단계" }),
     ).toHaveAttribute("href", "/storylines/3");
     expect(
-      within(relations).getByRole("link", { name: "헌법 소원 제기" }),
+      within(relations).getByRole("link", { name: "헌법 소원 갈래" }),
     ).toHaveAttribute("href", "/storylines/9");
-    // 관계 넷은 상위 · 하위 · 앞 스토리라인 · 이어진 스토리라인 차례다
+    // 꼭대기 글이 없는 꼭대기는 ID 로 적는다
+    expect(
+      within(relations).getByRole("link", { name: "흐름 12" }),
+    ).toHaveAttribute("href", "/storylines/12");
+    expect(within(relations).getByText(/· 끝남/)).toBeInTheDocument();
+    // 관계는 앞 · 이어진 흐름 둘뿐이다 — 상위 · 하위 머리가 없다
     expect(
       within(relations)
         .getAllByRole("heading", { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(["상위 흐름", "하위 흐름", "앞 흐름", "이어진 흐름"]);
+    ).toEqual(["앞 흐름", "이어진 흐름"]);
     expect(screen.getByText(/사건 3건 · 기사 12건$/)).toBeInTheDocument();
-    // 머리 · 사건의 원문 링크는 모두 새 창으로, 여는 쪽을 넘기지 않는다
-    const originals = screen.getAllByRole("link", { name: "원문" });
-    expect(originals.length).toBeGreaterThanOrEqual(2);
-    for (const link of originals) {
-      expect(link).toHaveAttribute("target", "_blank");
-      expect(link).toHaveAttribute("rel", "noopener noreferrer");
-    }
 
     const events = within(
       screen.getByRole("list", { name: "사건" }),
     ).getAllByRole("listitem");
     expect(events).toHaveLength(2);
+    // 사건은 대표 기사를 싣는다 — 원문 링크는 새 창으로, 여는 쪽을 넘기지 않는다
     const original = within(events[0]!).getByRole("link", {
       name: ARTICLE.title,
     });
     expect(original).toHaveAttribute("href", ARTICLE.url);
     expect(original).toHaveAttribute("target", "_blank");
     expect(original).toHaveAttribute("rel", "noopener noreferrer");
+    const originals = within(events[0]!).getAllByRole("link", { name: "원문" });
+    for (const link of originals) {
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
     expect(
       within(events[0]!).getByText(/한겨레 · 경향신문 ·/),
     ).toBeInTheDocument();
@@ -150,53 +134,6 @@ describe("StorylinePage", () => {
     expect(items[1]).toHaveTextContent(/^의료 개혁$/);
   });
 
-  it("관계 줄에서 볼 수 없는 흐름은 이름 · 상태만 보이고 링크가 없다", async () => {
-    renderRoutes(ROUTES, "/storylines/7", {
-      "GET /api/storylines/7": () =>
-        json(
-          timeline({
-            children: [
-              { id: 8, title: "시행령", state: "ACTIVE", viewable: true },
-            ],
-            preceding: [
-              { id: 3, title: "법안 발의", state: "ENDED", viewable: false },
-            ],
-          }),
-        ),
-    });
-
-    const relations = await screen.findByRole("navigation", { name: "관계" });
-    expect(within(relations).getByText("법안 발의")).toBeInTheDocument();
-    expect(
-      within(relations).queryByRole("link", { name: "법안 발의" }),
-    ).toBeNull();
-    expect(within(relations).getByText(/· 끝남/)).toBeInTheDocument();
-    // 대조 — 볼 수 있는 흐름은 타임라인 링크다
-    expect(
-      within(relations).getByRole("link", { name: "시행령" }),
-    ).toHaveAttribute("href", "/storylines/8");
-  });
-
-  it("대표 기사가 없으면 머리에 제목 없음 문구를 보이고 원문 줄을 두지 않는다", async () => {
-    renderRoutes(ROUTES, "/storylines/7", {
-      "GET /api/storylines/7": () =>
-        json(
-          timeline({
-            storyline: card(7, { title: null }),
-            events: [event(70, { representative: null })],
-          }),
-        ),
-    });
-
-    expect(
-      await screen.findByRole("heading", {
-        level: 1,
-        name: "제목을 아직 정하지 못한 흐름",
-      }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "원문" })).toBeNull();
-  });
-
   it("관계가 없으면 관계 구역을 두지 않는다", async () => {
     renderRoutes(ROUTES, "/storylines/7", {
       "GET /api/storylines/7": () => json(timeline()),
@@ -206,7 +143,7 @@ describe("StorylinePage", () => {
     expect(screen.queryByRole("navigation", { name: "관계" })).toBeNull();
   });
 
-  it("합쳐진 스토리라인의 ID 로 오면 남는 스토리라인의 주소로 바꾼다", async () => {
+  it("합쳐졌거나 하위인 스토리라인의 ID 로 오면 서버가 낸 꼭대기의 주소로 바꾼다", async () => {
     const { router } = renderRoutes(ROUTES, "/storylines/5", {
       "GET /api/storylines/5": () => json(timeline({ storyline: card(7) })),
       "GET /api/storylines/7": () => json(timeline({ storyline: card(7) })),

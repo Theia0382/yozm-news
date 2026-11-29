@@ -111,9 +111,6 @@ export function summaryTotalUsageText(
   return `이 흐름을 ${numbers.format(calls)}번 정리했고, 고쳐 쓰거나 실패한 것까지 모두 입력 토큰 ${numbers.format(inputTokens)} · 출력 토큰 ${numbers.format(outputTokens)}을 썼습니다.`;
 }
 
-/** 대표 기사를 읽지 못한 스토리라인 */
-export const UNTITLED = "제목을 아직 정하지 못한 흐름";
-
 /** 대표 기사를 읽지 못한 사건 */
 export const EVENT_UNTITLED = "대표 기사를 아직 읽지 못한 사건";
 
@@ -127,8 +124,6 @@ export function receivedOn(date: string): string {
 
 /** 관계 머리 */
 export const relationHeadings = {
-  parent: "상위 흐름",
-  children: "하위 흐름",
   preceding: "앞 흐름",
   following: "이어진 흐름",
 } as const;

@@ -81,7 +81,7 @@ const READY = detail(summary(12), {
         topics: [{ name: "금융", start: 0.42, end: null, shift: "LEFT" }],
         userStorylines: [
           {
-            storyline: storyline(34, { title: null }),
+            storyline: storyline(34),
             start: 0.2,
             end: 0.6,
             shift: "ENTERED",
@@ -129,7 +129,7 @@ describe("ReportPage", () => {
       .slice(1);
     expect(userStorylineRows.map((row) => row.textContent)).toEqual([
       "의대 정원 갈등늘었음 (이번 기간 8건 · 직전 기간 2건)",
-      "흐름 33 대표 기사이번 기간에 추적 시작비교 없음 (이번 기간 5건 · 직전 기간 없음)",
+      "흐름 33이번 기간에 추적 시작비교 없음 (이번 기간 5건 · 직전 기간 없음)",
     ]);
     // 수는 글자로 보이지 않는다 — 판정 낱말 칸의 title 과 화면 낭독에만 있다
     const userStorylineTrend = within(userStorylineRows[0]!).getAllByRole(
@@ -184,14 +184,12 @@ describe("ReportPage", () => {
     const interestUserStorylines = screen.getByRole("table", {
       name: "흐름",
     });
-    // 대표 기사도 정리도 없는 흐름은 이름 없는 흐름 문구만, 링크 없이 둔다
+    // 정리 없는 흐름은 대표 기사가 아니라 스토리라인 ID 만, 링크 없이 둔다
     expect(
-      within(interestUserStorylines).getByText("제목을 아직 정하지 못한 흐름"),
+      within(interestUserStorylines).getByText("흐름 34"),
     ).toBeInTheDocument();
     expect(
-      within(interestUserStorylines).queryByRole("link", {
-        name: "제목을 아직 정하지 못한 흐름",
-      }),
+      within(interestUserStorylines).queryByRole("link", { name: "흐름 34" }),
     ).toBeNull();
 
     const [userStorylineCitations, interestCitations] = screen.getAllByRole(
@@ -212,10 +210,10 @@ describe("ReportPage", () => {
     expect(lines[1]).toHaveTextContent("한겨레 · 경향신문");
     expect(lines[2]).toHaveTextContent("대표 기사를 찾지 못한 사건");
     expect(within(lines[2]!).queryByRole("link")).toBeNull();
-    expect(interestCitations).toHaveTextContent("흐름 33 대표 기사");
+    expect(interestCitations).toHaveTextContent("흐름 33");
     expect(
       within(interestCitations!).queryByRole("link", {
-        name: "흐름 33 대표 기사",
+        name: "흐름 33",
       }),
     ).toBeNull();
   });
@@ -430,9 +428,9 @@ describe("ReportPage", () => {
     const rows = within(table).getAllByRole("row").slice(1);
     // 상태 낱말은 다른 화면과 같은 정본(진행 · 잠잠 · 끝남), 수는 title · 화면 낭독에만, 상태를 남기지 않은 옛 줄은 빈 칸
     expect(rows.map((row) => row.textContent)).toEqual([
-      "흐름 31 대표 기사진행 (이번 기간 40건)",
-      "흐름 33 대표 기사끝남 (이번 기간 3건)",
-      "흐름 35 대표 기사이번 기간 1건",
+      "흐름 31진행 (이번 기간 40건)",
+      "흐름 33끝남 (이번 기간 3건)",
+      "흐름 35이번 기간 1건",
     ]);
     const [active] = within(rows[0]!).getAllByRole("cell");
     expect(active).toHaveAttribute("title", "이번 기간 40건");

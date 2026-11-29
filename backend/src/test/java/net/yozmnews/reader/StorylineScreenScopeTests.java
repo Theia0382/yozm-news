@@ -31,10 +31,10 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * 독자 화면의 사용자 격리 — 공용 타임라인 · 카드는 그 사용자가 볼 수 있는 스토리라인만 연다(다른 사용자의 정리된 흐름은 없는 스토리라인과 같은
- * 404 · 카드에서 빠짐). 타임라인의 받은 날짜는 그 사용자의 다이제스트에서만 온다. 두 경로 모두 세션 없이 401, 키가 없으면 403(키 관문)이다
+ * 404 · 카드에서 빠짐). 타임라인의 받은 날짜, 앞 · 이어진 흐름에서 건너뛰는 꼭대기, 스토리라인의 이름은 그 사용자의 다이제스트 · 정리에서만 온다. 두 경로 모두 세션 없이 401, 키가 없으면 403(키 관문)이다
  * (docs/qa/test-strategy.md §13).
  * <p>
- * 지키는 규칙: account-R5 · account-R6 · reader-R5 · reader-R69 · reader-R71
+ * 지키는 규칙: account-R5 · account-R6 · reader-R5 · reader-R23 · reader-R26 · reader-R69 · reader-R71 · reader-R72
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -147,6 +147,44 @@ public class StorylineScreenScopeTests {
 	}
 
 	@Test
+	void skippedTopsAndNamesComeFromTheSessionUsersOwnSummaries() throws Exception {
+		SignedInUsers users = new SignedInUsers(this.mockMvc, this.accounts, this.credentials, this.hashing);
+		SignedInUsers.SignedInUser a = users.signIn("reader-a@example.com");
+		SignedInUsers.SignedInUser b = users.signIn("reader-b@example.com");
+		// S → M → T. A 는 S · M · T 를, B 는 S · T 를 정리된 흐름의 꼭대기로 가진다 — 같은 꼭대기도 글은 저마다다
+		long storyline = storylineReceivedBy(a, b);
+		long middle = another();
+		long last = another();
+		this.rows.relate("FOLLOWS", storyline, middle);
+		this.rows.relate("FOLLOWS", middle, last);
+		UserStorylineSummaryRows summaries = new UserStorylineSummaryRows(this.jdbc);
+		flow(summaries, a, storyline, "앨리스 앞");
+		flow(summaries, a, middle, "앨리스 가운데");
+		flow(summaries, a, last, "앨리스 끝");
+		flow(summaries, b, storyline, "밥 앞");
+		flow(summaries, b, last, "밥 끝");
+
+		// A 에게는 M 이 바로 이어진 흐름이고, B 에게는 볼 수 없는 M 을 건너 T 가 이어진 흐름이다. 이름은 저마다의 꼭대기 글
+		this.mockMvc.perform(get("/api/storylines/{id}", storyline).with(a))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.following.length()").value(1))
+			.andExpect(jsonPath("$.following[0].id").value(middle))
+			.andExpect(jsonPath("$.following[0].title").value("앨리스 가운데 제목"));
+		this.mockMvc.perform(get("/api/storylines/{id}", storyline).with(b))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.following.length()").value(1))
+			.andExpect(jsonPath("$.following[0].id").value(last))
+			.andExpect(jsonPath("$.following[0].title").value("밥 끝 제목"));
+		// 카드 줄의 이름도 저마다의 꼭대기 글 — 같은 칸이 다르다
+		this.mockMvc.perform(get("/api/storyline-cards?ids=" + last).with(a))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.cards[0].title").value("앨리스 끝 제목"));
+		this.mockMvc.perform(get("/api/storyline-cards?ids=" + last).with(b))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.cards[0].title").value("밥 끝 제목"));
+	}
+
+	@Test
 	void everyPathNeedsASessionAndAKey() throws Exception {
 		SignedInUsers.SignedInUser keyless = new SignedInUsers(this.mockMvc, this.accounts, this.credentials,
 				this.hashing)
@@ -172,6 +210,21 @@ public class StorylineScreenScopeTests {
 		this.rows.member(storyline, this.event);
 		this.rows.cite(this.rows.digest(a.id().value(), "2026-11-05"), article);
 		return storyline;
+	}
+
+	/** 기사 없는 사건 하나를 가진 스토리라인 — storylineReceivedBy 뒤에 부른다 */
+	private long another() {
+		long event = this.rows.event(1, this.at.toString(), this.at.toString());
+		long storyline = this.rows.storyline(this.at.toString(), this.at.toString(), event);
+		this.rows.member(storyline, event);
+		return storyline;
+	}
+
+	/** 그 사용자의 정리된 흐름 하나 — 추적 대상 top, 그 꼭대기의 글 "{이름} 제목" … */
+	private void flow(UserStorylineSummaryRows summaries, SignedInUsers.SignedInUser user, long top, String name) {
+		long id = summaries.userStoryline(user.id().value(), top);
+		summaries.summarize(id, name + " 흐름", this.at);
+		summaries.top(id, top, name);
 	}
 
 	private String body(String path, SignedInUsers.SignedInUser user) throws Exception {

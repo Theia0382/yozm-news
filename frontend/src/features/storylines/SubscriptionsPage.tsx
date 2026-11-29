@@ -21,7 +21,6 @@ import {
   UNSUBSCRIBE_LABEL,
   UNSUMMARIZED_TRACKING,
   trackedAt,
-  UNTITLED,
   groupHeadings,
   historyActionLabels,
   orderLabels,
@@ -40,7 +39,10 @@ import {
   useSubscriptionToggle,
 } from "@/features/storylines/subscriptionQueries";
 import { formatDateTime } from "@/shared/lib/dateTime";
-import { storylineStateLabels } from "@/shared/lib/storylineState";
+import {
+  storylineIdName,
+  storylineStateLabels,
+} from "@/shared/lib/storylineState";
 import { NARROW_WIDTH, PAGE_FRAME } from "@/shared/ui/widths";
 
 type Subscription = StorylineSubscriptions["subscriptions"][number];
@@ -92,7 +94,8 @@ function orderSubscriptions(
 /**
  * 추적 중인 사용자 스토리라인 — 사용자 스토리라인마다 한 줄로, 이어지는 것(진행 · 잠잠)과 끝난 것으로 나눠 고른 순서로 보이고 해제한다. 아래에
  * 사용자가 직접 한 구독 · 해제의 기록을 최근부터 보인다(docs/specs/user.md user-R52 · user-R63). 제목은 정리가 있으면 정리의 제목이고
- * 없으면 헤드의 카드 제목이다. 상태는 응답의 값(추적 씨앗 가운데 가장 이어지는 것)이다
+ * 없으면 헤드 카드의 스토리라인 ID 다(스토리라인은 대표 기사로 부르지 않는다). 기록의 이름은 볼 수 있으면 내 정리에서 고른 꼭대기 제목(없으면
+ * ID), 아니면 ID 다. 상태는 응답의 값(추적 씨앗 가운데 가장 이어지는 것)이다
  */
 export function SubscriptionsPage() {
   const [params, setParams] = useSearchParams();
@@ -248,7 +251,7 @@ function SubscribedItem({ row }: { row: Row }) {
               {subscription.title}
             </Link>
           ) : (
-            (card?.title?.title ?? UNTITLED)
+            storylineIdName(card?.id ?? headOf(subscription))
           )}
         </h3>
         <button
@@ -344,10 +347,10 @@ function HistoryItem({
         <span className="text-muted-foreground">{REMOVED_STORYLINE}</span>
       ) : card.viewable ? (
         <Link to={storylinePath(card.id)} className="underline">
-          {card.title?.title ?? UNTITLED}
+          {card.title ?? storylineIdName(card.id)}
         </Link>
       ) : (
-        <span>{card.title?.title ?? UNTITLED}</span>
+        <span>{storylineIdName(card.id)}</span>
       )}
     </p>
   );

@@ -6076,7 +6076,7 @@
       "get" : {
         "operationId" : "storylineTimeline",
         "parameters" : [ {
-          "description" : "스토리라인 ID — 합쳐진 스토리라인이면 남는 스토리라인을 낸다",
+          "description" : "스토리라인 ID — 합쳐진 스토리라인이면 남는 스토리라인의, 하위면 그 꼭대기의 타임라인을 낸다",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -10564,13 +10564,6 @@
             "type" : "integer",
             "format" : "int64"
           },
-          "title" : {
-            "oneOf" : [ {
-              "$ref" : "#/components/schemas/NewsArticleResponse"
-            }, {
-              "type" : "null"
-            } ]
-          },
           "userStorylines" : {
             "type" : "array",
             "items" : {
@@ -10578,7 +10571,7 @@
             }
           }
         },
-        "required" : [ "storylineId", "title", "userStorylines" ]
+        "required" : [ "storylineId", "userStorylines" ]
       },
       "ReportSummaryResponse" : {
         "type" : "object",
@@ -11186,11 +11179,14 @@
           "storyline" : {
             "$ref" : "#/components/schemas/StorylineCardResponse"
           },
+          "title" : {
+            "type" : [ "string", "null" ]
+          },
           "viewable" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "requestedId", "storyline", "viewable" ]
+        "required" : [ "requestedId", "storyline", "title", "viewable" ]
       },
       "StorylineCardResponse" : {
         "type" : "object",
@@ -11215,23 +11211,12 @@
             "type" : "string",
             "format" : "date-time"
           },
-          "parentId" : {
-            "type" : [ "integer", "null" ],
-            "format" : "int64"
-          },
           "state" : {
             "type" : "string",
             "enum" : [ "ACTIVE", "QUIET", "ENDED" ]
-          },
-          "title" : {
-            "oneOf" : [ {
-              "$ref" : "#/components/schemas/NewsArticleResponse"
-            }, {
-              "type" : "null"
-            } ]
           }
         },
-        "required" : [ "articleCount", "eventCount", "firstArticleAt", "id", "lastArticleAt", "parentId", "state", "title" ]
+        "required" : [ "articleCount", "eventCount", "firstArticleAt", "id", "lastArticleAt", "state" ]
       },
       "StorylineCardsResponse" : {
         "type" : "object",
@@ -11536,12 +11521,9 @@
           },
           "title" : {
             "type" : [ "string", "null" ]
-          },
-          "viewable" : {
-            "type" : "boolean"
           }
         },
-        "required" : [ "id", "state", "title", "viewable" ]
+        "required" : [ "id", "state", "title" ]
       },
       "StorylineRelationResponse" : {
         "type" : "object",
@@ -11777,12 +11759,6 @@
       "StorylineTimelineResponse" : {
         "type" : "object",
         "properties" : {
-          "children" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/StorylineRefResponse"
-            }
-          },
           "events" : {
             "type" : "array",
             "items" : {
@@ -11794,13 +11770,6 @@
             "items" : {
               "$ref" : "#/components/schemas/StorylineRefResponse"
             }
-          },
-          "parent" : {
-            "oneOf" : [ {
-              "$ref" : "#/components/schemas/StorylineRefResponse"
-            }, {
-              "type" : "null"
-            } ]
           },
           "preceding" : {
             "type" : "array",
@@ -11818,7 +11787,7 @@
             }
           }
         },
-        "required" : [ "children", "events", "following", "parent", "preceding", "storyline", "summaries" ]
+        "required" : [ "events", "following", "preceding", "storyline", "summaries" ]
       },
       "StorylineTrackingStatesResponse" : {
         "type" : "object",

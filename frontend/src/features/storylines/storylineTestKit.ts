@@ -28,13 +28,11 @@ export function card(
 ): StorylineCard {
   return {
     id,
-    title: ARTICLE,
     state: "ACTIVE",
     eventCount: 3,
     articleCount: 12,
     firstArticleAt: "2026-11-01T00:00:00Z",
     lastArticleAt: T,
-    parentId: null,
     ...overrides,
   };
 }
@@ -116,8 +114,6 @@ export function timeline(
 ): StorylineTimeline {
   return {
     storyline: card(7),
-    parent: null,
-    children: [],
     preceding: [],
     following: [],
     events: [event(70)],

@@ -51,31 +51,21 @@ const SUBSCRIBED: StorylineSubscriptions = {
   ],
 };
 
-function titled(id: number, title: string, overrides: Partial<StorylineCard>) {
-  const base = card(id, overrides);
-  return { ...base, title: base.title && { ...base.title, title } };
-}
-
 const CARDS: Record<number, StorylineCard> = {
-  [A]: titled(A, "의대 정원", {
-    lastArticleAt: "2026-11-01T00:00:00Z",
-    state: "ACTIVE",
-  }),
-  [B]: titled(B, "반도체 수출", {
-    lastArticleAt: "2026-11-04T00:00:00Z",
-    state: "QUIET",
-  }),
-  [C]: titled(C, "지방 선거", {
-    lastArticleAt: "2026-10-31T00:00:00Z",
-    state: "ENDED",
-  }),
-  9: titled(9, "헌법 소원", {}),
+  [A]: card(A, { lastArticleAt: "2026-11-01T00:00:00Z", state: "ACTIVE" }),
+  [B]: card(B, { lastArticleAt: "2026-11-04T00:00:00Z", state: "QUIET" }),
+  [C]: card(C, { lastArticleAt: "2026-10-31T00:00:00Z", state: "ENDED" }),
+  9: card(9),
+  10: card(10),
 };
 
-/** 타임라인을 볼 수 있는 스토리라인 — 정리된 흐름에 든 것(추적 중인 A · B · C 는 정리 전이라 볼 수 없다) */
-const VIEWABLE = new Set([9]);
+/** 카드 줄의 이름 — 서버가 내 정리에서 고른 꼭대기 제목. 10 은 볼 수 있지만 꼭대기 글이 없다 */
+const NAMES: Record<number, string> = { 9: "헌법 소원 갈래" };
 
-/** 카드 처리기의 가짜 — 받은 ids 가운데 CARDS 에 있는 것만 볼 수 있는가와 함께 낸다 */
+/** 타임라인을 볼 수 있는 스토리라인 — 정리된 흐름에 든 것(추적 중인 A · B · C 는 정리 전이라 볼 수 없다) */
+const VIEWABLE = new Set([9, 10]);
+
+/** 카드 처리기의 가짜 — 받은 ids 가운데 CARDS 에 있는 것만 이름 · 볼 수 있는가와 함께 낸다 */
 const cardsHandler: Handler = (request) => {
   const ids = new URL(request.url).searchParams
     .getAll("ids")
@@ -87,6 +77,7 @@ const cardsHandler: Handler = (request) => {
       .map((id) => ({
         requestedId: id,
         storyline: CARDS[id],
+        title: VIEWABLE.has(id) ? (NAMES[id] ?? null) : null,
         viewable: VIEWABLE.has(id),
       })),
   });
@@ -114,17 +105,17 @@ describe("SubscriptionsPage", () => {
     const following = await screen.findByRole("list", {
       name: "이어지는 흐름",
     });
-    expect(titlesIn(following)).toEqual(["반도체 수출", "의대 정원"]);
+    expect(titlesIn(following)).toEqual(["흐름 2", "흐름 1"]);
     const ended = screen.getByRole("list", { name: "끝난 흐름" });
-    expect(titlesIn(ended)).toEqual(["지방 선거"]);
+    expect(titlesIn(ended)).toEqual(["흐름 3"]);
     expect(screen.getByRole("combobox", { name: "순서" })).toHaveValue(
       "LATEST_ARTICLE",
     );
     expect(screen.getByText("추적 3 / 100")).toBeInTheDocument();
     const first = within(following).getAllByRole("listitem")[0]!;
-    // 정리 전 흐름은 화면이 열리지 않는다 — 제목은 카드에서 읽되 링크 없이, 정리되면 열린다는 안내를 둔다
+    // 정리 전 흐름은 화면이 열리지 않는다 — 대표 기사가 아니라 스토리라인 ID 로 적고 링크 없이, 정리되면 열린다는 안내를 둔다
     expect(within(first).queryByRole("link")).toBeNull();
-    expect(first).toHaveTextContent(/^반도체 수출추적 해제잠잠 · 마지막 기사 /);
+    expect(first).toHaveTextContent(/^흐름 2추적 해제잠잠 · 마지막 기사 /);
     expect(first).toHaveTextContent(
       "다음 다이제스트를 받은 뒤 정리되면 흐름 화면이 열립니다.",
     );
@@ -151,7 +142,7 @@ describe("SubscriptionsPage", () => {
 
     expect(
       titlesIn(screen.getByRole("list", { name: "이어지는 흐름" })),
-    ).toEqual(["의대 정원", "반도체 수출"]);
+    ).toEqual(["흐름 1", "흐름 2"]);
     expect(router.state.location.search).toBe("?order=SUBSCRIBED");
   });
 
@@ -163,7 +154,7 @@ describe("SubscriptionsPage", () => {
     });
     expect(
       titlesIn(await screen.findByRole("list", { name: "이어지는 흐름" })),
-    ).toEqual(["의대 정원", "반도체 수출"]);
+    ).toEqual(["흐름 1", "흐름 2"]);
   });
 
   it("모르는 순서 값이면 기본(최근 기사 순)이다", async () => {
@@ -174,10 +165,10 @@ describe("SubscriptionsPage", () => {
     });
     expect(
       titlesIn(await screen.findByRole("list", { name: "이어지는 흐름" })),
-    ).toEqual(["반도체 수출", "의대 정원"]);
+    ).toEqual(["흐름 2", "흐름 1"]);
   });
 
-  it("추적 씨앗이 둘인 흐름도 한 줄이고, 정리가 있으면 정리의 제목으로 개인 흐름 화면에 · 없으면 카드 제목만 링크 없이 둔다", async () => {
+  it("추적 씨앗이 둘인 흐름도 한 줄이고, 정리가 있으면 정리의 제목으로 개인 흐름 화면에 · 없으면 스토리라인 ID 만 링크 없이 둔다", async () => {
     // 사용자 스토리라인 7 은 A 와 B 를 눌러 추적했고 정리가 있다 — 헤드는 이어진 뒤 스토리라인 B 다. C 는 정리 없는 다른 사용자 스토리라인이다
     const { server } = renderRoutes(ROUTES, PAGE, {
       "GET /api/storyline-subscriptions": () =>
@@ -213,7 +204,7 @@ describe("SubscriptionsPage", () => {
     const ended = within(
       screen.getByRole("list", { name: "끝난 흐름" }),
     ).getAllByRole("listitem")[0]!;
-    expect(ended).toHaveTextContent("지방 선거");
+    expect(ended).toHaveTextContent("흐름 3");
     expect(within(ended).queryByRole("link")).toBeNull();
     expect(screen.getByText("추적 2 / 100")).toBeInTheDocument();
     // 카드는 사용자 스토리라인마다 헤드만 묻는다 — 첫 추적 씨앗(A)이 아니다
@@ -259,9 +250,9 @@ describe("SubscriptionsPage", () => {
       ...NO_HISTORY,
     });
 
-    // 둘째 요청까지 받아 줄을 그린다 — 카드가 있는 셋이 제목으로 보인다
+    // 둘째 요청까지 받아 줄을 그린다 — 카드가 있는 줄이 스토리라인 ID 로 보인다
     expect(await screen.findByText("추적 101 / 100")).toBeInTheDocument();
-    expect(await screen.findByText("의대 정원")).toBeInTheDocument();
+    expect(await screen.findByText("흐름 1")).toBeInTheDocument();
     const reads = server.requests
       .filter((r) => r.path === "/api/storyline-cards")
       .map(
@@ -301,7 +292,7 @@ describe("SubscriptionsPage", () => {
     await waitFor(() =>
       expect(
         titlesIn(screen.getByRole("list", { name: "이어지는 흐름" })),
-      ).toEqual(["반도체 수출"]),
+      ).toEqual(["흐름 2"]),
     );
     expect(
       server.requests.filter((r) => r.method === "DELETE").map((r) => r.path),
@@ -332,7 +323,7 @@ describe("SubscriptionsPage", () => {
 
     expect(
       titlesIn(await screen.findByRole("list", { name: "이어지는 흐름" })),
-    ).toEqual(["반도체 수출", "의대 정원", "사라진 흐름"]);
+    ).toEqual(["흐름 2", "흐름 1", "사라진 흐름"]);
   });
 
   it("구독이 없으면 안내하고, 지금 ID 가 없는 기록 쪽이면 카드를 묻지 않는다", async () => {
@@ -391,12 +382,37 @@ describe("SubscriptionsPage", () => {
 
     const history = await screen.findByRole("list", { name: "추적 기록" });
     const rows = within(history).getAllByRole("listitem");
-    expect(rows[0]).toHaveTextContent("추적 해제 · 의대 정원");
+    // 볼 수 없는 흐름은 스토리라인 ID 만, 링크 없이
+    expect(rows[0]).toHaveTextContent("추적 해제 · 흐름 1");
     expect(within(rows[0]!).queryByRole("link")).toBeNull();
-    // 대조 — 볼 수 있는 흐름은 타임라인 링크다
+    // 대조 — 볼 수 있는 흐름은 내 정리에서 고른 이름으로 타임라인 링크다
     expect(
-      within(rows[1]!).getByRole("link", { name: "헌법 소원" }),
+      within(rows[1]!).getByRole("link", { name: "헌법 소원 갈래" }),
     ).toHaveAttribute("href", "/storylines/9");
+  });
+
+  it("구독 기록에서 볼 수 있지만 꼭대기 글이 없는 흐름은 스토리라인 ID 로 타임라인 링크다", async () => {
+    renderRoutes(ROUTES, PAGE, {
+      "GET /api/storyline-subscriptions": () =>
+        json({ limit: 100, subscriptions: [] }),
+      "GET /api/storyline-cards": cardsHandler,
+      "GET /api/storyline-subscriptions/changes": () =>
+        json({
+          changes: [
+            {
+              storylineId: 10,
+              action: "ADD",
+              occurredAt: "2026-11-02T00:00:00Z",
+            },
+          ],
+          next: null,
+        }),
+    });
+
+    const history = await screen.findByRole("list", { name: "추적 기록" });
+    expect(
+      within(history).getByRole("link", { name: "흐름 10" }),
+    ).toHaveAttribute("href", "/storylines/10");
   });
 
   it("구독 기록은 최근부터 행마다 구독 · 해제와 지금 스토리라인을 보이고, 더 보기는 받은 커서를 그대로 넘긴다", async () => {
@@ -435,9 +451,9 @@ describe("SubscriptionsPage", () => {
     const history = await screen.findByRole("list", { name: "추적 기록" });
     const rows = within(history).getAllByRole("listitem");
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toHaveTextContent("추적 해제 · 헌법 소원");
+    expect(rows[0]).toHaveTextContent("추적 해제 · 헌법 소원 갈래");
     expect(
-      within(rows[0]!).getByRole("link", { name: "헌법 소원" }),
+      within(rows[0]!).getByRole("link", { name: "헌법 소원 갈래" }),
     ).toHaveAttribute("href", "/storylines/9");
     expect(rows[1]).toHaveTextContent("흐름 추적 · 사라진 흐름");
 

@@ -22,6 +22,7 @@ import net.yozmnews.reader.ReaderRows;
 import net.yozmnews.reader.UserStorylineSummaryRows;
 import net.yozmnews.user.UserTables;
 import org.jobrunr.scheduling.JobScheduler;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,14 +38,15 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 독자 화면의 공용 스토리라인 — 타임라인(사건 순서 · 직접 소속 · 대표 기사 · 관계 넷과 볼 수 있는가 · 받은 날짜 · 합쳐진 ID · 그
- * 스토리라인이 든 정리), 카드 여럿과 볼 수 있는 범위, 요청의 400 · 404. 세션 사용자는 S 의 나무를 추적 대상으로 가진 정리된 흐름 하나를
+ * 독자 화면의 공용 스토리라인 — 타임라인(꼭대기 · 사건 순서 · 직접 소속 · 사건의 대표 기사 · 볼 수 없는 꼭대기를 건너 잇는 앞 · 이어진 흐름과
+ * 그 이름 · 받은 날짜 · 합쳐진 ID · 하위 ID · 그 꼭대기를 가진 정리), 카드 여럿과 그 이름 · 볼 수 있는 범위, 요청의 400 · 404. 스토리라인은 대표
+ * 기사로 부르지 않는다. 세션 사용자는 S 의 나무를 추적 대상으로 가진 정리된 흐름 하나를
  * 가진다 — 그 밖의 스토리라인은 타임라인이 404 이고, 카드는 추적 목록 · 이력에 있을 때만 열린다. 응답 객체마다 키 집합을 STRICT 로 본다 — 판정 근거 · 보도 강도 · 요약문이 새지 않는다.
  * <p>
  * 실제 PostgreSQL 위에서 행을 SQL 로 넣는다. 시각은 지금에서 거슬러 정한다(상태가 진행으로 정해지게). 기사의 출처 이름은 이름 있는 피드가 없어 비어
  * 있다 — 엮는 규칙은 {@code article} 의 시험이 본다.
  * <p>
- * 지키는 규칙: reader-R3 ~ reader-R7 · reader-R69 ~ reader-R71
+ * 지키는 규칙: reader-R3 ~ reader-R7 · reader-R18 · reader-R19 · reader-R23 · reader-R26 · reader-R69 ~ reader-R72
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -162,30 +164,23 @@ class StorylineScreenControllerTests {
 	}
 
 	@Test
-	void theTimelineCarriesTheEventsTheRelationsAndTheReceivedDates() throws Exception {
+	void theTimelineCarriesTheEventsTheSummariesAndTheReceivedDatesWithoutARepresentativeArticle() throws Exception {
 		JsonNode timeline = json("/api/storylines/" + this.s);
 
-		assertKeys(timeline, "storyline", "parent", "children", "preceding", "following", "events", "summaries");
+		assertKeys(timeline, "storyline", "preceding", "following", "events", "summaries");
+		// 카드에 대표 기사 · 상위가 없다
 		JSONAssert.assertEquals("""
-				{"id":%d,
-				 "title":{"title":"국회 본회의 통과","sources":[],"publishedAt":"2026-11-05T00:00:00Z","url":"%s"},
-				 "state":"ACTIVE","eventCount":3,"articleCount":4,"firstArticleAt":"%s","lastArticleAt":"%s",
-				 "parentId":null}
-				""".formatted(this.s, url(this.a1), at(1), at(5)), timeline.path("storyline").toString(),
-				JSONCompareMode.STRICT);
+				{"id":%d,"state":"ACTIVE","eventCount":3,"articleCount":4,"firstArticleAt":"%s","lastArticleAt":"%s"}
+				""".formatted(this.s, at(1), at(5)), timeline.path("storyline").toString(), JSONCompareMode.STRICT);
+		// 앞 P · 이어진 F 는 정리된 흐름 밖이라 볼 수 없고, 그 너머에 볼 수 있는 꼭대기가 없어 빈 목록이다
 		JSONAssert.assertEquals("""
-				{"parent":null,
-				 "children":[{"id":%d,"title":"시행령 입법 예고","state":"ACTIVE","viewable":true}],
-				 "preceding":[{"id":%d,"title":"법안 발의","state":"ACTIVE","viewable":false}],
-				 "following":[{"id":%d,"title":"헌법 소원 제기","state":"ACTIVE","viewable":false}]}
-				""".formatted(this.c, this.p, this.f), timeline.toString(), JSONCompareMode.LENIENT);
-		// 관계 상대의 키는 넷뿐이다 — 하위는 같은 나무라 볼 수 있고, 정리된 흐름 밖의 앞 · 이어진 스토리라인은 볼 수 없다
-		assertKeys(timeline.path("children").get(0), "id", "title", "state", "viewable");
-		// 그 스토리라인이 든 정리 — 흐름 전체의 제목과 그 꼭대기의 제목 · 흐름 요약(최근 전개는 싣지 않는다)
+				{"preceding":[],"following":[]}
+				""", timeline.toString(), JSONCompareMode.LENIENT);
+		// 그 꼭대기를 가진 정리 — 흐름 전체의 제목과 그 꼭대기의 제목 · 흐름 요약(최근 전개는 싣지 않는다)
 		JSONAssert.assertEquals("""
 				[{"userStorylineId":%d,"title":"흐름 제목","topTitle":"갈래 제목","topSummary":"갈래 요약"}]
 				""".formatted(this.flow), timeline.path("summaries").toString(), JSONCompareMode.STRICT);
-		// 사건 — 첫 기사 시각 순, e3 은 하위에서 물려받았다. 받은 날짜는 e1 만(두 다이제스트 가운데 이른 11-04)
+		// 사건 — 첫 기사 시각 순, e3 은 하위에서 물려받았다. 받은 날짜는 e1 만(두 다이제스트 가운데 이른 11-04). 사건은 대표 기사를 싣는다
 		JsonNode events = timeline.path("events");
 		assertThat(events.size()).isEqualTo(3);
 		JSONAssert.assertEquals("""
@@ -199,19 +194,55 @@ class StorylineScreenControllerTests {
 		JSONAssert.assertEquals("""
 				{"eventId":%d,"direct":false,"receivedOn":null}
 				""".formatted(this.e3), events.get(2).toString(), JSONCompareMode.LENIENT);
-		// 하위의 상위는 S
-		JSONAssert.assertEquals("""
-				{"parent":{"id":%d,"title":"국회 본회의 통과","state":"ACTIVE","viewable":true},"children":[],"preceding":[],
-				 "following":[],"summaries":[{"userStorylineId":%d,"topTitle":"갈래 제목"}]}
-				""".formatted(this.s, this.flow), json("/api/storylines/" + this.c).toString(), JSONCompareMode.LENIENT);
-		assertKeys(json("/api/storylines/" + this.c).path("parent"), "id", "title", "state", "viewable");
 	}
 
 	@Test
-	void aMergedIdLeadsToItsSurvivorAndAnUnknownIdIsNotFound() throws Exception {
-		assertThat(json("/api/storylines/" + this.m).path("storyline").path("id").asLong()).isEqualTo(this.s);
+	void aChildIdAndAMergedIdLeadToTheTopAndAnUnknownIdIsNotFound() throws Exception {
+		JsonNode top = json("/api/storylines/" + this.s);
+
+		// 하위 C 와 합쳐진 M 은 꼭대기 S 의 타임라인을 낸다 — 꼭대기로 물은 응답과 같다
+		assertThat(json("/api/storylines/" + this.c)).isEqualTo(top);
+		assertThat(json("/api/storylines/" + this.m)).isEqualTo(top);
+		// 대조 — 꼭대기 응답의 카드 ID 는 S 이고 하위 사건(e3)이 든다
+		assertThat(top.path("storyline").path("id").asLong()).isEqualTo(this.s);
+		assertThat(top.path("events").get(2).path("eventId").asLong()).isEqualTo(this.e3);
 		this.mockMvc.perform(get("/api/storylines/999999999").with(this.reader)).andExpect(status().isNotFound());
 		this.mockMvc.perform(get("/api/storylines/0").with(this.reader)).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void precedingAndFollowingSkipTopsTheUserCannotViewAndAreNamedByTheFirstTopText() throws Exception {
+		// Q → P → S → F → G, C(S 의 하위) → H, G → K. Q · G · H · K 는 정리된 흐름의 꼭대기, P · F 는 아니다
+		long q = storyline(-13);
+		long g = storyline(9);
+		long h = storyline(10);
+		long k = storyline(11);
+		this.rows.relate("FOLLOWS", q, this.p);
+		this.rows.relate("FOLLOWS", this.f, g);
+		this.rows.relate("FOLLOWS", this.c, h);
+		this.rows.relate("FOLLOWS", g, k);
+		summarized(q, "앞앞");
+		// G 는 세 흐름이 가진다 — ID 가 가장 작은 흐름에는 G 의 글이 없고, 다음 두 흐름에 있다. 이름은 글이 있는 첫 흐름의 것이다
+		summarized(g, null);
+		summarized(g, "뒤뒤");
+		summarized(g, "뒤셋");
+		// H 는 꼭대기 글이 어느 흐름에도 없다
+		summarized(h, null);
+		summarized(k, "더 뒤");
+
+		JsonNode timeline = json("/api/storylines/" + this.s);
+
+		// 볼 수 없는 P 를 건너 Q, 볼 수 없는 F 를 건너 G, 하위 C 의 이어짐은 꼭대기 S 로 올라 H. K 는 G 너머라 없다. ID 순
+		JSONAssert.assertEquals("""
+				{"preceding":[{"id":%d,"title":"앞앞 제목","state":"ACTIVE"}],
+				 "following":[{"id":%d,"title":"뒤뒤 제목","state":"ACTIVE"},{"id":%d,"title":null,"state":"ACTIVE"}]}
+				""".formatted(q, g, h), timeline.toString(), JSONCompareMode.LENIENT);
+		assertThat(timeline.path("following").size()).isEqualTo(2);
+		assertKeys(timeline.path("following").get(0), "id", "title", "state");
+		// 대조 — G 의 타임라인에서는 앞으로 F 를 건너 S, 뒤로 K 가 보인다
+		JSONAssert.assertEquals("""
+				{"preceding":[{"id":%d,"title":"갈래 제목"}],"following":[{"id":%d,"title":"더 뒤 제목"}]}
+				""".formatted(this.s, k), json("/api/storylines/" + g).toString(), JSONCompareMode.LENIENT);
 	}
 
 	@Test
@@ -220,14 +251,17 @@ class StorylineScreenControllerTests {
 
 		assertKeys(cards, "cards");
 		assertThat(cards.path("cards").size()).isEqualTo(2);
+		// 하위 C 의 이름은 그 꼭대기 S 의 글 제목이다 — 대표 기사가 아니다
 		JSONAssert.assertEquals("""
-				{"requestedId":%d,"storyline":{"id":%d,"title":{"title":"시행령 입법 예고"}},"viewable":true}
+				{"requestedId":%d,"storyline":{"id":%d},"title":"갈래 제목","viewable":true}
 				""".formatted(this.c, this.c), cards.path("cards").get(0).toString(), JSONCompareMode.LENIENT);
 		// 합쳐진 ID 는 받은 ID 와 남는 스토리라인의 카드
 		JSONAssert.assertEquals("""
-				{"requestedId":%d,"storyline":{"id":%d},"viewable":true}
+				{"requestedId":%d,"storyline":{"id":%d},"title":"갈래 제목","viewable":true}
 				""".formatted(this.m, this.s), cards.path("cards").get(1).toString(), JSONCompareMode.LENIENT);
-		assertKeys(cards.path("cards").get(0), "requestedId", "storyline", "viewable");
+		assertKeys(cards.path("cards").get(0), "requestedId", "storyline", "title", "viewable");
+		assertKeys(cards.path("cards").get(0).path("storyline"), "id", "state", "eventCount", "articleCount",
+				"firstArticleAt", "lastArticleAt");
 	}
 
 	@Test
@@ -258,8 +292,8 @@ class StorylineScreenControllerTests {
 		JsonNode cards = json("/api/storyline-cards?ids=" + this.p + "," + this.f + "," + unrelated + "," + this.s);
 		assertThat(cards.path("cards").size()).isEqualTo(3);
 		JSONAssert.assertEquals("""
-				{"cards":[{"requestedId":%d,"viewable":false},{"requestedId":%d,"viewable":false},
-				          {"requestedId":%d,"viewable":true}]}
+				{"cards":[{"requestedId":%d,"title":null,"viewable":false},{"requestedId":%d,"title":null,"viewable":false},
+				          {"requestedId":%d,"title":"갈래 제목","viewable":true}]}
 				""".formatted(this.p, this.f, this.s), cards.toString(), JSONCompareMode.LENIENT);
 	}
 
@@ -301,6 +335,25 @@ class StorylineScreenControllerTests {
 		assertThat(keys).hasSizeGreaterThan(50);
 		assertThat(keys).doesNotContain("score", "probability", "cosine", "intensity", "summary", "importance",
 				"importanceSum", "judgement", "criteria");
+	}
+
+	/** 사건 하나를 가진 스토리라인 — 그 사건의 첫 · 마지막 기사 시각은 at(hours) */
+	private long storyline(int hours) {
+		long event = this.rows.event(1, at(hours), at(hours));
+		long storyline = this.rows.storyline(at(hours), at(hours), event);
+		this.rows.member(storyline, event);
+		return storyline;
+	}
+
+	/** 세션 사용자의 정리된 흐름 하나 — 추적 대상은 top, 그 꼭대기의 글은 이름이 있을 때만("{이름} 제목" …) */
+	private long summarized(long top, @Nullable String name) {
+		UserStorylineSummaryRows summaries = new UserStorylineSummaryRows(this.jdbc);
+		long id = summaries.userStoryline(this.reader.id().value(), top);
+		summaries.summarize(id, "흐름 " + top, this.t0);
+		if (name != null) {
+			summaries.top(id, top, name);
+		}
+		return id;
 	}
 
 	private void clear() {

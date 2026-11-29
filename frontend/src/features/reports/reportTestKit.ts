@@ -30,14 +30,13 @@ export function summary(
   };
 }
 
-/** 스토리라인 하나의 표시 — 정리 없음, 대표 기사 있음 */
+/** 스토리라인 하나의 표시 — 정리 없음 */
 export function storyline(
   storylineId: number,
   overrides: Partial<ReportStoryline> = {},
 ): ReportStoryline {
   return {
     storylineId,
-    title: { ...ARTICLE, title: `흐름 ${storylineId} 대표 기사` },
     userStorylines: [],
     ...overrides,
   };
