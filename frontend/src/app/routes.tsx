@@ -12,8 +12,16 @@ export const routes: RouteObject[] = [
         element: <RequireSignIn />,
         children: [
           {
-            // 홈 — 오늘 다이제스트. 키가 있어야 간다(키 없는 사용자는 키 화면으로)
+            // 홈 — 로그인 뒤 첫 화면. 오늘 다이제스트 · 변화 리포트 · 사건 흐름 카드를 모은다.
+            // 키가 있어야 간다(키 없는 사용자는 키 화면으로)
             index: true,
+            lazy: async () => ({
+              Component: (await import("@/features/home/HomePage")).HomePage,
+            }),
+          },
+          {
+            // 다이제스트 홈 — 오늘 다이제스트와 수동 생성. 키가 있어야 간다
+            path: "today",
             lazy: async () => ({
               Component: (await import("@/features/digests/DigestHomePage"))
                 .DigestHomePage,

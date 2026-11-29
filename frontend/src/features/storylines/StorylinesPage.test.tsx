@@ -70,6 +70,9 @@ describe("StorylinesPage", () => {
     expect(firstSummary).toBeVisible();
     expect(firstRecent).toBeVisible();
     expect(items[0]).toHaveTextContent("최근 전개 협의체가 다시 열렸다.");
+    expect(first.getByText("최근 전개", { exact: true })).toHaveClass(
+      "text-muted-foreground",
+    );
     expect(secondSummary).not.toBeVisible();
 
     // 다시 누르면 접힌다

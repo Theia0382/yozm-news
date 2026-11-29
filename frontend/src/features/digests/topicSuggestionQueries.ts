@@ -23,7 +23,8 @@ export class TopicSuggestionRequestError extends Error {
 }
 
 /**
- * 세션 사용자에게 지금 제안할 주제(docs/specs/reader.md reader-R12). 403(LLM 키 없음)은 다시 묻지 않는다 — 다시 묻는 규칙은 홈 조회와 하나다
+ * 세션 사용자에게 지금 제안할 주제(docs/specs/reader.md reader-R12). 403(LLM 키 없음)은 다시 묻지 않는다 — 다시 묻는 규칙은 다이제스트
+ * 홈 조회와 하나다
  */
 export function useTopicSuggestions() {
   const client = useApiClient();

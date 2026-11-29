@@ -276,7 +276,7 @@ function page(notices: Notice[], nextBefore: number | null = null): NoticePage {
   return { notices, nextBefore };
 }
 
-/** 홈 응답 — 해결되지 않은 마지막 실패만 바꾼다 */
+/** 다이제스트 홈 응답 — 해결되지 않은 마지막 실패만 바꾼다 */
 function homeWith(
   unresolvedFailure: DigestRequestStatus["unresolvedFailure"],
 ): Handler {
@@ -527,7 +527,7 @@ describe("NoticesPage", () => {
           .map((link) => [link.textContent, link.getAttribute("href")]),
       ).toEqual([
         ["그 날짜 다이제스트 보기", "/digests/2026-11-20"],
-        ["오늘 다이제스트에서 다시 만들기", "/"],
+        ["오늘 다이제스트에서 다시 만들기", "/today"],
       ]),
     );
   });
@@ -560,7 +560,7 @@ describe("NoticesPage", () => {
         within(items[0]!).getByRole("link", {
           name: "오늘 다이제스트에서 다시 만들기",
         }),
-      ).toHaveAttribute("href", "/"),
+      ).toHaveAttribute("href", "/today"),
     );
     expect(
       within(items[1]!).queryByRole("link", {
@@ -573,7 +573,7 @@ describe("NoticesPage", () => {
         name: "관심 설정에서 모델 고르기",
       }),
     ).toHaveAttribute("href", "/interests#interest-model");
-    // 실패 알림이 둘이어도 홈 응답은 한 번 읽는다
+    // 실패 알림이 둘이어도 다이제스트 홈 응답은 한 번 읽는다
     expect(
       server.requests.filter((r) => r.path === "/api/digests/latest"),
     ).toHaveLength(1);
@@ -632,7 +632,7 @@ describe("NoticesPage", () => {
     ).toBeNull();
   });
 
-  it("홈 응답이 403 이면 다시 묻지 않는다", async () => {
+  it("다이제스트 홈 응답이 403 이면 다시 묻지 않는다", async () => {
     const { server } = renderNotices(
       () => json(page([DIGEST_FAILED_TEMPORARY])),
       undefined,
@@ -655,7 +655,7 @@ describe("NoticesPage", () => {
     ).toHaveLength(1);
   });
 
-  it("홈 응답이 그 밖의 오류면 운영의 재시도대로 다시 묻는다", async () => {
+  it("다이제스트 홈 응답이 그 밖의 오류면 운영의 재시도대로 다시 묻는다", async () => {
     const { server } = renderNotices(
       () => json(page([DIGEST_FAILED_TEMPORARY])),
       undefined,

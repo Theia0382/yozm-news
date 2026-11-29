@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router";
 import { createAdminClient } from "@/features/admin/adminClient";
 import { AdminSessionContext } from "@/features/admin/adminSession";
+import { HOME_PATH } from "@/features/home/homeTexts";
 import { NoticesLink } from "@/features/notices/NoticesLink";
 import { PASSWORD_PATH } from "@/features/session/RequireSignIn";
 import { withNext } from "@/features/session/safeNext";
@@ -74,7 +75,7 @@ export function AdminLayout({ baseUrl, fetch }: AdminLayoutProps) {
         <section className="space-y-3">
           <h1 className="text-2xl font-bold">운영자 권한이 없습니다</h1>
           <p>운영자 화면은 운영자 계정만 씁니다.</p>
-          <Link to="/" className="underline">
+          <Link to={HOME_PATH} className="underline">
             첫 화면으로
           </Link>
         </section>
@@ -93,7 +94,7 @@ export function AdminLayout({ baseUrl, fetch }: AdminLayoutProps) {
             </Link>
             <div className="flex items-center gap-3 text-sm">
               <NoticesLink />
-              <Link to="/" className="underline">
+              <Link to={HOME_PATH} className="underline">
                 사용자 화면
               </Link>
               <span className="text-muted-foreground">

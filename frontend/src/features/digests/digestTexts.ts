@@ -1,4 +1,5 @@
-// 독자 화면의 다이제스트 문구 — 홈 · 날짜 화면 · 목록과 알림 화면이 같은 문구를 쓰게 한 곳에 둔다(docs/specs/reader.md reader-R9 ~ R11).
+// 독자 화면의 다이제스트 문구 — 다이제스트 홈 · 날짜 화면 · 목록, 홈의 오늘 다이제스트 카드와 알림 화면이 같은 문구를 쓰게 한 곳에 둔다
+// (docs/specs/reader.md reader-R9 ~ R11).
 
 import type {
   DigestDayState,
@@ -8,8 +9,8 @@ import type {
 } from "@/features/digests/digestQueries";
 import { formatDate, formatDateTime } from "@/shared/lib/dateTime";
 
-/** 홈 — 오늘 다이제스트 */
-export const DIGEST_HOME_PATH = "/";
+/** 다이제스트 홈 — 오늘 다이제스트 */
+export const DIGEST_HOME_PATH = "/today";
 
 /** 지난 다이제스트 목록 */
 export const DIGESTS_PATH = "/digests";
@@ -19,7 +20,7 @@ export function digestPath(date: string): string {
   return `${DIGESTS_PATH}/${date}`;
 }
 
-/** 홈 화면 이름 */
+/** 다이제스트 홈 화면 이름 */
 export const DIGEST_HOME_TITLE = "오늘 다이제스트";
 
 /** 목록 화면 이름 */
@@ -101,16 +102,16 @@ export const digestFailureCauseTexts: Record<DigestFailureCause, string> = {
     "모델의 출력을 다이제스트로 쓰지 못했습니다. 오늘 다이제스트에서 다시 만들거나 관심 설정에서 다른 모델을 골라 보세요.",
 };
 
-/** 다시 만들기가 할 일인 갈래 — 다시 만들기 버튼은 홈에만 있다 */
-export const retryAtHome = {
+/** 다시 만들기가 할 일인 갈래 — 다시 만들기 버튼은 다이제스트 홈에만 있다 */
+export const retryAtDigestHome = {
   KEY: false,
   PROVIDER_ACCOUNT: false,
   TEMPORARY: true,
   OUTPUT: true,
 } as const satisfies Record<DigestFailureCause, boolean>;
 
-/** 홈의 다시 만들기로 가는 링크 — 알림 화면은 해결되지 않은 마지막 실패의 알림에만 단다(ADR-0240) */
-export const RETRY_AT_HOME_LINK = "오늘 다이제스트에서 다시 만들기";
+/** 다이제스트 홈의 다시 만들기로 가는 링크 — 알림 화면은 해결되지 않은 마지막 실패의 알림에만 단다(ADR-0240) */
+export const RETRY_AT_DIGEST_HOME_LINK = "오늘 다이제스트에서 다시 만들기";
 
 /** 실패한 날짜의 다이제스트 화면으로 가는 링크 */
 export const FAILED_DAY_LINK = "그 날짜 다이제스트 보기";
@@ -155,7 +156,7 @@ export const failureCauseLinks: Record<
 
 /** 보이는 다이제스트가 없고 만드는 중 */
 export const IN_PROGRESS_TEXT =
-  "다이제스트를 만드는 중입니다. 다 만들면 이 화면에 나타납니다.";
+  "다이제스트를 만드는 중입니다. 다 만들면 볼 수 있습니다.";
 
 /** 보이는 다이제스트가 있고 다시 만드는 중 */
 export const REGENERATING_TEXT =
@@ -266,7 +267,7 @@ export function dailyLimitText(resetsAt: string): string {
   return `오늘은 더 만들 수 없습니다. ${formatDateTime(resetsAt)}부터 다시 만들 수 있습니다.`;
 }
 
-/** 만드는 중인 다이제스트가 홈에 보이는 날짜의 것이 아니어서 버튼이 꺼진 까닭 */
+/** 만드는 중인 다이제스트가 다이제스트 홈에 보이는 날짜의 것이 아니어서 버튼이 꺼진 까닭 */
 export const BUSY_TEXT =
   "만드는 중인 다이제스트가 있어 끝날 때까지 만들 수 없습니다.";
 

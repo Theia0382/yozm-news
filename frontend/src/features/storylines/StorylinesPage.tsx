@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { RecentLabel } from "@/features/storylines/RecentLabel";
 import { SubscribeButton } from "@/features/storylines/SubscribeButton";
 import {
   type TrackingView,
@@ -15,7 +16,6 @@ import {
   TRACKING_STATES_FAILED,
   partCount,
   summarizedAt,
-  summaryHeadings,
   userStorylinePath,
 } from "@/features/storylines/storylineTexts";
 import {
@@ -97,8 +97,7 @@ function UserStorylineCardItem({
         <div className="mt-2 space-y-2">
           <p className="text-base break-words">{card.summary}</p>
           <p className="break-words">
-            <span className="font-bold">{summaryHeadings.recent}</span>{" "}
-            {card.recent}
+            <RecentLabel /> {card.recent}
           </p>
         </div>
       </details>
