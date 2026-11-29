@@ -6124,7 +6124,7 @@
                 }
               }
             },
-            "description" : "없는 스토리라인이다"
+            "description" : "없는 스토리라인이거나 세션 사용자가 볼 수 없는 스토리라인이다"
           }
         },
         "tags" : [ "storyline-screen-controller" ]
@@ -11166,9 +11166,12 @@
           },
           "storyline" : {
             "$ref" : "#/components/schemas/StorylineCardResponse"
+          },
+          "viewable" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "requestedId", "storyline" ]
+        "required" : [ "requestedId", "storyline", "viewable" ]
       },
       "StorylineCardResponse" : {
         "type" : "object",
@@ -11514,9 +11517,12 @@
           },
           "title" : {
             "type" : [ "string", "null" ]
+          },
+          "viewable" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "id", "state", "title" ]
+        "required" : [ "id", "state", "title", "viewable" ]
       },
       "StorylineRelationResponse" : {
         "type" : "object",
@@ -11785,9 +11791,15 @@
           },
           "storyline" : {
             "$ref" : "#/components/schemas/StorylineCardResponse"
+          },
+          "summaries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimelineSummaryResponse"
+            }
           }
         },
-        "required" : [ "children", "events", "following", "parent", "preceding", "storyline" ]
+        "required" : [ "children", "events", "following", "parent", "preceding", "storyline", "summaries" ]
       },
       "StorylineTrackingStatesResponse" : {
         "type" : "object",
@@ -12597,6 +12609,25 @@
           }
         },
         "required" : [ "articleCount", "direct", "eventId", "firstArticleAt", "lastArticleAt", "receivedOn", "representative" ]
+      },
+      "TimelineSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string"
+          },
+          "topSummary" : {
+            "type" : [ "string", "null" ]
+          },
+          "topTitle" : {
+            "type" : [ "string", "null" ]
+          },
+          "userStorylineId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "title", "topSummary", "topTitle", "userStorylineId" ]
       },
       "TokenBucket" : {
         "type" : "object",

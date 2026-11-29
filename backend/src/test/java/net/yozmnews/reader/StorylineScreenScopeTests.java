@@ -16,6 +16,7 @@ import net.yozmnews.account.application.PasswordHashing;
 import net.yozmnews.account.domain.account.AccountRepository;
 import net.yozmnews.account.domain.credential.PasswordCredentialRepository;
 import net.yozmnews.digest.DigestRounds;
+import net.yozmnews.user.UserStorylineFixtures;
 import net.yozmnews.user.UserTables;
 import org.jobrunr.scheduling.JobScheduler;
 import org.junit.jupiter.api.AfterEach;
@@ -29,10 +30,11 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * 독자 화면의 사용자 격리 — 목록 · 카드는 사용자 데이터가 없어 두 사용자가 같은 본문을 받고, 타임라인의 받은 날짜는 그 사용자의 다이제스트에서만 온다. 세
- * 경로 모두 세션 없이 401, 키가 없으면 403(키 관문)이다(docs/qa/test-strategy.md §13).
+ * 독자 화면의 사용자 격리 — 공용 타임라인 · 카드는 그 사용자가 볼 수 있는 스토리라인만 연다(다른 사용자의 정리된 흐름은 없는 스토리라인과 같은
+ * 404 · 카드에서 빠짐). 타임라인의 받은 날짜는 그 사용자의 다이제스트에서만 온다. 두 경로 모두 세션 없이 401, 키가 없으면 403(키 관문)이다
+ * (docs/qa/test-strategy.md §13).
  * <p>
- * 지키는 규칙: account-R5 · account-R6 · reader-R5
+ * 지키는 규칙: account-R5 · account-R6 · reader-R5 · reader-R69 · reader-R71
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -59,6 +61,10 @@ public class StorylineScreenScopeTests {
 
 	private ReaderRows rows;
 
+	private Instant at;
+
+	private long event;
+
 	@BeforeEach
 	void stopDigestRounds() {
 		DigestRounds.stop(this.digestJobs);
@@ -75,31 +81,69 @@ public class StorylineScreenScopeTests {
 	}
 
 	@Test
-	void sharedResponsesAreTheSameForEveryoneAndReceivedDatesAreOnlyTheirOwn() throws Exception {
+	void anotherUsersSummarizedFlowIsNotFoundAndHasNoCard() throws Exception {
 		SignedInUsers users = new SignedInUsers(this.mockMvc, this.accounts, this.credentials, this.hashing);
 		SignedInUsers.SignedInUser a = users.signIn("reader-a@example.com");
 		SignedInUsers.SignedInUser b = users.signIn("reader-b@example.com");
-		LlmKeyRows.give(this.jdbc, a.id().value());
-		LlmKeyRows.give(this.jdbc, b.id().value());
-		Instant at = Instant.now().truncatedTo(ChronoUnit.HOURS).minus(Duration.ofHours(2));
-		long event = this.rows.event(1, at.toString(), at.toString());
-		long article = this.rows.article("격리 시험 기사");
-		this.rows.assign(article, event, at.toString());
-		long storyline = this.rows.storyline(at.toString(), at.toString(), event);
-		this.rows.member(storyline, event);
-		// A 만 그 기사를 받았다
-		this.rows.cite(this.rows.digest(a.id().value(), "2026-11-05"), article);
+		long storyline = storylineReceivedBy(a, b);
+		// 그 스토리라인 아래의 하위 — A 의 정리된 흐름의 나무에 든다
+		long child = this.rows.storyline(this.at.toString(), this.at.toString(), this.event);
+		UserStorylineFixtures.contains(this.jdbc, storyline, child);
 
-		String cardsA = body("/api/storyline-cards?ids=" + storyline, a);
-		// 빈 본문끼리 같아 통과하지 않게 행이 있음을 먼저 본다
-		assertThat(cardsA).contains("\"requestedId\":" + storyline);
-		assertThat(body("/api/storyline-cards?ids=" + storyline, b)).isEqualTo(cardsA);
+		// A 만 그 스토리라인을 추적 대상으로 가진 정리된 흐름을 가진다
+		UserStorylineSummaryRows summaries = new UserStorylineSummaryRows(this.jdbc);
+		summaries.summarize(summaries.userStoryline(a.id().value(), storyline), "앨리스 흐름", this.at);
+
+		// 대조 — A 는 그 스토리라인과 하위의 타임라인, 카드를 연다(기점에서도 통과하는 상태 코드 단언)
+		this.mockMvc.perform(get("/api/storylines/{id}", storyline).with(a)).andExpect(status().isOk());
+		this.mockMvc.perform(get("/api/storylines/{id}", child).with(a)).andExpect(status().isOk());
+		assertThat(body("/api/storyline-cards?ids=" + storyline, a)).contains("\"requestedId\":" + storyline);
+		// B 에게는 없는 스토리라인과 같은 404, 카드는 빠진다
+		this.mockMvc.perform(get("/api/storylines/{id}", storyline).with(b)).andExpect(status().isNotFound());
+		this.mockMvc.perform(get("/api/storylines/{id}", child).with(b)).andExpect(status().isNotFound());
+		this.mockMvc.perform(get("/api/storyline-cards?ids=" + storyline + "," + child).with(b))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.cards").isEmpty());
+	}
+
+	@Test
+	void receivedDatesAreOnlyTheirOwnEvenWhenBothCanViewTheStoryline() throws Exception {
+		SignedInUsers users = new SignedInUsers(this.mockMvc, this.accounts, this.credentials, this.hashing);
+		SignedInUsers.SignedInUser a = users.signIn("reader-a@example.com");
+		SignedInUsers.SignedInUser b = users.signIn("reader-b@example.com");
+		long storyline = storylineReceivedBy(a, b);
+		// 둘 다 그 스토리라인을 추적 대상으로 가진 정리된 흐름을 가진다
+		UserStorylineSummaryRows summaries = new UserStorylineSummaryRows(this.jdbc);
+		summaries.summarize(summaries.userStoryline(a.id().value(), storyline), "앨리스 흐름", this.at);
+		summaries.summarize(summaries.userStoryline(b.id().value(), storyline), "밥 흐름", this.at);
+
+		// 받은 날짜만 본다 — 정리 칸은 다음 시험이 본다(이 시험은 기점에서도 통과하는 대조다)
 		this.mockMvc.perform(get("/api/storylines/{id}", storyline).with(a))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.events[0].receivedOn").value("2026-11-05"));
 		this.mockMvc.perform(get("/api/storylines/{id}", storyline).with(b))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.events[0].receivedOn").isEmpty());
+	}
+
+	@Test
+	void theTimelineCarriesOnlyTheSessionUsersOwnSummaries() throws Exception {
+		SignedInUsers users = new SignedInUsers(this.mockMvc, this.accounts, this.credentials, this.hashing);
+		SignedInUsers.SignedInUser a = users.signIn("reader-a@example.com");
+		SignedInUsers.SignedInUser b = users.signIn("reader-b@example.com");
+		long storyline = storylineReceivedBy(a, b);
+		UserStorylineSummaryRows summaries = new UserStorylineSummaryRows(this.jdbc);
+		summaries.summarize(summaries.userStoryline(a.id().value(), storyline), "앨리스 흐름", this.at);
+		summaries.summarize(summaries.userStoryline(b.id().value(), storyline), "밥 흐름", this.at);
+
+		this.mockMvc.perform(get("/api/storylines/{id}", storyline).with(a))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.summaries.length()").value(1))
+			.andExpect(jsonPath("$.summaries[0].title").value("앨리스 흐름 제목"));
+		this.mockMvc.perform(get("/api/storylines/{id}", storyline).with(b))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.summaries.length()").value(1))
+			.andExpect(jsonPath("$.summaries[0].title").value("밥 흐름 제목"));
 	}
 
 	@Test
@@ -114,6 +158,20 @@ public class StorylineScreenScopeTests {
 				.andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.type").value("urn:yozmnews:problem:llm-key-required"));
 		}
+	}
+
+	/** 기사 하나의 사건 하나를 가진 스토리라인 — 두 사용자에게 키를 주고, 그 기사를 A 의 다이제스트만 인용한다 */
+	private long storylineReceivedBy(SignedInUsers.SignedInUser a, SignedInUsers.SignedInUser b) {
+		LlmKeyRows.give(this.jdbc, a.id().value());
+		LlmKeyRows.give(this.jdbc, b.id().value());
+		this.at = Instant.now().truncatedTo(ChronoUnit.HOURS).minus(Duration.ofHours(2));
+		this.event = this.rows.event(1, this.at.toString(), this.at.toString());
+		long article = this.rows.article("격리 시험 기사");
+		this.rows.assign(article, this.event, this.at.toString());
+		long storyline = this.rows.storyline(this.at.toString(), this.at.toString(), this.event);
+		this.rows.member(storyline, this.event);
+		this.rows.cite(this.rows.digest(a.id().value(), "2026-11-05"), article);
+		return storyline;
 	}
 
 	private String body(String path, SignedInUsers.SignedInUser user) throws Exception {
