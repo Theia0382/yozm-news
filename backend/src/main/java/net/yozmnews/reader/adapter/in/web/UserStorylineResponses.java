@@ -2,8 +2,11 @@ package net.yozmnews.reader.adapter.in.web;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import net.yozmnews.digest.DigestItemCursor;
 import net.yozmnews.digest.DigestItemPage;
@@ -12,8 +15,10 @@ import net.yozmnews.digest.SectionKind;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.storyline.StorylineState;
 import net.yozmnews.storyline.StorylineView;
+import net.yozmnews.storyline.TopLinks;
 import net.yozmnews.user.SummaryUsage;
 import net.yozmnews.user.TopSummary;
+import net.yozmnews.user.UserStorylineId;
 import net.yozmnews.user.UserStorylineSummaryRef;
 import net.yozmnews.user.UserStorylineSummaryView;
 import org.jspecify.annotations.Nullable;
@@ -24,6 +29,11 @@ import org.jspecify.annotations.Nullable;
 final class UserStorylineResponses {
 
 	private UserStorylineResponses() {
+	}
+
+	/** 흐름 안 꼭대기 — 저장한 추적 대상을 지금 꼭대기로 푼 값({@link TopLinks#top}) */
+	static Set<StorylineId> inFlow(Map<StorylineId, TopLinks> links) {
+		return links.values().stream().map(TopLinks::top).collect(Collectors.toUnmodifiableSet());
 	}
 
 	/**
@@ -73,13 +83,21 @@ final class UserStorylineResponses {
 	record DetailResponse(long id, String title, String summary, String recent, boolean tracked, long storylineId,
 			List<TopResponse> tops, UsageResponse usage, Instant createdAt, Instant updatedAt) {
 
-		static DetailResponse of(UserStorylineSummaryView view, Map<StorylineId, StorylineView> storylines) {
+		/**
+		 * @param storylines 저장한 추적 대상 → 지금 스토리라인
+		 * @param links 저장한 추적 대상 → 그 꼭대기의 한 걸음 고리
+		 * @param outside 흐름 밖 뒤 꼭대기 → 그 꼭대기가 든 정리된 사용자 스토리라인
+		 */
+		static DetailResponse of(UserStorylineSummaryView view, Map<StorylineId, StorylineView> storylines,
+				Map<StorylineId, TopLinks> links, Map<StorylineId, List<UserStorylineSummaryRef>> outside) {
+			Set<StorylineId> inFlow = inFlow(links);
 			return new DetailResponse(view.id().value(), view.title(), view.summary(), view.recent(), view.tracked(),
 					view.head().value(),
 					view.tops()
 						.stream()
 						.filter(top -> storylines.containsKey(top.storyline()))
-						.map(top -> TopResponse.of(top, storylines.get(top.storyline())))
+						.map(top -> TopResponse.of(top, storylines.get(top.storyline()), links.get(top.storyline()),
+								inFlow, outside, view.id()))
 						.toList(),
 					UsageResponse.of(view.usage()), view.createdAt(), view.updatedAt());
 		}
@@ -94,12 +112,41 @@ final class UserStorylineResponses {
 	 * @param title 그 꼭대기의 제목 — 글이 없으면 null
 	 * @param summary 그 꼭대기의 흐름 요약 — 글이 없으면 null
 	 * @param recent 그 꼭대기의 최근 전개 — 글이 없으면 null
+	 * @param descendants 그 꼭대기 나무의 하위 스토리라인 수
+	 * @param next 그 꼭대기에서 이어짐으로 바로 뒤에 오는 꼭대기 — 스토리라인 ID 순
 	 */
 	record TopResponse(long storylineId, StorylineState state, @Nullable String title, @Nullable String summary,
-			@Nullable String recent) {
+			@Nullable String recent, int descendants, List<NextTopResponse> next) {
 
-		static TopResponse of(TopSummary top, StorylineView storyline) {
-			return new TopResponse(storyline.id().value(), storyline.state(), top.title(), top.summary(), top.recent());
+		static TopResponse of(TopSummary top, StorylineView storyline, @Nullable TopLinks links, Set<StorylineId> inFlow,
+				Map<StorylineId, List<UserStorylineSummaryRef>> outside, UserStorylineId self) {
+			List<NextTopResponse> next = (links == null) ? List.of()
+					: links.next()
+						.stream()
+						.sorted(Comparator.comparingLong(StorylineId::value))
+						.map(after -> NextTopResponse.of(after, inFlow.contains(after),
+								outside.getOrDefault(after, List.of()), self))
+						.toList();
+			return new TopResponse(storyline.id().value(), storyline.state(), top.title(), top.summary(), top.recent(),
+					(links == null) ? 0 : links.descendants(), next);
+		}
+
+	}
+
+	/**
+	 * 꼭대기 하나의 바로 뒤 꼭대기.
+	 *
+	 * @param storylineId 뒤 꼭대기의 스토리라인 ID
+	 * @param inFlow 그 꼭대기가 이 사용자 스토리라인에 드는가 — 아니면 갈라진 다른 갈래다
+	 * @param userStorylines 흐름 밖이면 그 꼭대기가 든 세션 사용자의 다른 정리된 사용자 스토리라인(사용자 스토리라인 ID 순), 흐름 안이면 빈 목록
+	 */
+	record NextTopResponse(long storylineId, boolean inFlow, List<RefResponse> userStorylines) {
+
+		static NextTopResponse of(StorylineId storyline, boolean inFlow, List<UserStorylineSummaryRef> holders,
+				UserStorylineId self) {
+			return new NextTopResponse(storyline.value(), inFlow,
+					inFlow ? List.of()
+							: holders.stream().filter(ref -> !ref.id().equals(self)).map(RefResponse::of).toList());
 		}
 
 	}

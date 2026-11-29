@@ -9652,6 +9652,25 @@
         },
         "required" : [ "publishedAt", "sources", "title", "url" ]
       },
+      "NextTopResponse" : {
+        "type" : "object",
+        "properties" : {
+          "inFlow" : {
+            "type" : "boolean"
+          },
+          "storylineId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "userStorylines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RefResponse"
+            }
+          }
+        },
+        "required" : [ "inFlow", "storylineId", "userStorylines" ]
+      },
       "NoticePageResponse" : {
         "type" : "object",
         "properties" : {
@@ -12674,6 +12693,16 @@
       "TopResponse" : {
         "type" : "object",
         "properties" : {
+          "descendants" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "next" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NextTopResponse"
+            }
+          },
           "recent" : {
             "type" : [ "string", "null" ]
           },
@@ -12692,7 +12721,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "recent", "state", "storylineId", "summary", "title" ]
+        "required" : [ "descendants", "next", "recent", "state", "storylineId", "summary", "title" ]
       },
       "TopicCoverageResponse" : {
         "type" : "object",
