@@ -19,6 +19,7 @@ import {
   SUBSCRIPTIONS_TITLE,
   type SubscriptionOrder,
   UNSUBSCRIBE_LABEL,
+  UNSUMMARIZED_TRACKING,
   trackedAt,
   UNTITLED,
   groupHeadings,
@@ -234,18 +235,21 @@ function SubscribedItem({ row }: { row: Row }) {
       </article>
     );
   }
-  // 정리가 있으면 개인 흐름 화면으로, 없으면 헤드의 타임라인으로 간다
-  const to =
-    subscription.title !== null
-      ? userStorylinePath(subscription.userStorylineId)
-      : storylinePath(headOf(subscription));
+  // 정리가 있으면 개인 흐름 화면으로 간다. 정리 전 흐름은 화면이 열리지 않아 링크 없이 제목과 안내만 둔다(docs/specs/web.md web-R14)
   return (
     <article className="space-y-1 rounded-md border border-input p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h3 className="min-w-0 font-semibold break-words">
-          <Link to={to} className="hover:underline">
-            {subscription.title ?? card?.title?.title ?? UNTITLED}
-          </Link>
+          {subscription.title !== null ? (
+            <Link
+              to={userStorylinePath(subscription.userStorylineId)}
+              className="hover:underline"
+            >
+              {subscription.title}
+            </Link>
+          ) : (
+            (card?.title?.title ?? UNTITLED)
+          )}
         </h3>
         <button
           type="button"
@@ -269,6 +273,9 @@ function SubscribedItem({ row }: { row: Row }) {
           ? trackedAt(subscription.subscribedAt)
           : subscriptionTimes(card.lastArticleAt, subscription.subscribedAt)}
       </p>
+      {subscription.title === null && (
+        <p className="text-sm text-muted-foreground">{UNSUMMARIZED_TRACKING}</p>
+      )}
       {failed && (
         <p role="alert" className="text-sm">
           {SUBSCRIPTION_CHANGE_FAILED}
@@ -335,10 +342,12 @@ function HistoryItem({
       ·{" "}
       {card === undefined ? (
         <span className="text-muted-foreground">{REMOVED_STORYLINE}</span>
-      ) : (
+      ) : card.viewable ? (
         <Link to={storylinePath(card.id)} className="underline">
           {card.title?.title ?? UNTITLED}
         </Link>
+      ) : (
+        <span>{card.title?.title ?? UNTITLED}</span>
       )}
     </p>
   );

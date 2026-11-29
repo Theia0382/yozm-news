@@ -19,8 +19,8 @@ import net.yozmnews.user.UserStorylineSummaryRef;
  * 변화 리포트가 가리키는 스토리라인 · 사건의 표시 이름 맞붙이기 — docs/specs/reader.md §5 reader-R16.
  * <p>
  * 스토리라인(인용 · 숫자 줄의 지금 스토리라인)은 그 스토리라인이 든 정리된 사용자 스토리라인(지금 꼭대기로 푸는 일은
- * {@link net.yozmnews.user.UserStorylineSummaries#summariesOf} 가 한다)의 제목 · ID 와, 그 스토리라인의 대표 사건 대표 기사를 단다 — 정리가 없으면 화면은 대표 기사 제목과 공용 타임라인으로 잇는다. 사건은
- * 대표 기사를 단다. 한 응답에 각 조회를 한 번 부른다(상한으로 나누는 것 밖) — 대표 기사는 스토리라인과 사건을 모아 한 번에 읽는다.
+ * {@link net.yozmnews.user.UserStorylineSummaries#summariesOf} 가 한다)의 제목 · ID 와, 그 스토리라인의 대표 사건 대표 기사를 단다 — 정리가 없으면 화면은 링크 없이 대표 기사 제목만 보인다(정리되지 않은 흐름은 공용 타임라인이
+ * 열리지 않는다 — reader-R69). 사건은 대표 기사를 단다. 한 응답에 각 조회를 한 번 부른다(상한으로 나누는 것 밖) — 대표 기사는 스토리라인과 사건을 모아 한 번에 읽는다.
  */
 final class ReportNames {
 

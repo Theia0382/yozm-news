@@ -76,6 +76,8 @@ export function userDetail(
         title: "의대 정원 갈등",
         summary: "정부와 의료계가 정원을 두고 맞서 왔다.",
         recent: "협의체가 다시 열렸다.",
+        descendants: 0,
+        next: [],
       },
     ],
     usage: {
@@ -119,6 +121,14 @@ export function timeline(
     preceding: [],
     following: [],
     events: [event(70)],
+    summaries: [
+      {
+        userStorylineId: 3,
+        title: "의대 정원 갈등",
+        topTitle: "정원 협의",
+        topSummary: "정부와 의료계가 협의체를 다시 열었다.",
+      },
+    ],
     ...overrides,
   };
 }

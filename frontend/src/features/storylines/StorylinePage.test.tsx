@@ -24,10 +24,24 @@ describe("StorylinePage", () => {
       "GET /api/storylines/7": () =>
         json(
           timeline({
-            parent: { id: 2, title: "선거 정국", state: "ACTIVE" },
-            children: [{ id: 8, title: null, state: "QUIET" }],
-            preceding: [{ id: 3, title: "법안 발의", state: "ENDED" }],
-            following: [{ id: 9, title: "헌법 소원 제기", state: "ACTIVE" }],
+            parent: {
+              id: 2,
+              title: "선거 정국",
+              state: "ACTIVE",
+              viewable: true,
+            },
+            children: [{ id: 8, title: null, state: "QUIET", viewable: true }],
+            preceding: [
+              { id: 3, title: "법안 발의", state: "ENDED", viewable: true },
+            ],
+            following: [
+              {
+                id: 9,
+                title: "헌법 소원 제기",
+                state: "ACTIVE",
+                viewable: true,
+              },
+            ],
             events: [
               event(70, { receivedOn: "2026-11-04" }),
               event(71, { direct: false, representative: null }),
@@ -96,6 +110,73 @@ describe("StorylinePage", () => {
     expect(within(events[1]!).queryByText(/받은 소식/)).toBeNull();
   });
 
+  it("그 스토리라인이 든 내 흐름의 정리를 보이고 흐름 제목은 개인 흐름 화면으로 간다", async () => {
+    renderRoutes(ROUTES, "/storylines/7", {
+      "GET /api/storylines/7": () =>
+        json(
+          timeline({
+            summaries: [
+              {
+                userStorylineId: 3,
+                title: "의대 정원 갈등",
+                topTitle: "정원 협의",
+                topSummary: "정부와 의료계가 협의체를 다시 열었다.",
+              },
+              {
+                userStorylineId: 4,
+                title: "의료 개혁",
+                topTitle: null,
+                topSummary: null,
+              },
+            ],
+          }),
+        ),
+    });
+
+    const section = await screen.findByRole("region", {
+      name: "내 흐름의 정리",
+    });
+    const items = within(section).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(
+      within(items[0]!).getByRole("link", { name: "의대 정원 갈등" }),
+    ).toHaveAttribute("href", "/user-storylines/3");
+    expect(items[0]).toHaveTextContent("정원 협의");
+    expect(items[0]).toHaveTextContent("정부와 의료계가 협의체를 다시 열었다.");
+    // 꼭대기 글이 없는 흐름은 흐름 제목 링크만 있다
+    expect(
+      within(items[1]!).getByRole("link", { name: "의료 개혁" }),
+    ).toHaveAttribute("href", "/user-storylines/4");
+    expect(items[1]).toHaveTextContent(/^의료 개혁$/);
+  });
+
+  it("관계 줄에서 볼 수 없는 흐름은 이름 · 상태만 보이고 링크가 없다", async () => {
+    renderRoutes(ROUTES, "/storylines/7", {
+      "GET /api/storylines/7": () =>
+        json(
+          timeline({
+            children: [
+              { id: 8, title: "시행령", state: "ACTIVE", viewable: true },
+            ],
+            preceding: [
+              { id: 3, title: "법안 발의", state: "ENDED", viewable: false },
+            ],
+          }),
+        ),
+    });
+
+    const relations = await screen.findByRole("navigation", { name: "관계" });
+    expect(within(relations).getByText("법안 발의")).toBeInTheDocument();
+    expect(
+      within(relations).queryByRole("link", { name: "법안 발의" }),
+    ).toBeNull();
+    expect(within(relations).getByText(/· 끝남/)).toBeInTheDocument();
+    // 대조 — 볼 수 있는 흐름은 타임라인 링크다
+    expect(
+      within(relations).getByRole("link", { name: "시행령" }),
+    ).toHaveAttribute("href", "/storylines/8");
+  });
+
   it("대표 기사가 없으면 머리에 제목 없음 문구를 보이고 원문 줄을 두지 않는다", async () => {
     renderRoutes(ROUTES, "/storylines/7", {
       "GET /api/storylines/7": () =>
@@ -136,12 +217,12 @@ describe("StorylinePage", () => {
     );
   });
 
-  it("없는 스토리라인이면 그렇게 알린다", async () => {
+  it("없거나 볼 수 없는 스토리라인이면 그렇게 알린다", async () => {
     const { server } = renderRoutes(ROUTES, "/storylines/99", {
       "GET /api/storylines/99": () => problem(404, "없는 스토리라인: 99"),
     });
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "없는 흐름입니다.",
+      "찾을 수 없는 흐름입니다.",
     );
     expect(server.requests).toHaveLength(1);
   });
@@ -149,7 +230,7 @@ describe("StorylinePage", () => {
   it("경로가 ID 꼴이 아니면 요청 없이 없는 스토리라인으로 알린다", async () => {
     const { server } = renderRoutes(ROUTES, "/storylines/abc", {});
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "없는 흐름입니다.",
+      "찾을 수 없는 흐름입니다.",
     );
     expect(server.requests).toHaveLength(0);
   });

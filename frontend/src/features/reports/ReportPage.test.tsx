@@ -152,11 +152,8 @@ describe("ReportPage", () => {
         name: "의대 정원 갈등",
       }),
     ).toHaveAttribute("href", "/user-storylines/5");
-    expect(
-      within(userStorylineRows[1]!).getByRole("link", {
-        name: "흐름 33 대표 기사",
-      }),
-    ).toHaveAttribute("href", "/storylines/33");
+    // 정리된 흐름이 없는 스토리라인은 공용 타임라인이 열리지 않아 링크 없이 이름만 둔다
+    expect(within(userStorylineRows[1]!).queryByRole("link")).toBeNull();
 
     const interestTopics = screen.getByRole("table", {
       name: "주제",
@@ -187,10 +184,15 @@ describe("ReportPage", () => {
     const interestUserStorylines = screen.getByRole("table", {
       name: "흐름",
     });
-    const unnamed = within(interestUserStorylines).getByRole("link", {
-      name: "제목을 아직 정하지 못한 흐름",
-    });
-    expect(unnamed).toHaveAttribute("href", "/storylines/34");
+    // 대표 기사도 정리도 없는 흐름은 이름 없는 흐름 문구만, 링크 없이 둔다
+    expect(
+      within(interestUserStorylines).getByText("제목을 아직 정하지 못한 흐름"),
+    ).toBeInTheDocument();
+    expect(
+      within(interestUserStorylines).queryByRole("link", {
+        name: "제목을 아직 정하지 못한 흐름",
+      }),
+    ).toBeNull();
 
     const [userStorylineCitations, interestCitations] = screen.getAllByRole(
       "list",
@@ -210,11 +212,12 @@ describe("ReportPage", () => {
     expect(lines[1]).toHaveTextContent("한겨레 · 경향신문");
     expect(lines[2]).toHaveTextContent("대표 기사를 찾지 못한 사건");
     expect(within(lines[2]!).queryByRole("link")).toBeNull();
+    expect(interestCitations).toHaveTextContent("흐름 33 대표 기사");
     expect(
-      within(interestCitations!).getByRole("link", {
+      within(interestCitations!).queryByRole("link", {
         name: "흐름 33 대표 기사",
       }),
-    ).toHaveAttribute("href", "/storylines/33");
+    ).toBeNull();
   });
 
   it("숨긴 섹션 수 · 비교한 직전 리포트 · 모델과 토큰을 보인다", async () => {

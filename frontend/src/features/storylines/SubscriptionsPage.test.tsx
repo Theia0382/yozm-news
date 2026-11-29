@@ -72,7 +72,10 @@ const CARDS: Record<number, StorylineCard> = {
   9: titled(9, "헌법 소원", {}),
 };
 
-/** 카드 처리기의 가짜 — 받은 ids 가운데 CARDS 에 있는 것만 낸다 */
+/** 타임라인을 볼 수 있는 스토리라인 — 정리된 흐름에 든 것(추적 중인 A · B · C 는 정리 전이라 볼 수 없다) */
+const VIEWABLE = new Set([9]);
+
+/** 카드 처리기의 가짜 — 받은 ids 가운데 CARDS 에 있는 것만 볼 수 있는가와 함께 낸다 */
 const cardsHandler: Handler = (request) => {
   const ids = new URL(request.url).searchParams
     .getAll("ids")
@@ -81,7 +84,11 @@ const cardsHandler: Handler = (request) => {
   return json({
     cards: ids
       .filter((id) => CARDS[id] !== undefined)
-      .map((id) => ({ requestedId: id, storyline: CARDS[id] })),
+      .map((id) => ({
+        requestedId: id,
+        storyline: CARDS[id],
+        viewable: VIEWABLE.has(id),
+      })),
   });
 };
 
@@ -115,10 +122,12 @@ describe("SubscriptionsPage", () => {
     );
     expect(screen.getByText("추적 3 / 100")).toBeInTheDocument();
     const first = within(following).getAllByRole("listitem")[0]!;
-    expect(
-      within(first).getByRole("link", { name: "반도체 수출" }),
-    ).toHaveAttribute("href", "/storylines/2");
+    // 정리 전 흐름은 화면이 열리지 않는다 — 제목은 카드에서 읽되 링크 없이, 정리되면 열린다는 안내를 둔다
+    expect(within(first).queryByRole("link")).toBeNull();
     expect(first).toHaveTextContent(/^반도체 수출추적 해제잠잠 · 마지막 기사 /);
+    expect(first).toHaveTextContent(
+      "다음 다이제스트를 받은 뒤 정리되면 흐름 화면이 열립니다.",
+    );
     // 구독한 사용자 스토리라인의 소식은 구독하지 않은 주제여도 다이제스트에 들 수 있다
     expect(
       screen.getByText(
@@ -168,7 +177,7 @@ describe("SubscriptionsPage", () => {
     ).toEqual(["반도체 수출", "의대 정원"]);
   });
 
-  it("추적 씨앗이 둘인 흐름도 한 줄이고, 정리가 있으면 정리의 제목으로 개인 흐름 화면에 · 없으면 카드 제목으로 타임라인에 잇는다", async () => {
+  it("추적 씨앗이 둘인 흐름도 한 줄이고, 정리가 있으면 정리의 제목으로 개인 흐름 화면에 · 없으면 카드 제목만 링크 없이 둔다", async () => {
     // 사용자 스토리라인 7 은 A 와 B 를 눌러 추적했고 정리가 있다 — 헤드는 이어진 뒤 스토리라인 B 다. C 는 정리 없는 다른 사용자 스토리라인이다
     const { server } = renderRoutes(ROUTES, PAGE, {
       "GET /api/storyline-subscriptions": () =>
@@ -200,12 +209,12 @@ describe("SubscriptionsPage", () => {
     expect(
       within(rows[0]!).getByRole("link", { name: "의대 정원 갈등의 전개" }),
     ).toHaveAttribute("href", "/user-storylines/7");
-    expect(
-      within(screen.getByRole("list", { name: "끝난 흐름" })).getByRole(
-        "link",
-        { name: "지방 선거" },
-      ),
-    ).toHaveAttribute("href", `/storylines/${C}`);
+    // 정리 전 흐름(C)은 링크가 없다 — 정리된 흐름만 개인 흐름 화면으로 간다
+    const ended = within(
+      screen.getByRole("list", { name: "끝난 흐름" }),
+    ).getAllByRole("listitem")[0]!;
+    expect(ended).toHaveTextContent("지방 선거");
+    expect(within(ended).queryByRole("link")).toBeNull();
     expect(screen.getByText("추적 2 / 100")).toBeInTheDocument();
     // 카드는 사용자 스토리라인마다 헤드만 묻는다 — 첫 추적 씨앗(A)이 아니다
     expect(
@@ -355,6 +364,39 @@ describe("SubscriptionsPage", () => {
     expect(
       server.requests.filter((r) => r.path === "/api/storyline-cards"),
     ).toHaveLength(0);
+  });
+
+  it("구독 기록에서 타임라인을 볼 수 없는 흐름은 이름만 보이고 링크가 없다", async () => {
+    renderRoutes(ROUTES, PAGE, {
+      "GET /api/storyline-subscriptions": () =>
+        json({ limit: 100, subscriptions: [] }),
+      "GET /api/storyline-cards": cardsHandler,
+      "GET /api/storyline-subscriptions/changes": () =>
+        json({
+          changes: [
+            {
+              storylineId: A,
+              action: "REMOVE",
+              occurredAt: "2026-11-03T00:00:00Z",
+            },
+            {
+              storylineId: 9,
+              action: "ADD",
+              occurredAt: "2026-11-02T00:00:00Z",
+            },
+          ],
+          next: null,
+        }),
+    });
+
+    const history = await screen.findByRole("list", { name: "추적 기록" });
+    const rows = within(history).getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("추적 해제 · 의대 정원");
+    expect(within(rows[0]!).queryByRole("link")).toBeNull();
+    // 대조 — 볼 수 있는 흐름은 타임라인 링크다
+    expect(
+      within(rows[1]!).getByRole("link", { name: "헌법 소원" }),
+    ).toHaveAttribute("href", "/storylines/9");
   });
 
   it("구독 기록은 최근부터 행마다 구독 · 해제와 지금 스토리라인을 보이고, 더 보기는 받은 커서를 그대로 넘긴다", async () => {

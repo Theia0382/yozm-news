@@ -114,8 +114,15 @@ export const relationHeadings = {
   following: "이어진 흐름",
 } as const;
 
-/** 없는 스토리라인 */
-export const NOT_FOUND = "없는 흐름입니다.";
+/** 없거나 볼 수 없는 스토리라인 — 둘을 가르지 않는다(docs/specs/reader.md reader-R69) */
+export const NOT_FOUND = "찾을 수 없는 흐름입니다.";
+
+/** 공용 타임라인의 정리 절 머리 — 그 스토리라인이 든 내 정리된 흐름 */
+export const TIMELINE_SUMMARIES_TITLE = "내 흐름의 정리";
+
+/** 흐름 추적 목록에서 아직 정리되지 않은 흐름의 안내 — 정리된 흐름만 화면이 열린다 */
+export const UNSUMMARIZED_TRACKING =
+  "다음 다이제스트를 받은 뒤 정리되면 흐름 화면이 열립니다.";
 
 /** 읽지 못했다 */
 export const LOAD_FAILED = "흐름을 불러오지 못했습니다.";

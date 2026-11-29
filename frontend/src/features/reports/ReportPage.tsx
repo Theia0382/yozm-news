@@ -55,7 +55,6 @@ import {
 } from "@/features/reports/reportTexts";
 import {
   UNTITLED as STORYLINE_UNTITLED,
-  storylinePath,
   userStorylinePath,
 } from "@/features/storylines/storylineTexts";
 import { formatDateTime } from "@/shared/lib/dateTime";
@@ -433,8 +432,8 @@ function InterestLevels({ interests }: { interests: ReportInterests }) {
 }
 
 /**
- * 스토리라인의 이름 — 정리된 사용자 스토리라인이 있으면 그 제목들(개인 흐름 화면), 없으면 대표 기사 제목(공용 타임라인), 그것도 없으면 이름 없는 스토리라인(공용
- * 타임라인)
+ * 스토리라인의 이름 — 정리된 사용자 스토리라인이 있으면 그 제목들(개인 흐름 화면 링크), 없으면 링크 없이 대표 기사 제목, 그것도 없으면 이름 없는
+ * 스토리라인. 정리되지 않은 흐름은 공용 타임라인이 열리지 않는다(docs/specs/reader.md reader-R69)
  */
 function StorylineName({ storyline }: { storyline: ReportStoryline }) {
   if (storyline.userStorylines.length > 0) {
@@ -451,11 +450,7 @@ function StorylineName({ storyline }: { storyline: ReportStoryline }) {
       </>
     );
   }
-  return (
-    <Link to={storylinePath(storyline.storylineId)} className="underline">
-      {storyline.title?.title ?? STORYLINE_UNTITLED}
-    </Link>
-  );
+  return <>{storyline.title?.title ?? STORYLINE_UNTITLED}</>;
 }
 
 function Citations({ citations }: { citations: ReportCitation[] }) {

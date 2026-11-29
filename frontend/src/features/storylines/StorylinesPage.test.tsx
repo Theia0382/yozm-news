@@ -146,14 +146,14 @@ describe("StorylinesPage", () => {
       json({ result: "UNKNOWN_STORYLINE", storylineId: null, limit: null });
     await userEvent.click(button);
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "없는 흐름입니다.",
+      "찾을 수 없는 흐름입니다.",
     );
 
     answer = () => problem(500, "오류");
     await userEvent.click(button);
     await waitFor(() =>
       expect(screen.getByRole("alert")).not.toHaveTextContent(
-        "없는 흐름입니다.",
+        "찾을 수 없는 흐름입니다.",
       ),
     );
   });

@@ -27,8 +27,11 @@ export type SubscriptionAction = SubscriptionChange["action"];
 export type StorylineCardsResult =
   components["schemas"]["StorylineCardsResponse"];
 
-/** 스토리라인 ID → 카드 — 받지 못한(그새 지워진) ID 는 없다 */
-export type CardsById = ReadonlyMap<number, StorylineCard>;
+/** 카드와 그 스토리라인의 타임라인을 볼 수 있는가(docs/specs/reader.md reader-R71) */
+export type ViewableCard = StorylineCard & { viewable: boolean };
+
+/** 스토리라인 ID → 카드 — 받지 못한(그새 지워진 · 카드를 볼 수 없는) ID 는 없다 */
+export type CardsById = ReadonlyMap<number, ViewableCard>;
 
 /** 스토리라인 구독 조회 키의 접두 — 구독 조회는 모두 이 아래에 두어 구독 · 해제 뒤 한 번에 다시 읽힌다 */
 export const STORYLINE_SUBSCRIPTIONS_QUERY_KEY = [
@@ -168,7 +171,7 @@ async function fetchCards(
   client: ReturnType<typeof useApiClient>,
   ids: number[],
 ): Promise<CardsById> {
-  const cards = new Map<number, StorylineCard>();
+  const cards = new Map<number, ViewableCard>();
   for (let from = 0; from < ids.length; from += CARDS_PER_REQUEST) {
     const { data, response } = await client.GET("/api/storyline-cards", {
       params: { query: { ids: ids.slice(from, from + CARDS_PER_REQUEST) } },
@@ -177,7 +180,10 @@ async function fetchCards(
       throw new StorylineRequestError(response.status);
     }
     for (const entry of data.cards) {
-      cards.set(entry.requestedId, entry.storyline);
+      cards.set(entry.requestedId, {
+        ...entry.storyline,
+        viewable: entry.viewable,
+      });
     }
   }
   return cards;

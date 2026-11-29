@@ -6,6 +6,7 @@ import {
   type NewsArticle,
   type StorylineRef,
   type TimelineEvent,
+  type TimelineSummary,
   StorylineRequestError,
   useStorylineTimeline,
 } from "@/features/storylines/storylineQueries";
@@ -16,10 +17,12 @@ import {
   NOT_FOUND,
   STORYLINES_PATH,
   STORYLINES_TITLE,
+  TIMELINE_SUMMARIES_TITLE,
   UNTITLED,
   receivedOn,
   relationHeadings,
   storylinePath,
+  userStorylinePath,
 } from "@/features/storylines/storylineTexts";
 import { formatDateTime } from "@/shared/lib/dateTime";
 import { storylineStateLabels } from "@/shared/lib/storylineState";
@@ -31,7 +34,10 @@ function readId(value: string | undefined): number | null {
   return Number.isSafeInteger(id) && id >= 1 ? id : null;
 }
 
-/** 독자 화면의 스토리라인 하나 — 사건 타임라인 · 관계 · 받은 소식(docs/specs/reader.md reader-R3 ~ R5)과 흐름 추적 버튼(docs/specs/user.md user-R52) */
+/**
+ * 독자 화면의 스토리라인 하나 — 사건 타임라인 · 관계 · 받은 소식 · 그 스토리라인이 든 내 흐름의 정리(docs/specs/reader.md reader-R3 ~ R5 · R70)와
+ * 흐름 추적 버튼(docs/specs/user.md user-R52). 볼 수 없는 스토리라인은 서버가 없는 것과 같은 404 로 답한다
+ */
 export function StorylinePage() {
   const id = readId(useParams().id);
   return (
@@ -68,8 +74,15 @@ function Timeline({ id }: { id: number }) {
       timeline.error.status === 404;
     return <p role="alert">{notFound ? NOT_FOUND : LOAD_FAILED}</p>;
   }
-  const { storyline, parent, children, preceding, following, events } =
-    timeline.data;
+  const {
+    storyline,
+    parent,
+    children,
+    preceding,
+    following,
+    events,
+    summaries,
+  } = timeline.data;
   return (
     <>
       <header className="space-y-2">
@@ -88,6 +101,7 @@ function Timeline({ id }: { id: number }) {
           {storyline.eventCount}건 · 기사 {storyline.articleCount}건
         </p>
       </header>
+      <Summaries summaries={summaries} />
       <Relations
         parent={parent}
         groups={[
@@ -104,6 +118,43 @@ function Timeline({ id }: { id: number }) {
         ))}
       </ol>
     </>
+  );
+}
+
+/** 그 스토리라인이 든 내 정리된 흐름 — 흐름 제목(개인 흐름 화면 링크)과 그 꼭대기의 제목 · 흐름 요약 */
+function Summaries({ summaries }: { summaries: TimelineSummary[] }) {
+  if (summaries.length === 0) {
+    return null;
+  }
+  return (
+    <section
+      aria-label={TIMELINE_SUMMARIES_TITLE}
+      className="space-y-3 rounded-md border border-input p-4"
+    >
+      <h2 className="text-sm font-medium text-muted-foreground">
+        {TIMELINE_SUMMARIES_TITLE}
+      </h2>
+      <ul className="space-y-3">
+        {summaries.map((summary) => (
+          <li key={summary.userStorylineId} className="space-y-1">
+            <Link
+              to={userStorylinePath(summary.userStorylineId)}
+              className="font-semibold break-words underline"
+            >
+              {summary.title}
+            </Link>
+            {summary.topTitle !== null && (
+              <p className="font-medium break-words">{summary.topTitle}</p>
+            )}
+            {summary.topSummary !== null && (
+              <p className="text-sm break-words whitespace-pre-line">
+                {summary.topSummary}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -143,9 +194,17 @@ function RelationGroup({
       <ul className="list-disc pl-5">
         {refs.map((ref) => (
           <li key={ref.id}>
-            <Link to={storylinePath(ref.id)} className="break-words underline">
-              {ref.title ?? UNTITLED}
-            </Link>{" "}
+            {/* 볼 수 없는 흐름은 이름만 — 링크를 달지 않는다(docs/specs/reader.md reader-R23) */}
+            {ref.viewable ? (
+              <Link
+                to={storylinePath(ref.id)}
+                className="break-words underline"
+              >
+                {ref.title ?? UNTITLED}
+              </Link>
+            ) : (
+              <span className="break-words">{ref.title ?? UNTITLED}</span>
+            )}{" "}
             <span className="text-muted-foreground">
               · {storylineStateLabels[ref.state]}
             </span>

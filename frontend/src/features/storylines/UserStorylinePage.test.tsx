@@ -60,6 +60,8 @@ describe("UserStorylinePage", () => {
                 title: "정원 확대 발표",
                 summary: "정부가 확대 규모를 내놓았다.",
                 recent: "대학별 배정이 나왔다.",
+                descendants: 0,
+                next: [],
               },
               {
                 storylineId: 207,
@@ -67,6 +69,8 @@ describe("UserStorylinePage", () => {
                 title: null,
                 summary: null,
                 recent: null,
+                descendants: 0,
+                next: [],
               },
             ],
           }),
@@ -228,7 +232,7 @@ describe("UserStorylinePage", () => {
     });
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "없는 흐름입니다.",
+      "찾을 수 없는 흐름입니다.",
     );
     expect(
       server.requests.filter((r) => r.path.endsWith("/items")),
@@ -239,7 +243,7 @@ describe("UserStorylinePage", () => {
     const { server } = renderRoutes(ROUTES, "/user-storylines/abc", {});
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "없는 흐름입니다.",
+      "찾을 수 없는 흐름입니다.",
     );
     expect(server.requests).toHaveLength(0);
   });
