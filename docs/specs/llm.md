@@ -23,7 +23,7 @@
 - 요청 제한을 걸지 않는다. 키 검증 경로의 요청 제한은 그 경로를 가진 쪽의 것이다
 - Spring AI · 공급자 SDK 의 타입을 밖으로 내지 않는다(llm-R15)
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -627,6 +627,12 @@ v1 구현(`adapter/out/sdk`):
 | 허용 모델 목록의 운영자 파일 | llm-R2 |
 | 공급자의 응답 | llm-R8 · R9 · R13 · R22 |
 | 생성 호출의 지시 · 사용자 구획과 응답 본문(사용자 정보가 든다) | 로그에 남기지 않는다(llm-R50 · R24) |
+
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `platform` | 비밀 값 평문의 래퍼 `SecretValue` · 헤더에 실을 값의 꼴 `HeaderValueShape` · YAML 원문 읽기 `YamlTextReader` · `StrictYamlBinding` · 응답 본문 상한 `CappedBody` · 외부 API 클라이언트 구성 `ExternalHttpClients` · 사용자 식별자 `UserId` · 로컬 개발 표시 `@LocalDevelopment` · 앱 시계 `AppClock` | 키 평문을 감싸 다루고 헤더에 실을 키의 꼴을 본다. 허용 모델 목록 파일을 공통 거부로 읽는다([ADR-0056](../adr/0056-platform-reads-yaml-text-and-applies-common-rejection.md)). 공급자 전송의 클라이언트를 공용 구성으로 만들고 응답 본문을 상한으로 다룬다. 로컬 대체물을 등록한다. 지금 시각을 앱 시계로 읽는다. 이 밖의 모듈에는 의존하지 않는다 |
 
 ## 5. 규칙과 불변식
 

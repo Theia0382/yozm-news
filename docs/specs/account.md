@@ -31,7 +31,7 @@
 - LLM 키를 보관하거나 키의 상태를 정하지 않는다. 그것은 `credential` 의 것이고, 이 모듈은 키 관문 · 로그인 상태 조회에서 키 유무를 묻기만 한다
 - 관심 설정 · 화면 내 알림을 갖지 않는다. 그것은 `user` 의 것이다. 계정을 만드는 트랜잭션 · 비밀번호를 바꾸는 트랜잭션은 다른 모듈의 표를 쓰지 않고, 그 사실을 이벤트로 알리기만 한다([ADR-0309](../adr/0309-account-facts-are-published-after-commit-and-user-writes-interest-defaults-and-password-notices-from-them.md))
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다. 모듈의 경계를 정한 이유는 [ADR-0308](../adr/0308-account-authentication-and-security-live-in-the-account-module-while-interests-and-notices-stay-in-user.md)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다. 모듈의 경계를 정한 이유는 [ADR-0308](../adr/0308-account-authentication-and-security-live-in-the-account-module-while-interests-and-notices-stay-in-user.md)에 있다.
 
 ## 2. 용어
 
@@ -734,7 +734,7 @@ public interface HumanVerifier {
 | `SignUpPolicyRepository` | `JdbcSignUpPolicy` |
 | `FirstAdminLock` | `JdbcFirstAdminLock` |
 
-세션 지우기(`OtherSessions`)는 세션 저장소의 사용자 이름 색인을 쓴다. 세션 사용자의 키 유무는 `credential` 의 공개 조회 `LlmKeys` 로 읽는다([overview §5](../overview.md#5-모듈-지도)).
+세션 지우기(`OtherSessions`)는 세션 저장소의 사용자 이름 색인을 쓴다.
 
 신뢰할 수 없는 입력과 그 방어 규칙:
 
@@ -750,6 +750,13 @@ public interface HumanVerifier {
 | 사람 확인 토큰 헤더 · Turnstile 검증 응답 본문 | account-R33 |
 | 운영자 입력(메모 · 계정 생성 칸) | account-R24 · R28 |
 | 첫 운영자 설정 값 | account-R27 |
+
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `credential` | 키 유무 조회 `LlmKeys` | 세션 체인의 키 관문과 로그인 상태 조회가 세션 사용자의 키 유무를 읽는다 |
+| `platform` | 화면용 API 경로 규약 `ApiPaths` · 공개 처리기 표시 `@PublicApi` · 변경 전 허용 표시 `@AllowedBeforePasswordChange` · 키 없이 허용 표시 `@AllowedWithoutLlmKey` 와 그 판정 `PublicApis` · 문제 응답 `ProblemResponses` · `ApiProblem` · 사용자 식별자 `UserId` · 요청 방어 표시 `@RequestLimited` · `@HumanChecked` · 동작 이름 `GuardedAction` · 처리기 앞 걸기 `HandlerGuards` · 비밀 값 래퍼 `SecretValue` · 외부 API 클라이언트 구성 `ExternalHttpClients` · 응답 본문 상한 `CappedBody` · 로컬 개발 표시 `@LocalDevelopment` · 운영 설정 이력의 행위자 종류 `ChangeActor` · 코드 포인트 자르기 `CodePoints` | 보안 구성은 이 모듈이 갖고, 경로 규약과 공개 표시는 `platform` 의 공개 타입이라 `platform` 은 이 모듈을 모른다([ADR-0124](../adr/0124-security-configuration-lives-in-the-user-module-and-platform-keeps-only-the-screen-api-path-convention.md) · [ADR-0308](../adr/0308-account-authentication-and-security-live-in-the-account-module-while-interests-and-notices-stay-in-user.md) · [ADR-0125](../adr/0125-screen-api-handlers-need-a-session-unless-marked-public-and-take-the-user-only-as-a-session-filled-argument.md)). 요청 방어를 처리기 앞에 건다. 봇 차단 비밀 키를 비밀 값 래퍼로 다루고, 검증 서비스의 클라이언트를 공용 구성으로 만들고 응답을 상한으로 다룬다. 로컬 대체물을 등록한다. 가입 정책 이력의 행위자 종류를 적는다. 표시 이름을 코드 포인트로 자른다 |
 
 ## 5. 규칙과 불변식
 

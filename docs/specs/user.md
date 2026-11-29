@@ -57,7 +57,7 @@
 - 관심을 계산하지 않고 관심 스토리라인의 기준을 갖지 않는다 — `digest` 의 것이고, 이 모듈은 판정의 결과를 공급 인터페이스로 받는다
 - 공용 스토리라인에 사용자 LLM 의 출력을 두지 않는다 — 정리는 사용자 스토리라인에 붙는 그 사용자의 글이다
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -99,15 +99,7 @@
 
 ## 3. 공개 인터페이스
 
-받는 이벤트는 아래다. 내는 이벤트는 없다 — 관심 설정 · 스토리라인 구독이 바뀌어도 이벤트를 내지 않는다([ADR-0180](../adr/0180-user-settings-changes-publish-no-event-and-consumers-query.md)).
-
-- `account` 의 `AccountCreated` · `PasswordChanged`(user-R43 · R74)
-- `source` 의 `FeedStatusesChanged` · `SourceDeleted`
-- `credential` 의 `CredentialInvalidated`
-- `tag` 의 `TagSetActivated`
-- `storyline` 의 `StorylinesRetired`
-- `article` 의 `ArticlesRemoved`
-- `digest` 가 내는 `DigestFailed` · `DigestCompleted`, `report` 가 내는 `ReportFailed` — 이 모듈이 선언한 이벤트다(user-R62 · R68 · R75)
+내는 이벤트는 없다 — 관심 설정 · 스토리라인 구독이 바뀌어도 이벤트를 내지 않는다([ADR-0180](../adr/0180-user-settings-changes-publish-no-event-and-consumers-query.md)). 다른 모듈의 이벤트 가운데 받는 것은 [§4 다른 모듈](#다른-모듈)에 있다. 이 모듈이 선언하고 `digest` 가 내는 `DigestFailed` · `DigestCompleted` 와 `report` 가 내는 `ReportFailed` 도 받는다(user-R62 · R68 · R75).
 
 모듈 최상위 패키지 `net.yozmnews.user` 의 공개 타입은 아래 표다. 타입마다 하위 절이 있다. 사용자 식별자 `UserId` 는 `platform` 의 공개 타입이다([platform Spec](platform.md#userid)).
 
@@ -1079,22 +1071,6 @@ public interface SummaryJobQueue {
 - `JdbcStorylineSummaryRepository`
 - `JdbcTopicSuggestionDeclines`
 
-다른 모듈에서 읽는 것은 아래 표다([overview §5](../overview.md#5-모듈-지도)).
-
-| 읽는 것 | 읽는 곳 |
-|---|---|
-| 계정의 있음 · 쓰는 계정 · 쓰는 운영자 · 계정 쪽 | `account` 의 공개 조회 `AccountDirectory` |
-| 피드 이름 | `source` 의 공개 조회 `FeedLabels` |
-| 고를 소스 | `source` 의 `SourceNames` |
-| 키가 있는 공급자 · 쓸 수 있는 키의 공급자 | `credential` 의 공개 조회 `LlmKeys` |
-| 활성 태그 체계 · 버전의 내용 · 계보 표 | `tag` 의 `TagSetDirectory` · `TagKeyLineage` |
-| 허용 모델 목록 | `llm` 의 `LlmModels` |
-| 구독 제안 거절 때의 관심 · 관심 신호의 창 | 이 모듈이 선언하고 `digest` 가 구현한 `TopicInterestNow` · `InterestSignalWindow` |
-| 추적 씨앗의 남는 쪽 · 지금 상태 | `storyline` 의 `StorylineDirectory.findAll` |
-| 사용자 스토리라인의 꼭대기 · 이어짐 | `storyline` 의 `StorylineDirectory.topsOf` · `topsOfStorylines` · `continuationsOf` |
-| 창 안의 좋아요 / 싫어요 이력 | `feedback` 의 `EventFeedback.changes` |
-| 사라진 구독 알림의 제목 | `event` 의 `EventDirectory`(`find` · `representativesOfAll`)와 `article` 의 `ArticleDirectory.findAll` |
-
 신뢰할 수 없는 입력과 그 방어 규칙:
 
 - 알림 목록의 질의 `before` · 읽음 요청 본문(user-R80)
@@ -1102,6 +1078,22 @@ public interface SummaryJobQueue {
 - 스토리라인 구독 경로의 스토리라인 ID(user-R67 · R103 · R104)
 - 구독 제안 거절의 체계 버전 ID · 주제 키(user-R64)
 - 세션 쿠키 · 요청 헤더 · 로그인과 가입의 입력은 `account` 가 거른다([account Spec §4](account.md#나가는-쪽))
+
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `source` | 이벤트 `FeedStatusesChanged`(와 그 값 · 피드 식별자 · 피드 상태) · `SourceDeleted` · 피드의 출처 이름 · 섹션 조회 `FeedLabels` · 고를 소스 목록 `SourceNames` | `source` 의 피드 건강 검사가 바뀐 피드가 있는 회차마다 전이를 알리면, 그때 쓰는 운영자 계정마다 안 읽은 피드 상태 알림에 모은다([ADR-0135](../adr/0135-feed-status-changes-publish-each-check-runs-transitions-and-gather-into-one-unread-notice-per-active-admin-read-up-to-the-seen-revision.md)). 소스 삭제를 따른다(→ 들어오는 쪽). 알림의 피드 이름과 관심 설정의 고를 소스를 읽는다 |
+| `article` | 이벤트 `ArticlesRemoved` · `ArticleId` · `ArticleDirectory`(제목 · 요약문 · `findAll`) | 사용자 스토리라인의 정리가 재료의 제목 · 요약문을 읽고, 지운 기사를 넣은 정리를 지운다(→ 들어오는 쪽). 사라진 구독 알림이 가리키는 사건의 대표 기사 제목을 알림함에서 읽는다 |
+| `tag` | 이벤트 `TagSetActivated` · 활성 체계 · 버전 내용 조회 `TagSetDirectory` · 계보 표 `TagKeyLineage` | 활성 전환을 받아 사용자의 태그 선호를 활성 키로 고쳐 쓴다([ADR-0175](../adr/0175-tag-preferences-follow-tag-set-activation-events-and-are-rewritten-to-active-keys.md)). 관심 설정이 활성 태그 체계 · 버전의 내용 · 계보 표를 읽는다 |
+| `evaluation` | 태그 체계 내용이 담는 값 타입(`TopicCategory` · `AskedTag` · `FormatOption`) | `tag` 의 체계 내용을 읽을 때 그 값 타입을 쓴다 |
+| `event` | `EventId` · `EventDirectory.find` · `representativesOfAll` | 사용자 스토리라인의 정리가 재료의 대표 기사를 읽는다. 사라진 구독 알림이 가리키는 사건과 그 대표 기사를 알림함에서 읽는다 |
+| `storyline` | 이벤트 `StorylinesRetired`(값 `RetiredStoryline`) · `StorylineDirectory.findAll` · `events` · `topsOf` · `topsOfStorylines` · `continuationsOf` | `storyline` 이 정돈에서 합치거나 지운 스토리라인을 알리면 그 스토리라인을 가진 사용자의 사용자 스토리라인을 맞추고 사라진 구독을 알린다([ADR-0188](../adr/0188-storyline-subscriptions-follow-retired-storylines-by-event-and-before-each-use-and-notices-point-to-the-remaining-event.md) · [ADR-0282](../adr/0282-flow-tracking-points-to-a-user-storyline-which-user-handlers-store-under-the-settings-lock-while-readers-get-the-result-of-the-same-rule.md)). 여럿 찾기로 추적 씨앗을 남는 스토리라인으로 풀고 지금 상태를 읽으며, 꼭대기와 이어짐으로 사용자 스토리라인의 묶음을 낸다. 정리가 재료를 타임라인(`events`)으로 읽는다 |
+| `llm` | 공급자 타입 `Provider` · 허용 모델 목록 `LlmModels` · 저장한 키의 생성 호출 `LlmClientFactory.generateStored` 와 그 요청 · 결과 타입 | 키 무효 이벤트가 담는 공급자를 읽는다. 관심 설정이 허용 모델 목록을 읽는다. 사용자 스토리라인의 정리를 사용자의 키로 생성한다([ADR-0287](../adr/0287-user-storyline-summaries-are-made-and-stored-by-user-with-the-users-key-and-digest-supplies-the-flow-standing.md)) |
+| `credential` | 이벤트 `CredentialInvalidated` · 키 조회 `LlmKeys` | 키가 무효가 되는 전이마다 키 무효 알림을 남긴다. 관심 설정의 모델 고르기와 쓸 모델이 키가 있는 공급자와 쓸 수 있는 키의 공급자를 읽는다 |
+| `account` | 이벤트 `AccountCreated` · `PasswordChanged`(와 그 값) · 계정 공개 조회 `AccountDirectory`(계정 있음 · 쓰는 계정 · 쓰는 운영자 · 계정 쪽) | 계정을 만들거나 비밀번호를 바꾼 트랜잭션의 커밋 뒤 받아 관심 설정 기본값 · 비밀번호 알림을 쓴다(user-R43 · R74, [ADR-0309](../adr/0309-account-facts-are-published-after-commit-and-user-writes-interest-defaults-and-password-notices-from-them.md)). 계정을 만들거나 비밀번호를 바꾸는 트랜잭션은 다른 모듈의 표를 쓰지 않는다. 이 모듈의 표는 계정을 ID 로만 가리키고 `users` 에 FK 를 두지 않는다([ADR-0308](../adr/0308-account-authentication-and-security-live-in-the-account-module-while-interests-and-notices-stay-in-user.md)) |
+| `feedback` | `EventFeedback.changes` | 사용자 스토리라인의 씨앗이 되는 창 안의 좋아요 / 싫어요 이력을 읽는다([ADR-0281](../adr/0281-a-user-storyline-is-a-flow-that-received-interest-signals-and-tracks-the-tops-reached-forward-along-follows-from-its-seeds-as-one-group.md)) |
+| `platform` | 사용자 식별자 `UserId` · LLM 출력 읽기 `OutputShape` · `StructuredOutputReader` · `StructuredOutputSchema` · 키 없이 허용 표시 `@AllowedWithoutLlmKey` · 문제 응답 `ApiProblem` · 로컬 개발 표시 `@LocalDevelopment` | 사용자 식별자는 `platform` 의 타입이다([ADR-0156](../adr/0156-user-id-is-a-platform-public-type.md)). 정리의 LLM 출력을 읽는다. 화면 처리기가 키 없이 열리고 오류를 문제 응답으로 낸다. 로컬 대체물을 등록한다 |
 
 ## 5. 규칙과 불변식
 

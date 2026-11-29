@@ -22,7 +22,7 @@
 - 요청 제한을 세지 않는다. 처리기에 표시를 달 뿐이고, 세기와 한도는 `account` 의 것이다([account Spec](account.md#요청-방어) account-R30 · R32)
 - 사용자를 인증하지 않는다. 세션 · 키 관문은 `account` 의 보안 구성이 한다([account Spec](account.md#화면용-api-의-공개와-세션-사용자) account-R5 · R6)
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -43,7 +43,7 @@
 
 ## 3. 공개 인터페이스
 
-모듈 최상위 패키지 `net.yozmnews.feedback` 의 공개 타입은 다섯이다 — 값 `FeedbackValue`, 소비자 조회 `EventFeedback` 과 그 값 `FeedbackChange`, 다른 모듈이 구현하는 공급 인터페이스 `DigestItems`, 지운 항목의 항목 기록 지우기 `DigestItemRemoval`. 받는 이벤트는 `event` 의 `EventsRemoved` 다(§4 들어오는 쪽).
+모듈 최상위 패키지 `net.yozmnews.feedback` 의 공개 타입은 다섯이다 — 값 `FeedbackValue`, 소비자 조회 `EventFeedback` 과 그 값 `FeedbackChange`, 다른 모듈이 구현하는 공급 인터페이스 `DigestItems`, 지운 항목의 항목 기록 지우기 `DigestItemRemoval`. 받는 이벤트와 부르는 다른 모듈의 공개 조회는 [§4 다른 모듈](#다른-모듈)에 있다.
 
 HTTP 엔드포인트:
 
@@ -304,7 +304,7 @@ aggregate 는 없다. 항목 기록 · 현재 상태는 행마다 값 하나이�
 
 - 저장소 구현은 `JdbcFeedbackRepository` · `JdbcItemRecordRepository` 다. 현재 상태와 항목 기록의 쓰기는 각각 한 문장이다(feedback-R24)
 - 울타리 구현 `JdbcRemovalFence` 는 이 모듈의 이름공간 하나를 쓰는 트랜잭션 advisory 잠금이다
-- 다른 모듈의 공개 조회는 `event` 의 `EventDirectory.currentOf` · `absorbedInto`([event Spec](event.md#eventdirectory))이고, `EventResolution` 만 부른다
+- 합쳐진 사건 풀기(`event` 의 공개 조회 — 아래 다른 모듈)는 `EventResolution` 만 부른다
 
 신뢰할 수 없는 입력과 그 방어 규칙:
 
@@ -312,6 +312,13 @@ aggregate 는 없다. 항목 기록 · 현재 상태는 행마다 값 하나이�
 |---|---|
 | 경로의 사건 ID · 본문의 다이제스트 ID · 값 | 꼴 검증 feedback-R45, 받을 수 있는 항목 feedback-R17 |
 | 질의의 `digestId` | 꼴 검증 feedback-R45, 세션 사용자의 항목 기록만 읽기 feedback-R37 |
+
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `event` | 이벤트 `EventsRemoved` · 사건 ID 타입 `EventId` · 합쳐진 사건 풀기 [`EventDirectory`](event.md#eventdirectory)`.currentOf` · `absorbedInto` | 지운 사건을 따른다(→ 들어오는 쪽). 좋아요 / 싫어요는 원래 사건 ID 로 기록하고 읽을 때 합쳐진 사건을 푼다([ADR-0266](../adr/0266-feedback-is-recorded-under-the-original-event-id-and-feedback-resolves-merged-events-through-event-when-reading-with-the-last-pressed-value-winning.md) · [ADR-0267](../adr/0267-removed-events-are-announced-by-event-and-feedback-deletes-their-feedback-with-recording-and-removal-ordered-by-a-fence.md)) |
+| `platform` | 사용자 식별자 `UserId` · 요청 방어 표시 `@RequestLimited` · `GuardedAction` · 문제 응답 `ApiProblem` | 화면 처리기가 세션 사용자를 받고, 요청 제한을 걸고, 오류를 문제 응답으로 낸다 |
 
 ## 5. 규칙과 불변식
 
