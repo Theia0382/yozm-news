@@ -2,7 +2,13 @@ import { QueryClient } from "@tanstack/react-query";
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { DigestHome } from "@/features/digests/digestQueries";
-import { attempt, day, home, status } from "@/features/digests/digestTestKit";
+import {
+  attempt,
+  day,
+  home,
+  shown,
+  status,
+} from "@/features/digests/digestTestKit";
 import { HomePage } from "@/features/home/HomePage";
 import type { InterestTags } from "@/features/interests/interestQueries";
 import type { ReportSummary } from "@/features/reports/reportQueries";
@@ -85,8 +91,8 @@ describe("HomePage", () => {
 
     const digest = within(await card("오늘 다이제스트"));
     expect(
-      await digest.findByRole("link", { name: "2026. 11. 18. 다이제스트" }),
-    ).toHaveAttribute("href", "/today");
+      await digest.findByText("오늘의 흐름 <b>굵게</b>"),
+    ).toBeInTheDocument();
     expect(
       digest.getByRole("link", { name: "오늘 다이제스트 보기" }),
     ).toHaveAttribute("href", "/today");
@@ -173,7 +179,7 @@ describe("HomePage", () => {
     ).toHaveLength(2);
     const digest = within(await card("오늘 다이제스트"));
     expect(
-      await digest.findByRole("link", { name: "2026. 11. 18. 다이제스트" }),
+      await digest.findByText("오늘의 흐름 <b>굵게</b>"),
     ).toBeInTheDocument();
     const flows = within(await card("사건 흐름"));
     expect(
@@ -221,7 +227,7 @@ describe("HomePage", () => {
     ).toBeInTheDocument();
     const digest = within(await card("오늘 다이제스트"));
     expect(
-      await digest.findByRole("link", { name: "2026. 11. 18. 다이제스트" }),
+      await digest.findByText("오늘의 흐름 <b>굵게</b>"),
     ).toBeInTheDocument();
     const reports = within(await card("변화 리포트"));
     expect(
@@ -234,9 +240,9 @@ describe("HomePage", () => {
   it("모두 읽으면 실패 문구가 없다", async () => {
     renderHome();
 
-    await within(await card("오늘 다이제스트")).findByRole("link", {
-      name: "2026. 11. 18. 다이제스트",
-    });
+    await within(await card("오늘 다이제스트")).findByText(
+      "오늘의 흐름 <b>굵게</b>",
+    );
     await within(await card("사건 흐름")).findByRole("link", {
       name: "의대 정원 갈등",
     });
@@ -244,6 +250,40 @@ describe("HomePage", () => {
       name: "주간 리포트 · 2026. 11. 16. ~ 2026. 11. 22.",
     });
     expect(screen.queryByText(/불러오지 못했습니다/)).toBeNull();
+  });
+
+  it("오늘 다이제스트 카드는 개요 전문을 글자로 보이고 날짜 · 날짜 링크 없이 다이제스트 홈 링크 하나만 둔다", async () => {
+    renderHome();
+
+    const digestCard = await card("오늘 다이제스트");
+    const digest = within(digestCard);
+    expect(
+      await digest.findByText("오늘의 흐름 <b>굵게</b>"),
+    ).toBeInTheDocument();
+    // 개요는 HTML 로 해석하지 않는다
+    expect(digestCard.querySelector("b")).toBeNull();
+    expect(digest.queryByText(/2026\. 11\. 18\./)).toBeNull();
+    expect(
+      digest.getAllByRole("link").map((link) => link.getAttribute("href")),
+    ).toEqual(["/today"]);
+    expect(
+      digest.queryByText(
+        "이 다이제스트가 인용한 기사가 모두 지워져 보일 내용이 없습니다.",
+      ),
+    ).toBeNull();
+  });
+
+  it("보이는 다이제스트의 섹션이 비면 다이제스트 화면과 같은 안내를 보인다", async () => {
+    renderHome({
+      digest: home({ day: day({ shown: shown({ sections: [] }) }) }),
+    });
+
+    const digest = within(await card("오늘 다이제스트"));
+    expect(
+      await digest.findByText(
+        "이 다이제스트가 인용한 기사가 모두 지워져 보일 내용이 없습니다.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("보이는 다이제스트 없이 가장 최근 시도가 실패했으면 다이제스트 화면과 같은 문구로 알린다", async () => {
@@ -269,9 +309,9 @@ describe("HomePage", () => {
         "공급자가 잠시 답하지 못했거나 생성이 끝나지 않았습니다. 잠시 뒤 오늘 다이제스트에서 다시 만들어 보세요.",
       ),
     ).toBeInTheDocument();
-    expect(
-      digest.getByRole("link", { name: "2026. 11. 18. 다이제스트" }),
-    ).toHaveAttribute("href", "/today");
+    // 날짜는 적지 않고, 보이는 다이제스트가 없으니 개요도 없다
+    expect(digest.queryByText(/2026\. 11\. 18\./)).toBeNull();
+    expect(digest.queryByText("오늘의 흐름 <b>굵게</b>")).toBeNull();
   });
 
   it("보이는 다이제스트 없이 만드는 중이면 그렇게 알린다", async () => {
@@ -290,13 +330,16 @@ describe("HomePage", () => {
         "다이제스트를 만드는 중입니다. 다 만들면 볼 수 있습니다.",
       ),
     ).toBeInTheDocument();
+    const digest = within(await card("오늘 다이제스트"));
+    expect(digest.queryByText(/2026\. 11\. 18\./)).toBeNull();
+    expect(digest.queryByText("오늘의 흐름 <b>굵게</b>")).toBeNull();
   });
 
   it("보이는 다이제스트가 가장 최근 시도면 시도 알림이 없다", async () => {
     renderHome();
 
     const digest = within(await card("오늘 다이제스트"));
-    await digest.findByRole("link", { name: "2026. 11. 18. 다이제스트" });
+    await digest.findByText("오늘의 흐름 <b>굵게</b>");
     expect(digest.queryByRole("status")).toBeNull();
     expect(digest.queryByRole("alert")).toBeNull();
   });
@@ -314,18 +357,21 @@ describe("HomePage", () => {
       }),
     });
 
+    const digest = within(await card("오늘 다이제스트"));
+    const note = await digest.findByText("오늘 다이제스트는 07:00에 만듭니다.");
+    // 날짜 대신 오늘 안내가 개요 위에서 어제 것임을 알린다 — 다이제스트 홈과 같은 순서
+    const overview = digest.getByText("오늘의 흐름 <b>굵게</b>");
     expect(
-      await within(await card("오늘 다이제스트")).findByText(
-        "오늘 다이제스트는 07:00에 만듭니다.",
-      ),
-    ).toBeInTheDocument();
+      note.compareDocumentPosition(overview) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(digest.queryByText(/2026\. 11\. 18\./)).toBeNull();
   });
 
   it("오늘 다이제스트가 있으면 오늘 안내를 하지 않는다", async () => {
     renderHome();
 
     const digest = within(await card("오늘 다이제스트"));
-    await digest.findByRole("link", { name: "2026. 11. 18. 다이제스트" });
+    await digest.findByText("오늘의 흐름 <b>굵게</b>");
     expect(digest.queryByText(/에 만듭니다/)).toBeNull();
     expect(digest.queryByText("오늘 다이제스트가 아직 없습니다.")).toBeNull();
   });

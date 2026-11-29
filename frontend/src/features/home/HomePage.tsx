@@ -1,13 +1,18 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { AttemptNotice } from "@/features/digests/DigestDayView";
-import { useDigestHome } from "@/features/digests/digestQueries";
+import {
+  type ShownDigest,
+  hasNoContent,
+  overviewOf,
+  useDigestHome,
+} from "@/features/digests/digestQueries";
 import {
   DIGEST_HOME_PATH,
   DIGEST_HOME_TITLE,
   LOAD_FAILED as DIGEST_LOAD_FAILED,
+  NO_CONTENT_TEXT,
   NO_DIGEST_YET,
-  digestDayTitle,
 } from "@/features/digests/digestTexts";
 import { TodayNote } from "@/features/digests/TodayNote";
 import { TopicSuggestionCard } from "@/features/digests/TopicSuggestionCard";
@@ -113,8 +118,9 @@ function HomeCard({
 }
 
 /**
- * 오늘 다이제스트 — 가장 늦은 날짜와 다이제스트 홈 링크, 가장 최근 시도의 알림, 오늘 안내. 날짜의 상태를 하나로 접지 않고 다이제스트 화면과
- * 같은 부품으로 그린다(보이는 다이제스트 유무 · 가장 최근 시도)
+ * 오늘 다이제스트 — 오늘 안내, 가장 최근 시도의 알림, 보이는 다이제스트의 개요 전문을 다이제스트 홈과 같은 순서로 그린다. 날짜는 적지 않는다 —
+ * 보이는 날짜가 오늘보다 앞서면 오늘 안내가 오늘 다이제스트를 언제 만드는지 알린다. 날짜의 상태를 하나로 접지 않고 다이제스트 화면과 같은 부품으로
+ * 그린다(보이는 다이제스트 유무 · 가장 최근 시도)
  */
 function TodayDigestCard() {
   const home = useDigestHome();
@@ -128,27 +134,36 @@ function TodayDigestCard() {
       {home.isError && <p role="alert">{DIGEST_LOAD_FAILED}</p>}
       {home.data && (
         <div className="space-y-2">
+          {home.data.status && (
+            <TodayNote status={home.data.status} day={home.data.day} />
+          )}
           {home.data.day ? (
             <>
-              <p>
-                <Link to={DIGEST_HOME_PATH} className="font-medium underline">
-                  {digestDayTitle(home.data.day.date)}
-                </Link>
-              </p>
               <AttemptNotice
                 shown={home.data.day.shown}
                 latest={home.data.day.latest}
               />
+              {home.data.day.shown && (
+                <DigestOverview shown={home.data.day.shown} />
+              )}
             </>
           ) : (
             <p>{NO_DIGEST_YET}</p>
           )}
-          {home.data.status && (
-            <TodayNote status={home.data.status} day={home.data.day} />
-          )}
         </div>
       )}
     </HomeCard>
+  );
+}
+
+/** 보이는 다이제스트의 개요 전문 — 다이제스트 화면과 같이 글자로만 그린다. 섹션이 비었으면 다이제스트 화면과 같은 안내 */
+function DigestOverview({ shown }: { shown: ShownDigest }) {
+  if (hasNoContent(shown)) {
+    return <p role="note">{NO_CONTENT_TEXT}</p>;
+  }
+  const overview = overviewOf(shown);
+  return overview === null ? null : (
+    <p className="break-words whitespace-pre-line">{overview}</p>
   );
 }
 

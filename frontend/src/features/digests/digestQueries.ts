@@ -66,6 +66,21 @@ export function isRunning(status: DigestStatus): boolean {
   return runningStatuses[status];
 }
 
+/** 개요 섹션인가 — 다이제스트 화면과 홈의 오늘 다이제스트 카드가 함께 쓴다 */
+export function isOverview(section: DigestSection): boolean {
+  return section.kind === "OVERVIEW";
+}
+
+/** 보이는 다이제스트의 개요 본문 — 개요 섹션이 없으면 null */
+export function overviewOf(shown: ShownDigest): string | null {
+  return shown.sections.find(isOverview)?.body ?? null;
+}
+
+/** 보일 내용이 없는 다이제스트인가 — 인용 기사가 모두 지워져 섹션이 비었다(docs/specs/digest.md digest-R97) */
+export function hasNoContent(shown: ShownDigest): boolean {
+  return shown.sections.length === 0;
+}
+
 /**
  * 다이제스트 홈 — 가장 늦은 날짜와 수동 생성 상태. 다이제스트 홈 · 홈의 오늘 다이제스트 카드가 함께 쓴다. 만드는 중이면 끝날 때까지 다시
  * 읽는다. 403(LLM 키 없음)은 다시 묻지 않는다 — 알림 화면도 이 조회로 해결되지 않은 마지막 실패를 읽는데, 키가 없는 사용자에게 기본
