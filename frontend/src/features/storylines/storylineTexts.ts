@@ -36,6 +36,9 @@ export const summaryHeadings = {
   recent: "최근 전개",
 } as const;
 
+/** 사건 흐름 탭 카드의 펼치기 줄 — 펼치면 흐름 요약과 최근 전개가 보인다 */
+export const CARD_DETAILS = `${summaryHeadings.summary} · ${summaryHeadings.recent}`;
+
 /** 마지막으로 정리한 시각 한 줄 */
 export function summarizedAt(updatedAt: string): string {
   return `정리 ${formatDateTime(updatedAt)}`;
