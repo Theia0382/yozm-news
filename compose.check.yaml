@@ -34,6 +34,7 @@ services:
     build:
       context: .
       dockerfile: tools/Dockerfile
+      target: check
 
   docker:
     image: docker:29-dind
