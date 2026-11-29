@@ -187,11 +187,12 @@
 판단의 이유는 [ADR-0242](../adr/0242-the-storyline-subscription-list-lives-on-the-key-gated-storyline-screen.md) · [ADR-0290](../adr/0290-the-readers-storyline-tab-shows-the-users-summarized-flows-and-the-tracking-list-has-one-row-per-user-storyline.md) · [ADR-0291](../adr/0291-tokens-spent-on-a-summary-are-shown-on-the-personal-flow-screen-as-the-last-summary-and-the-running-total.md) · [ADR-0292](../adr/0292-reader-screens-call-a-storyline-an-event-flow.md)에 있다.
 
 - **web-R12** — 사건 흐름 탭과 개인 흐름 화면([reader-R13](reader.md#정리된-사용자-스토리라인)):
-  - 사건 흐름 탭은 카드마다 아래를 그린다. 정리된 사용자 스토리라인이 없으면 어떻게 생기는지 안내한다
+  - 사건 흐름 탭은 카드마다 아래를 그린다. 카드는 접힌 채로 시작하고, 카드마다 펼치면 흐름 요약 · 최근 전개가 보인다. 화면을 새로 열면 다시 모두 접힌다. 제목 링크와 흐름 추적 버튼은 접힌 채로도 누를 수 있다. 정리된 사용자 스토리라인이 없으면 어떻게 생기는지 안내한다
     - 제목(개인 흐름 화면 링크)
-    - 흐름 요약 · 최근 전개 · 정리 시각
+    - 정리 시각
     - 꼭대기 수(둘 이상일 때, 화면 문구 "갈래 N개")
     - 흐름 추적 버튼
+    - 흐름 요약 · 최근 전개(펼쳤을 때)
   - 개인 흐름 화면은 사용자 스토리라인 전체의 정리, 꼭대기마다의 정리와 공용 타임라인 링크, 지난 다이제스트 항목을 그린다. 꼭대기가 하나면 링크만 두고, 글 없는 꼭대기는 대체 제목과 링크만 둔다
   - 개인 흐름 화면의 맨 아래에는 작은 줄 둘을 둔다. 마지막 정리의 모델 · 토큰과, 호출이 둘 이상이면 모든 호출의 합이다
   - 흐름 추적 버튼은 헤드(`storylineId`)로 추적 · 해제하고 추적 상태를 읽는다. 헤드는 그 사용자 스토리라인에만 들어 해제가 다른 사용자 스토리라인을 끄지 않는다([user-R52 · R67](user.md#사용자-스토리라인))
