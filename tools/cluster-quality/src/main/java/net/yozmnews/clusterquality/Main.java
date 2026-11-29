@@ -16,6 +16,7 @@ import net.yozmnews.clusterquality.common.ExitCode;
 import net.yozmnews.clusterquality.common.LabelError;
 import net.yozmnews.clusterquality.common.MeasureError;
 import net.yozmnews.clusterquality.event.EventCommands;
+import net.yozmnews.clusterquality.storyline.StorylineCommands;
 
 /**
  * 군집 품질 도구 — 첫 낱말로 사건 묶기({@code event}) · 스토리라인({@code storyline}) 명령 묶음을 고른다. 사용법은 운영 안내.
@@ -25,7 +26,7 @@ public final class Main {
 	/** 프로그램 이름 — 사용법 첫머리. */
 	public static final String PROGRAM = "cluster-quality";
 
-	private static final List<CommandGroup> GROUPS = List.of(new EventCommands());
+	private static final List<CommandGroup> GROUPS = List.of(new EventCommands(), new StorylineCommands());
 
 	private Main() {
 	}

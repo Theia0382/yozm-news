@@ -147,7 +147,7 @@ public final class ArticleLabels {
 				problems.add(where + ": 기사 " + articleId + " 의 event 가 비었다");
 				continue;
 			}
-			List<String> sources = strings(row.get("sources"));
+			List<String> sources = Json.strings(row.get("sources"));
 			if (sources == null) {
 				problems.add(where + ": 기사 " + articleId + " 의 sources 가 문자열 배열이 아니다");
 				continue;
@@ -186,28 +186,5 @@ public final class ArticleLabels {
 			throw new LabelError(FILE + ": articles 가 배열이 아니다");
 		}
 		return rows;
-	}
-
-	/**
-	 * 문자열 배열의 원소를 앞뒤 공백을 빼고 빈 것을 버린다.
-	 *
-	 * @param value 읽은 값
-	 * @return 문자열 목록 — 문자열 배열이 아니면 {@code null}
-	 */
-	static List<String> strings(Object value) {
-		List<Object> items = Json.array(value);
-		if (items == null) {
-			return null;
-		}
-		List<String> strings = new ArrayList<>();
-		for (Object item : items) {
-			if (!(item instanceof String text)) {
-				return null;
-			}
-			if (!text.strip().isEmpty()) {
-				strings.add(text.strip());
-			}
-		}
-		return List.copyOf(strings);
 	}
 }

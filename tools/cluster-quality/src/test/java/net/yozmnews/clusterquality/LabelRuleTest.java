@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 import net.yozmnews.clusterquality.event.ArticleLabels;
+import net.yozmnews.clusterquality.storyline.StorylineSample;
 
 /**
  * 도구의 라벨 기준 버전이 운영 안내의 절 제목 "라벨 기준 N판"과 같은지 대조한다 — 버전의 정본은 운영 안내다. 운영 안내 파일
@@ -43,6 +44,12 @@ class LabelRuleTest {
 	@Test
 	void eventToolVersionMatchesGuide() throws Exception {
 		assertThat(guideVersions(guide("yozmnews.event-guide-file"))).containsExactly(ArticleLabels.LABEL_RULE_VERSION);
+	}
+
+	@Test
+	void storylineToolVersionMatchesGuide() throws Exception {
+		assertThat(guideVersions(guide("yozmnews.storyline-guide-file")))
+			.containsExactly(StorylineSample.LABEL_RULE_VERSION);
 	}
 
 	@Test

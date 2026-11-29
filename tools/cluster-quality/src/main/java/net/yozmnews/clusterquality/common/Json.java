@@ -297,4 +297,27 @@ public final class Json {
 	public static Long integer(Object value) {
 		return value instanceof Long number ? number : null;
 	}
+
+	/**
+	 * 문자열 배열이면 원소의 앞뒤 공백을 빼고 빈 것을 버린 목록, 아니면 {@code null} — 출처 목록을 읽는 꼴.
+	 *
+	 * @param value 읽은 값
+	 * @return 문자열 목록 또는 {@code null}
+	 */
+	public static List<String> strings(Object value) {
+		List<Object> items = array(value);
+		if (items == null) {
+			return null;
+		}
+		List<String> strings = new ArrayList<>();
+		for (Object item : items) {
+			if (!(item instanceof String text)) {
+				return null;
+			}
+			if (!text.strip().isEmpty()) {
+				strings.add(text.strip());
+			}
+		}
+		return List.copyOf(strings);
+	}
 }

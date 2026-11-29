@@ -33,20 +33,9 @@ import net.yozmnews.clusterquality.common.Json;
  */
 class EventCommandsTest {
 
-	static final String TOKEN = "test-token-6b1f0e";
+	static final String TOKEN = FakeAdmin.TOKEN;
 	static final String ZONE = "Asia/Seoul";
 	static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-07T03:00:00Z"), ZoneOffset.UTC); // 11-07 12:00 KST
-
-	/** 기사 → 발행 시각 · 출처 · 제목. 107 은 그새 지운 기사(기사 정보 없음), 199 는 11-03 23:59 KST 라 표본 밖. */
-	final Map<Long, Object[]> articles = new HashMap<>(Map.of(
-		101L, new Object[] {"2026-11-04T01:00:00Z", List.of("동아"), "첫 사건 기사 하나"},
-		102L, new Object[] {"2026-11-04T02:00:00Z", List.of("경향"), "첫 사건 기사 둘"},
-		103L, new Object[] {"2026-11-04T03:00:00Z", List.of("SBS"), "첫 사건 기사 셋"},
-		104L, new Object[] {"2026-11-05T01:00:00Z", List.of("JTBC"), "둘째 사건 기사"},
-		105L, new Object[] {"2026-11-05T02:00:00Z", List.of("동아"), "오늘의 주요 뉴스"},
-		106L, new Object[] {"2026-11-05T03:00:00Z", List.of("SBS"), "라벨 밖 기사"},
-		107L, new Object[] {"2026-11-05T04:00:00Z", null, null},
-		199L, new Object[] {"2026-11-03T14:59:00Z", List.of("SBS"), "표본 앞날 기사"}));
 
 	static final String LABELS = """
 		{
@@ -75,15 +64,10 @@ class EventCommandsTest {
 		}
 		""";
 
-	/** 가짜 운영자 API 의 사건 — ID → 상태 · 기사. 13 은 10 에 합쳐졌다. */
-	final Map<Long, Object[]> events = new HashMap<>(Map.of(10L, new Object[] {"OPEN", List.of(101L, 102L)},
-		11L, new Object[] {"CLOSED", List.of(103L, 104L, 199L)}, 12L, new Object[] {"OPEN", List.of(105L, 106L, 107L)}));
-	final Map<Long, Long> merged = Map.of(13L, 10L);
-	String redirectTo;
-
 	@TempDir
 	Path temporary;
 	Path data;
+	FakeAdmin admin = new FakeAdmin();
 	FakeServer fake;
 
 	@BeforeEach
@@ -98,68 +82,7 @@ class EventCommandsTest {
 	}
 
 	FakeServer admin() {
-		return new FakeServer(this::serve);
-	}
-
-	FakeServer.Response serve(FakeServer.Request request) {
-		if (redirectTo != null) {
-			return new FakeServer.Response(302, Map.of("Location", redirectTo + request.path()), new byte[0], -1);
-		}
-		if (!("Bearer " + TOKEN).equals(request.authorization())) {
-			return FakeServer.Response.of(401, "application/json", "{\"title\": \"Unauthorized\"}".getBytes(StandardCharsets.UTF_8));
-		}
-		Map<String, String> query = request.query();
-		if ("2026-10-01".equals(query.get("from"))) {
-			return FakeServer.Response.of(400, "application/problem+json",
-				"{\"title\": \"Bad Request\", \"detail\": \"기간은 31일까지다\"}".getBytes(StandardCharsets.UTF_8));
-		}
-		String path = request.path();
-		if (path.equals("/api/admin/events")) {
-			Map<String, Object> page = new LinkedHashMap<>();
-			if (!query.containsKey("afterId")) {
-				page.put("events", List.of(Map.of("id", 12L), Map.of("id", 11L)));
-				page.put("next", Map.of("lastArticleAt", "2026-11-05T04:00:00Z", "id", 11L));
-			}
-			else {
-				page.put("events", List.of(Map.of("id", 10L), Map.of("id", 13L)));
-				page.put("next", null);
-			}
-			return FakeServer.Response.json(page);
-		}
-		if (path.startsWith("/api/admin/events/")) {
-			long requested = Long.parseLong(path.substring(path.lastIndexOf('/') + 1));
-			long eventId = merged.getOrDefault(requested, requested);
-			Object[] event = events.get(eventId);
-			List<Object> rows = new ArrayList<>();
-			for (Object member : (List<?>) event[1]) {
-				Object[] article = articles.get((Long) member);
-				Map<String, Object> row = new LinkedHashMap<>();
-				row.put("articleId", member);
-				row.put("publishedAt", article[0]);
-				row.put("article", article[2] == null ? null : Map.of("title", article[2], "sources", article[1]));
-				rows.add(row);
-			}
-			return FakeServer.Response.json(Map.of("id", eventId, "status", event[0], "articles", rows));
-		}
-		if (path.equals("/api/admin/event-judgements")) {
-			Map<String, Object> criteria = Map.of("windowSeconds", 259200L, "upper", 0.80, "lower", 0.55, "store", 0.40,
-				"probability", 0.50);
-			Map<String, List<List<Object[]>>> days = Map.of(
-				"2026-11-04", List.of(List.<Object[]>of(new Object[] {101L, "jev-a"})),
-				"2026-11-05", List.of(List.<Object[]>of(new Object[] {999L, "jev-other"})),
-				"2026-11-06", List.of(List.<Object[]>of(new Object[] {999L, "jev-other"}),
-					List.<Object[]>of(new Object[] {104L, "jev-b"})),
-				"2026-11-07", List.of(List.of()));
-			List<List<Object[]>> pages = days.get(query.get("from"));
-			int index = query.containsKey("afterId") ? 1 : 0;
-			Map<String, Object> page = new LinkedHashMap<>();
-			page.put("criteria", criteria);
-			page.put("next", index + 1 < pages.size() ? Map.of("judgedAt", "2026-11-06T05:00:00Z", "id", 77L) : null);
-			page.put("judgements", pages.get(index).stream()
-				.map(row -> Map.of("articleId", row[0], "modelVersion", row[1])).toList());
-			return FakeServer.Response.json(page);
-		}
-		return FakeServer.Response.of(404, "application/json", "{\"title\": \"Not Found\"}".getBytes(StandardCharsets.UTF_8));
+		return new FakeServer(admin::serve);
 	}
 
 	record Run(int code, String out, String err) {
@@ -283,7 +206,7 @@ class EventCommandsTest {
 	@Test
 	void subSecondPublishedAtSurvivesTheSheet() throws Exception {
 		// 발행 시각을 읽지 못한 기사는 받은 시각(소수 초)을 발행 시각으로 갖는다 — 시트가 소수 초를 버리면 측정이 어긋남으로 멈춘다
-		articles.put(101L, new Object[] {"2026-11-04T01:00:00.123456Z", List.of("동아"), "첫 사건 기사 하나"});
+		admin.articles.put(101L, new Object[] {"2026-11-04T01:00:00.123456Z", List.of("동아"), "첫 사건 기사 하나"});
 		assertThat(labelSheetAndMeasure()).contains("\"publishedAt\": \"2026-11-04T01:00:00.123456Z\"");
 	}
 
@@ -328,7 +251,7 @@ class EventCommandsTest {
 		assertThat(run.out()).contains("B-cubed P 0.7500 · R 0.6667 · F1 0.7059 — 기사 4 · 정답 사건 2 · 시스템 사건 2 · 배정 없음 0");
 		// 측정은 기사 텍스트를 내지 않고, 토큰을 출력 · 기록에 싣지 않는다
 		String text = run.out() + Files.readString(recordPath);
-		for (Object[] article : articles.values()) {
+		for (Object[] article : admin.articles.values()) {
 			if (article[2] != null) {
 				assertThat(text).doesNotContain((String) article[2]);
 			}
@@ -353,7 +276,7 @@ class EventCommandsTest {
 	@Test
 	void articleInTwoEventsStops() throws Exception {
 		writeFixture(LABELS);
-		events.put(12L, new Object[] {"OPEN", List.of(105L, 106L, 101L)});
+		admin.events.put(12L, new Object[] {"OPEN", List.of(105L, 106L, 101L)});
 		Run run = run("measure", "--embedding-model", "m");
 		assertThat(run.code()).isEqualTo(2);
 		assertThat(run.err()).contains("기사 101 가 사건");
@@ -415,7 +338,7 @@ class EventCommandsTest {
 				other.url()).code()).isZero();
 			assertThat(other.requests()).isNotEmpty();
 			int before = other.requests().size();
-			redirectTo = other.url();
+			admin.redirectTo = other.url();
 			data = data.resolveSibling("second");
 			Run run = run("sheet", "--from", "2026-11-04", "--to", "2026-11-05", "--zone", ZONE);
 			assertThat(run.code()).isEqualTo(3);
