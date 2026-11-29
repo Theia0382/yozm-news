@@ -29,7 +29,6 @@ import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineEvent;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.storyline.StorylinePage;
-import net.yozmnews.storyline.StorylineRelationView;
 import net.yozmnews.storyline.StorylineSummary;
 import net.yozmnews.storyline.StorylineView;
 import net.yozmnews.storyline.TopLinks;
@@ -352,14 +351,6 @@ class StorylineDirectoryService implements StorylineDirectory {
 			}
 		}
 		return new UnlinkedEvents(events, articles);
-	}
-
-	@Override
-	public List<StorylineRelationView> relationsOf(StorylineId id) {
-		// 합쳐진 스토리라인이면 남는 쪽을 따른 뒤 읽는다 — 합칠 때 관계를 남는 쪽으로 옮겼다(storyline-R32)
-		return this.storylines.find(id.value())
-			.map(stored -> this.relations.of(stored.id()).stream().map(RelationViews::of).toList())
-			.orElse(List.of());
 	}
 
 	/** 기간의 큰 스토리라인을 주어진 기준으로 판정한다 — 공개 조회(지금 기준)와 미리보기(제안 기준)가 함께 쓴다 */

@@ -34,8 +34,6 @@ import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineEvent;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.storyline.StorylinePage;
-import net.yozmnews.storyline.StorylineRelationKind;
-import net.yozmnews.storyline.StorylineRelationView;
 import net.yozmnews.storyline.StorylineRows;
 import net.yozmnews.storyline.StorylineState;
 import net.yozmnews.storyline.StorylineSummary;
@@ -763,30 +761,6 @@ class StorylineQueryFlowTests {
 		assertThat(view.firstArticleAt()).isEqualTo(Instant.parse("2026-11-02T00:00:00Z"));
 		assertThat(view.lastArticleAt()).isEqualTo(Instant.parse("2026-11-02T06:00:00Z"));
 		assertThat(this.directory.events(new StorylineId(parent))).isEmpty();
-	}
-
-	@Test
-	void theRelationsOfAStorylineAreReadWithContainmentFirst() {
-		contains(this.wide, this.narrow);
-		long criteriaId = this.relations.registerCriteria(RELATION_CRITERIA, NOW);
-		this.relations.link(new Relation(this.ended, this.wide, RelationKind.FOLLOWS), 0.8, 2, criteriaId,
-				NOW.plusSeconds(60));
-		long merged = storyline("2026-11-02T00:00:00Z", "2026-11-02T00:00:00Z", this.eventA);
-		this.jdbc.sql("update storylines set merged_into = :into, merged_at = now() where id = :id")
-			.param("into", this.wide)
-			.param("id", merged)
-			.update();
-		StorylineRelationView contains = new StorylineRelationView(StorylineRelationKind.CONTAINS,
-				new StorylineId(this.wide), new StorylineId(this.narrow), NOW);
-		StorylineRelationView follows = new StorylineRelationView(StorylineRelationKind.FOLLOWS,
-				new StorylineId(this.ended), new StorylineId(this.wide), NOW.plusSeconds(60));
-
-		assertThat(this.directory.relationsOf(new StorylineId(this.wide))).containsExactly(contains, follows);
-		assertThat(this.directory.relationsOf(new StorylineId(this.narrow))).containsExactly(contains);
-		// 합쳐진 스토리라인은 남는 쪽의 관계다
-		assertThat(this.directory.relationsOf(new StorylineId(merged))).containsExactly(contains, follows);
-		assertThat(this.directory.relationsOf(new StorylineId(this.spanning))).isEmpty();
-		assertThat(this.directory.relationsOf(new StorylineId(999_999_999L))).isEmpty();
 	}
 
 	@Test

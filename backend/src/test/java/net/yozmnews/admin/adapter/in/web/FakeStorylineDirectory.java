@@ -19,7 +19,6 @@ import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineEvent;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.storyline.StorylinePage;
-import net.yozmnews.storyline.StorylineRelationView;
 import net.yozmnews.storyline.StorylineView;
 import net.yozmnews.storyline.TopLinks;
 import net.yozmnews.storyline.UnlinkedEvents;
@@ -104,11 +103,6 @@ class FakeStorylineDirectory implements StorylineDirectory {
 	@Override
 	public Optional<NearTops> nearTopsOf(StorylineId storyline, Collection<StorylineId> stops) {
 		throw new UnsupportedOperationException("운영자 API 는 멈출 꼭대기까지 걷지 않는다");
-	}
-
-	@Override
-	public List<StorylineRelationView> relationsOf(StorylineId id) {
-		throw new UnsupportedOperationException("운영자 API 는 스토리라인의 관계를 읽지 않는다");
 	}
 
 	@Override
