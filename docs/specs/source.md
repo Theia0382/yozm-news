@@ -21,7 +21,7 @@
 - 기사를 분류 · 평가하지 않는다
 - 기사 본문을 받지 않는다
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -1061,6 +1061,12 @@ sequenceDiagram
 - 그 밖의 값: `ArticleSample` · `Shortfall` · `PreviewOutcome` · `FeedActivation` · `ProfilePreview`. `FeedActivation` 은 미리본 뒤 읽기 설정이 바뀐 경우(`ReadingChanged`)를 담는다. 기준의 종류 `Criterion` 은 공개 열거다(§3)
 
 ### 나가는 쪽
+
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `platform` | YAML 원문 읽기 `YamlTextReader` · `StrictYamlBinding` · 코드 포인트 자르기 `CodePoints` · 앱 시계 `AppClock` | 수집 프로필 파일을 기본 태그 체계 파일과 같은 공통 거부로 읽는다([ADR-0056](../adr/0056-platform-reads-yaml-text-and-applies-common-rejection.md)). 길이 상한을 코드 포인트로 자른다. 지금 시각을 앱 시계로 읽는다 |
 
 #### `ArticleSource`
 

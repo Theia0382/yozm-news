@@ -20,7 +20,7 @@
 - 다른 소스가 전재한 기사나 같은 사건의 다른 기사를 합치지 않는다(article-R6)
 - 기사를 평가하지 않는다. 평가 대기 상태도 갖지 않는다
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -43,8 +43,6 @@
 ## 3. 공개 인터페이스
 
 모듈 최상위 패키지 `net.yozmnews.article` 의 공개 타입은 아래와 같다 — 식별자, 새 기사 · 지운 기사 이벤트, 기사 조회의 공개 API `ArticleDirectory` 와 그 값 타입, 운영 기능의 공개 API `ArticleAdministration` 과 그 결과 타입.
-
-받는 이벤트는 `source` 의 `ArticleFetched` · `SourceDeleted` · `FeedDeleted` 이고, `source` 의 공개 조회 `SourceDirectory` 로 피드가 아직 있는지 묻는다([source Spec §3](source.md#3-공개-인터페이스)).
 
 HTTP 엔드포인트: 없음.
 
@@ -339,6 +337,12 @@ sequenceDiagram
 ### 나가는 쪽
 
 외부 의존은 본문 추출의 포트 `ContentExtractor` 하나이고, 아직 구현되지 않았다. 그 밖의 외부 의존은 없다.
+
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `source` | 이벤트 `ArticleFetched` · `SourceDeleted` · `FeedDeleted` · `SourceDirectory` · `FeedLabels` | 수집한 항목을 받아 같은 기사인지 판정하고, 소스 · 피드 삭제를 받아 그것만 가진 기사를 지운다(→ 들어오는 쪽). `SourceDirectory` 로 피드가 아직 있는지 물어 지운 피드의 늦은 항목을 버린다. `FeedLabels` 로 헤드라인의 출처 이름을 읽는다. 출처 이름을 엔트리 순서로 엮는 규칙은 이 모듈의 것이고, 기사의 출처 이름은 `source` 가 기록한다 |
 
 #### `ContentExtractor`
 

@@ -31,7 +31,7 @@
 - 모델을 부르지 않고 기사 내용을 읽지 않는다. 태그 판정의 입력(기사 제목 · 요약 · 피드 맥락)은 `evaluation` 이 기사 ID 로 읽는다. 요청 조립 · 모델 호출 · 판정 원본(원본 응답 · 평가기 · 모델 버전 · 입력 토큰)도 `evaluation` 이 갖는다([evaluation Spec](evaluation.md)). 이 모듈은 질문 문장을 체계 데이터로 넘긴다
 - 기사를 수집하거나 같은 기사를 판정하지 않는다. `source` · `article` 이 한다
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -101,7 +101,7 @@
 
 내는 이벤트는 활성 전환 `TagSetActivated` 하나다. 평가 결과를 알리는 이벤트는 두지 않는다 — 평가를 쓰는 모듈은 공개 조회로 읽는다([ADR-0342](../adr/0342-there-is-no-article-evaluated-event-and-modules-using-evaluations-read-them-by-query.md)).
 
-받는 이벤트는 `article` 의 `ArticleStored` · `ArticlesRemoved` 이고, 재평가 대상은 `article` 의 공개 조회 `ArticleDirectory.firstSeenSince` 로 읽는다([article Spec §3](article.md#3-공개-인터페이스)). 태그 판정은 `evaluation` 의 공개 API `ArticleTagging` 으로 한다([evaluation Spec §3](evaluation.md#3-공개-인터페이스)). 태그 질문(`TagQuestions`)과 그 값 타입(`TopicCategory` · `AskedTag` · `FormatChoice` · `FormatOption` · `ImportanceScale` · `ImportanceLevel`)은 `evaluation` 의 공개 타입이고, 이 모듈의 `TagSetView` 가 그것으로 체계 내용을 담는다. 태그 기준 · 저장 기준의 이력과 버전의 행위자 종류는 `platform` 의 `ChangeActor` 다.
+받는 이벤트와 부르는 다른 모듈의 공개 API 는 [§4 다른 모듈](#다른-모듈)에 있다. 태그 질문(`TagQuestions`)과 그 값 타입(`TopicCategory` · `AskedTag` · `FormatChoice` · `FormatOption` · `ImportanceScale` · `ImportanceLevel`)은 `evaluation` 의 공개 타입이고, 이 모듈의 `TagSetView` 가 그것으로 체계 내용을 담는다. 태그 기준 · 저장 기준의 이력과 버전의 행위자 종류는 `platform` 의 `ChangeActor` 다.
 
 HTTP 엔드포인트는 없다. 운영자 HTTP API 는 `admin` 이 이 모듈의 공개 운영 API 를 불러 낸다([ADR-0045](../adr/0045-admin-module-serves-operator-api-over-module-public-operation-apis.md)).
 
@@ -1283,7 +1283,17 @@ sequenceDiagram
 
 ### 나가는 쪽
 
-외부 의존 포트가 없다. 태그 판정 · 다시 읽기 · 판정 원본 조회는 `evaluation` 의 공개 API `ArticleTagging` 을 부른다([evaluation Spec §3](evaluation.md#3-공개-인터페이스)). 모델(Jev · 로컬 대체물)은 `evaluation` 의 포트 `ArticleEvaluator` 뒤에 있다.
+외부 의존 포트가 없다. 모델(Jev · 로컬 대체물)은 `evaluation` 의 포트 `ArticleEvaluator` 뒤에 있다.
+
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `article` | 이벤트 `ArticleStored` · `ArticlesRemoved` · `ArticleId` · `ArticleDirectory.firstSeenSince`([article Spec §3](article.md#3-공개-인터페이스)) | 새 기사를 평가 대기에 넣고, 지운 기사를 따른다(→ 들어오는 쪽). 재평가 대상(처음 본 시각이 기간 안인 기사)을 읽는다 |
+| `evaluation` | 태그 판정 `ArticleTagging`([evaluation Spec §3](evaluation.md#3-공개-인터페이스)) · 태그 질문 `TagQuestions` 와 그 값 타입 · 평가기 시간 `EvaluatorTiming` | 평가 회차가 기사 ID 와 활성 버전의 태그 질문을 작업 역할에서 트랜잭션 밖으로 묻고, 빠진 태그 채움이 판정 원본을 다시 읽고, 평가 현황 · 검수가 판정 원본의 평가기 · 모델 버전 · 입력 토큰을 읽는다. 부름마다의 계약은 아래 표다. 태그 질문 타입은 `evaluation` 이 소유하고 이 모듈의 체계 내용 타입이 그것을 품는다. 평가 행은 판정 원본 ID 를 가리킨다([ADR-0112](../adr/0112-tags-split-into-a-tag-module-and-evaluation-is-the-model-gateway-that-assembles-calls-and-records-each-judgement.md)) |
+| `platform` | YAML 원문 읽기 `YamlTextReader` · `StrictYamlBinding` · `ProbabilityRange` · `DayRange` · 회차 실행 `RoundRunner` · `RoundBatch` · 회차 기록 `RoundActivity` · `RoundSummary` · `RoundQueue` · `ChangeActor` · 앱 시계 `AppClock` | 기본 태그 체계 파일을 수집 프로필과 같은 공통 거부로 읽는다([ADR-0056](../adr/0056-platform-reads-yaml-text-and-applies-common-rejection.md)). 확률 값의 범위를 확인한다. 날짜 범위를 집계 기간의 시각 범위로 옮긴다. 평가 회차가 뭉치를 되풀이하고, 처리 현황 조회가 회차 기록을 붙여 낸다. 태그 기준 · 저장 기준의 이력과 버전의 행위자 종류를 적는다. 지금 시각을 앱 시계로 읽는다 |
+
+`ArticleTagging` 의 부름:
 
 | 부름 | 쓰는 곳 | 계약 |
 |---|---|---|

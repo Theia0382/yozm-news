@@ -27,7 +27,7 @@
 
 사건 기준 · 저장 기준 · 닫는 기간 · 최대 기간의 기본값과 그 기본값을 정한 이유는 §7 에 있다. 기본 임베딩 모델은 [ADR-0091](../adr/0091-local-embedding-model-is-multilingual-e5-small-int8-fetched-at-build-into-the-image-with-onnx-telemetry-off.md)이 정한다. 묶기 품질은 수집한 기사 표본에 사건 라벨을 붙인 평가 세트로 잰다. 증거로서의 자격은 [테스트 전략](../qa/test-strategy.md) ⑪ 에, 표본의 실제 기사 텍스트를 공개 저장소에 두지 않는 규칙은 [security.md](../security.md)에 있다.
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -71,7 +71,7 @@
 
 ## 3. 공개 인터페이스
 
-이 모듈은 `article` 의 이벤트를 받고, 사건 변화 알림(`EventsChanged`)과 사건 삭제 알림(`EventsRemoved`)을 발행한다. 공개 조회 셋(`EventDirectory` · 운영자 화면의 `EventReview` · 처리 현황 `EventProcessing`)과 공개 운영 API 하나(`EventIntakeAdministration`)를 낸다. `EventDirectory` 는 `digest` · `report` · `admin` · `storyline` · `user` · `feedback` · `reader` 가 쓰고, `EventReview` · `EventProcessing` 과 운영 API 는 `admin` 이 운영자 요청으로 부른다([ADR-0045](../adr/0045-admin-module-serves-operator-api-over-module-public-operation-apis.md)).
+이 모듈은 사건 변화 알림(`EventsChanged`)과 사건 삭제 알림(`EventsRemoved`)을 발행한다. 공개 조회 셋(`EventDirectory` · 운영자 화면의 `EventReview` · 처리 현황 `EventProcessing`)과 공개 운영 API 하나(`EventIntakeAdministration`)를 낸다. 받는 이벤트와 부르는 다른 모듈의 공개 API 는 [§4 다른 모듈](#다른-모듈)에 있다. `EventReview` · `EventProcessing` 과 운영 API 는 `admin` 이 운영자 요청으로 부른다([ADR-0045](../adr/0045-admin-module-serves-operator-api-over-module-public-operation-apis.md)).
 
 ### EventsChanged
 
@@ -770,7 +770,17 @@ sequenceDiagram
 
 ### 나가는 쪽
 
-포트는 없다. 임베딩과 사건 소속 판정은 `evaluation` 의 공개 API([`TextEmbedding`](evaluation.md#textembedding--embedderinfo--embedding--embeddingresult--embeddings--embeddingfailure--embedderfailurekind) · `EventMembership`)로 부르고, 그 로컬 대체물도 `evaluation` 에 있다([evaluation Spec §5](evaluation.md#기사-임베딩)).
+포트는 없다. 임베딩 · 사건 소속 판정의 로컬 대체물은 `evaluation` 에 있다([evaluation Spec §5](evaluation.md#기사-임베딩)).
+
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `source` | `SourceId` | 기간 집계가 세는 엔트리 소스의 값 타입 |
+| `article` | 이벤트 `ArticleStored` · `ArticlesRemoved` · `ArticleId` · `ArticleDirectory`(내용 `ArticleContent` · `firstSeenSince` · `sources`) | 새 기사를 사건 묶기 대기에 넣고, 지운 기사를 따른다(→ 들어오는 쪽). 기사 표현 · 배정 · 기간 집계의 입력을 읽는다 — 기사의 제목 · 요약문 · 발행 시각, 채우기 대상(처음 본 시각이 기간 안인 기사), 기간 집계의 소스 수를 셀 기사의 엔트리 소스(`sources`) |
+| `tag` | `ArticleEvaluations.importances` | 기간 집계의 중요도 평균 · 합을 셀 기사의 중요도를 읽는다 |
+| `evaluation` | 기사 임베딩 [`TextEmbedding`](evaluation.md#textembedding--embedderinfo--embedding--embeddingresult--embeddings--embeddingfailure--embedderfailurekind) 과 그 요청 · 결과 타입(벡터 값 타입 `Embedding` 포함) · 사건 소속 판정 `EventMembership` · 평가기 시간 `EvaluatorTiming` | 사건 배정이 애매한 구간의 기사를, 사건 병합이 애매한 구간의 사건 쌍을(바뀐 사건의 서술 기사 하나를 판정할 기사로) 작업 역할에서 트랜잭션 밖으로 묻는다. 표현 회차가 표현 텍스트 목록을, 배정 회차가 지금 모델 버전을 작업 역할에서 트랜잭션 밖으로 임베딩에 묻는다. 임베딩 결과는 `evaluation` 이 기록하지 않고 이 모듈이 저장한다([ADR-0114](../adr/0114-article-embedding-is-a-gateway-operation-of-evaluation-taking-callers-texts-checking-results-and-recording-nothing.md)). 요청 · 결과 타입은 `evaluation` 이 소유한다 |
+| `platform` | 코드 포인트 자르기 `CodePoints` · `DayRange` · 회차 실행 `RoundRunner` · `RoundBatch` · `BatchEnd` · 회차 기록 `RoundActivity` · `RoundSummary` · `RoundQueue` · 벡터의 pgvector 텍스트 표현 `VectorText` · 앱 시계 `AppClock` | 길이 상한을 코드 포인트로 자른다. 날짜 범위를 사건 조회 기간의 시각 범위로 옮긴다. 회차가 뭉치를 되풀이하고, 처리 현황 조회가 회차 기록을 붙여 낸다. 벡터를 pgvector 텍스트로 쓴다. 지금 시각을 앱 시계로 읽는다 |
 
 #### 저장소 구현
 

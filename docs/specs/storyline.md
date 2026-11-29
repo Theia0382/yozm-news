@@ -59,7 +59,7 @@
 
 기본값을 고른 근거는 [ADR-0195](../adr/0195-storyline-linking-band-and-probability-defaults-chosen-for-precision-by-simulator-grid-evaluation-instance-and-operator-sample-review.md)(잇기 기준) · [ADR-0174](../adr/0174-big-judgement-criterion-first-value-kept-by-operator-daily-preview-review-where-the-evaluation-set-cannot-separate-neighbours.md)(큰 판정 기준) · [ADR-0121](../adr/0121-storyline-linking-scores-centroid-cosine-plus-idf-weighted-key-term-overlap-without-time-decay-jev-or-topic-tags.md)(핵심 말 가중치) · [ADR-0132](../adr/0132-storyline-relations-are-judged-by-jev-on-candidate-pairs-and-linked-only-above-a-probability-threshold.md)(관계 기준) · [ADR-0234](../adr/0234-fragments-of-one-matter-are-recognised-by-the-relation-judgement-and-merged-above-a-merge-probability-without-a-way-back.md)(합치기 확률 기준)에 있다. 값은 §5 · §7 에 있다.
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -121,7 +121,7 @@
 - 공개 운영 API 둘: `StorylineLinkingAdministration` · `BigStorylineAdministration`
 - 이벤트 하나: `StorylinesRetired`. `user` 가 받아 스토리라인 구독을 따른다
 
-잇기의 띠 판정은 `evaluation` 의 공개 API `StorylineMembership` 을, 관계 판정은 `StorylineRelation` 을 부른다. `StorylineDirectory` 는 `digest` · `report` · `admin` · `user` · `reader` 가 쓴다. `StorylineReview` · `StorylineProcessing` 과 운영 API 는 `admin` 이 운영자 요청으로 부른다([ADR-0045](../adr/0045-admin-module-serves-operator-api-over-module-public-operation-apis.md)).
+받는 이벤트와 부르는 다른 모듈의 공개 API 는 [§4 다른 모듈](#다른-모듈)에 있다. `StorylineReview` · `StorylineProcessing` 과 운영 API 는 `admin` 이 운영자 요청으로 부른다([ADR-0045](../adr/0045-admin-module-serves-operator-api-over-module-public-operation-apis.md)).
 
 ### StorylineLinkingAdministration · LinkingFillResult
 
@@ -823,13 +823,16 @@ sequenceDiagram
 
 ### 나가는 쪽
 
-포트가 없다. Jev 는 `evaluation` 의 공개 API `StorylineMembership`([evaluation Spec](evaluation.md#스토리라인-소속-판정)) · `StorylineRelation`([evaluation Spec](evaluation.md#관계-판정))으로 묻는다. `event` 는 공개 조회 `EventDirectory` 로 읽는다.
+포트가 없다.
 
-- 잇기: `find` · `profiles` · `neighbors` · `termCounts` · `lastArticleSince`
-- 조회: `find` · `views` · `articleCountsIn` · `tallies`
-- 관계 판정: `views` · `representativesOfAll` · `termCounts`
+#### 다른 모듈
 
-`article` 은 기사 ID 타입(`ArticleId`)만 쓴다. 받아서 넘긴다.
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `article` | `ArticleId` | `event` 의 대표 기사 ID 를 받아 스토리라인 소속 판정 · 관계 판정에 넘기기만 하고 저장하지 않는다. 스토리라인은 사건 ID 만 가리키고 기사를 읽지 않는다. 기사 삭제는 `event` 가 사건을 줄이거나 지워 알리는 것으로 따른다([ADR-0105](../adr/0105-storylines-link-incrementally-from-event-change-notifications-and-events-publish-changed-event-ids.md)) |
+| `evaluation` | 스토리라인 소속 판정 `StorylineMembership`([evaluation Spec](evaluation.md#스토리라인-소속-판정)) · 관계 판정 `StorylineRelation`([evaluation Spec](evaluation.md#관계-판정))과 그 값 · 결과 타입 · 평가기 시간 `EvaluatorTiming` | 잇기 회차가 띠 안 후보를(판정할 사건의 대표 기사 ID 와 후보마다 서술 기사 ID) 작업 역할에서 트랜잭션 밖으로 묻고, 소속 · 잇기 물은 기록이 판정 원본 ID 를 가리킨다([ADR-0194](../adr/0194-storyline-linking-asks-jev-only-for-band-candidates-and-reuses-recorded-probabilities-until-either-side-doubles.md)). 관계 회차가 후보 쌍의 두 스토리라인(스토리라인 ID 와 서술 사건의 대표 기사 ID · 시각)을 작업 역할에서 트랜잭션 밖으로 묻고, 관계와 물은 기록이 판정 원본 ID 를 가리킨다([ADR-0132](../adr/0132-storyline-relations-are-judged-by-jev-on-candidate-pairs-and-linked-only-above-a-probability-threshold.md)) |
+| `event` | 이벤트 `EventsChanged` · `EventId` · [`EventDirectory`](event.md#eventdirectory) | 바뀐 사건 알림을 받아 사건을 잇기 대기에 넣는다(→ 들어오는 쪽, [ADR-0105](../adr/0105-storylines-link-incrementally-from-event-change-notifications-and-events-publish-changed-event-ids.md)). 잇기는 `find` · `profiles` · `neighbors` · `termCounts` · `representativesOfAll`, 채우기는 `lastArticleSince`, 병합은 `profiles`, 조회는 `find` · `views` · `articleCountsIn` · `tallies` · `total`, 관계 판정은 `views` · `representativesOfAll` · `termCounts` 를 읽는다. 큰 판정의 재료인 기간 집계는 `event` 가 세고 이 모듈은 구성 사건 ID 만 넘긴다([ADR-0117](../adr/0117-big-judgement-materials-are-tallied-by-event-per-group-of-events-and-storyline-passes-only-event-ids.md)) |
+| `platform` | `ProbabilityRange` · 회차 실행 `RoundRunner` · `RoundBatch` · 회차 기록 `RoundActivity` · `RoundSummary` · `RoundQueue` · `ChangeActor` · 벡터의 pgvector 텍스트 표현 `VectorText` · 앱 시계 `AppClock` | 확률 값의 범위를 확인한다. 회차가 뭉치를 되풀이하고, 처리 현황 조회가 회차 기록을 붙여 낸다. 큰 판정 기준 이력의 행위자 종류를 적는다. 벡터를 pgvector 텍스트로 쓴다. 지금 시각을 앱 시계로 읽는다 |
 
 #### 저장소 구현
 

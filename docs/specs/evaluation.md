@@ -36,7 +36,7 @@
 - 기사를 수집하거나 저장하지 않는다. 기사 내용과 출처 이름 · 피드 섹션은 `article` · `source` 의 공개 조회로 읽는다
 - 인증을 모른다. 운영자 요청인지는 부르는 쪽(`admin`)이 정해 넘긴다
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -73,7 +73,7 @@
 | 평가기 시간 | `EvaluatorTiming` | — |
 | 기사 임베딩 | `TextEmbedding` | `EmbedderInfo` · `Embedding` · `EmbeddingResult` · `Embeddings` · `EmbeddingFailure`, 임베딩 실패 종류 `EmbedderFailureKind` |
 
-받는 이벤트는 `article` 의 `ArticlesRemoved` 이고, 판정의 입력은 `article` 의 공개 조회 `ArticleDirectory.findAll` 과 `source` 의 공개 조회 `FeedLabels` 로 읽는다([article Spec §3](article.md#3-공개-인터페이스) · [source Spec §3](source.md#3-공개-인터페이스)).
+받는 이벤트와 판정의 입력을 읽는 다른 모듈의 공개 조회는 [§4 다른 모듈](#다른-모듈)에 있다.
 
 HTTP 엔드포인트는 없다. 운영자 HTTP API 는 `admin` 이 이 모듈의 공개 조회를 불러 낸다([ADR-0045](../adr/0045-admin-module-serves-operator-api-over-module-public-operation-apis.md)).
 
@@ -829,6 +829,14 @@ OpenAI 호환 외부 임베딩의 판단이다. 스프링 없이 단위 시험�
 ### 나가는 쪽
 
 외부 의존은 판정의 모델 포트 `ArticleEvaluator` 와 임베딩의 포트 `ArticleEmbedder` 둘이다.
+
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `source` | `FeedLabels.labels` · `FeedId` · `FeedLabel`([source Spec §3](source.md#3-공개-인터페이스)) | 판정의 입력에 싣는 피드의 출처 이름 · 섹션을 읽는다 |
+| `article` | 이벤트 `ArticlesRemoved` · `ArticleId` · `ArticleDirectory.findAll`(내용 `ArticleContent` · 엔트리 `ArticleEntryView`, [article Spec §3](article.md#3-공개-인터페이스)) | 판정의 입력인 기사의 제목 · 요약문 · 엔트리(판정할 기사와 서술 기사 포함)를 읽는다. 지운 기사를 따른다(→ 들어오는 쪽) |
+| `platform` | 코드 포인트 자르기 `CodePoints` · `ProbabilityRange` · `DayRange` · 응답 본문 상한 `CappedBody` · 외부 API 클라이언트 구성 `ExternalHttpClients` · 헤더에 실을 값의 꼴 `HeaderValueShape` · 로컬 개발 표시 `@LocalDevelopment` | 길이 상한을 코드 포인트로 자른다. 확률 값의 범위를 확인한다. 날짜 범위를 판정 원본 조회 기간의 시각 범위로 옮긴다. Jev · 외부 임베딩의 클라이언트를 공용 구성으로 만들고 응답 본문을 상한으로 다룬다. Jev 키 · 임베딩 키의 꼴을 본다. 로컬 대체물을 로컬 개발 표시로 등록한다 |
 
 #### `ArticleEvaluator`
 
