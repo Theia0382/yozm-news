@@ -20,7 +20,7 @@
 
 ## 결과
 
-> 부분 대체(첫 문장) — [ADR-0112](0112-tags-split-into-a-tag-module-and-evaluation-is-the-model-gateway-that-assembles-calls-and-records-each-judgement.md). 지금 상태: [overview.md §5](../overview.md#5-모듈-지도)
+> 부분 대체(첫 문장) — [ADR-0112](0112-tags-split-into-a-tag-module-and-evaluation-is-the-model-gateway-that-assembles-calls-and-records-each-judgement.md). 지금 상태: [source Spec "다른 모듈"](../specs/source.md#다른-모듈) · [tag Spec "다른 모듈"](../specs/tag.md#다른-모듈)
 - `source` 와 `evaluation` 이 같은 읽기 · 거부를 쓴다. 다른 YAML 문서가 생겨도 같다.
 - 수집 프로필의 운영자 화면 결과(문제 종류 이름 · 문구 · 위치 · 순서)는 그대로다. 길이 상한 초과 문구만 문서 종류를 모르는 문구로 바뀐다.
 - `platform` 은 다른 모듈의 타입에 의존하지 않는다 — 공통 타입은 문서 종류를 모른다.
