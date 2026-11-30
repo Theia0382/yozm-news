@@ -60,13 +60,61 @@ class StorylineSubscriptionsTests {
 	}
 
 	@Test
+	void aFlowTheUserNeverReachedIsAnUnknownStorylineAndNothingIsStored() {
+		UserId user = user();
+		long storyline = storyline();
+
+		// 받은 다이제스트 항목도 관심 신호도 없는 흐름 — 처리기를 직접 불러도 없는 스토리라인과 같다
+		assertThat(this.subscriptions.subscribe(user, new StorylineId(storyline), NOW))
+			.isEqualTo(new SubscribeOutcome.UnknownStoryline());
+
+		assertThat(saved(user)).isEmpty();
+		assertThat(UserStorylineFixtures.history(this.jdbc, user)).isEmpty();
+	}
+
+	@Test
+	void aFlowOfAReceivedItemIsTrackedFromAnyStorylineOfItsTreeEvenAfterTheItemsTopMoved() {
+		UserId user = user();
+		long stored = storyline();
+		long parent = storyline();
+		long child = storyline();
+		// 항목은 stored 로 묶였고, 그 뒤 stored 가 parent 아래로 들었다. child 도 parent 의 하위다
+		UserStorylineFixtures.received(this.jdbc, user, stored);
+		UserStorylineFixtures.contains(this.jdbc, parent, stored);
+		UserStorylineFixtures.contains(this.jdbc, parent, child);
+
+		// child 의 지금 꼭대기 parent 가 받은 항목의 지금 꼭대기와 같다 — 추적한다
+		assertThat(this.subscriptions.subscribe(user, new StorylineId(child), NOW))
+			.isEqualTo(new SubscribeOutcome.Subscribed(new StorylineId(child)));
+		assertThat(saved(user)).singleElement().satisfies(one -> assertThat(one.members()).containsExactly(parent));
+	}
+
+	@Test
+	void aFlowTheUserReactedToIsTrackedWithoutAReceivedItem() {
+		UserId user = user();
+		long liked = storyline();
+		long otherUsers = storyline();
+		UserStorylineFixtures.reaction(this.jdbc, user, UserStorylineFixtures.eventIn(this.jdbc, liked), "LIKE",
+				NOW.minusSeconds(3_600));
+		// 다른 사용자가 받은 항목은 이 사용자에게 닿은 것이 아니다
+		UserStorylineFixtures.received(this.jdbc, UserStorylineFixtures.user(this.jdbc, "bob@example.com"), otherUsers);
+
+		// 좋아요로 생긴 사용자 스토리라인의 꼭대기 — 받은 항목 없이도 추적한다
+		assertThat(this.subscriptions.subscribe(user, new StorylineId(liked), NOW))
+			.isEqualTo(new SubscribeOutcome.Subscribed(new StorylineId(liked)));
+		// 대조 — 다른 사용자의 받은 항목은 닿은 흐름이 아니다
+		assertThat(this.subscriptions.subscribe(user, new StorylineId(otherUsers), at(60)))
+			.isEqualTo(new SubscribeOutcome.UnknownStoryline());
+	}
+
+	@Test
 	void aTrackingIsStoredAndRecordedOnceAndASecondTimeChangesNothing() {
 		UserId user = user();
 		long storyline = storyline();
 
-		assertThat(this.subscriptions.subscribe(user, new StorylineId(storyline), NOW))
+		assertThat(subscribe(user, new StorylineId(storyline), NOW))
 			.isEqualTo(new SubscribeOutcome.Subscribed(new StorylineId(storyline)));
-		assertThat(this.subscriptions.subscribe(user, new StorylineId(storyline), at(60)))
+		assertThat(subscribe(user, new StorylineId(storyline), at(60)))
 			.isEqualTo(new SubscribeOutcome.AlreadySubscribed(new StorylineId(storyline)));
 
 		assertThat(saved(user)).singleElement().satisfies(one -> {
@@ -84,9 +132,9 @@ class StorylineSubscriptionsTests {
 		long merged = storyline();
 		UserStorylineFixtures.merge(this.jdbc, merged, survivor);
 
-		assertThat(this.subscriptions.subscribe(user, new StorylineId(merged), NOW))
+		assertThat(subscribe(user, new StorylineId(merged), NOW))
 			.isEqualTo(new SubscribeOutcome.Subscribed(new StorylineId(survivor)));
-		assertThat(this.subscriptions.subscribe(user, new StorylineId(999_999_999L), at(60)))
+		assertThat(subscribe(user, new StorylineId(999_999_999L), at(60)))
 			.isEqualTo(new SubscribeOutcome.UnknownStoryline());
 		assertThat(saved(user)).singleElement().extracting(Saved::seeds).isEqualTo(Set.of(survivor));
 	}
@@ -99,7 +147,7 @@ class StorylineSubscriptionsTests {
 		long unrelated = storyline();
 		UserStorylineFixtures.contains(this.jdbc, top, child);
 
-		this.subscriptions.subscribe(user, new StorylineId(child), NOW);
+		subscribe(user, new StorylineId(child), NOW);
 
 		// 추적 대상은 꼭대기, 추적 씨앗은 누른 하위 스토리라인이다
 		assertThat(saved(user)).singleElement().satisfies(one -> {
@@ -122,7 +170,7 @@ class StorylineSubscriptionsTests {
 		long earlier = storyline();
 		long later = storyline();
 		UserStorylineFixtures.follows(this.jdbc, earlier, later);
-		this.subscriptions.subscribe(user, new StorylineId(earlier), NOW);
+		subscribe(user, new StorylineId(earlier), NOW);
 		long userStoryline = saved(user).getFirst().id();
 
 		// 앞 스토리라인을 추적하면 뒤 스토리라인도 같은 사용자 스토리라인의 추적 대상이다
@@ -138,7 +186,7 @@ class StorylineSubscriptionsTests {
 		assertThat(history(user)).containsExactly(List.of(earlier, "ADD", "USER"), List.of(earlier, "REMOVE", "USER"));
 
 		// 사용자 스토리라인은 남아 있다 — 다시 추적하면 같은 사용자 스토리라인이다
-		this.subscriptions.subscribe(user, new StorylineId(later), at(240));
+		subscribe(user, new StorylineId(later), at(240));
 		assertThat(saved(user)).singleElement().satisfies(one -> {
 			assertThat(one.id()).isEqualTo(userStoryline);
 			assertThat(one.tracked()).isTrue();
@@ -153,7 +201,7 @@ class StorylineSubscriptionsTests {
 		long later = storyline();
 		UserStorylineFixtures.follows(this.jdbc, earlier, later);
 
-		this.subscriptions.subscribe(user, new StorylineId(later), NOW);
+		subscribe(user, new StorylineId(later), NOW);
 
 		// 대조 — 이어짐은 앞에서 뒤로만 따른다
 		assertThat(saved(user)).singleElement().extracting(Saved::members).isEqualTo(Set.of(later));
@@ -167,9 +215,9 @@ class StorylineSubscriptionsTests {
 		long earlier = storyline();
 		long later = storyline();
 		UserStorylineFixtures.follows(this.jdbc, earlier, later);
-		this.subscriptions.subscribe(user, new StorylineId(earlier), NOW);
+		subscribe(user, new StorylineId(earlier), NOW);
 
-		assertThat(this.subscriptions.subscribe(user, new StorylineId(later), at(60)))
+		assertThat(subscribe(user, new StorylineId(later), at(60)))
 			.isEqualTo(new SubscribeOutcome.Subscribed(new StorylineId(later)));
 
 		// 추적 중인 사용자 스토리라인은 그대로 하나이고 추적 씨앗이 둘이다 — 추적 시각은 처음 것
@@ -194,18 +242,18 @@ class StorylineSubscriptionsTests {
 		long earlier = storyline();
 		long later = storyline();
 		UserStorylineFixtures.follows(this.jdbc, earlier, later);
-		this.subscriptions.subscribe(user, new StorylineId(earlier), NOW);
+		subscribe(user, new StorylineId(earlier), NOW);
 		for (int i = 0; i < 98; i++) {
 			UserStorylineFixtures.tracked(this.jdbc, user, storyline(), NOW);
 		}
 		// 대조 — 99개에서는 하나 더 추적한다
-		assertThat(this.subscriptions.subscribe(user, new StorylineId(storyline()), at(60)))
+		assertThat(subscribe(user, new StorylineId(storyline()), at(60)))
 			.isInstanceOf(SubscribeOutcome.Subscribed.class);
 
-		assertThat(this.subscriptions.subscribe(user, new StorylineId(storyline()), at(120)))
+		assertThat(subscribe(user, new StorylineId(storyline()), at(120)))
 			.isEqualTo(new SubscribeOutcome.LimitReached(100));
 		// 이미 추적 중인 사용자 스토리라인의 다른 스토리라인은 상한과 무관하게 추적 씨앗이 된다
-		assertThat(this.subscriptions.subscribe(user, new StorylineId(later), at(180)))
+		assertThat(subscribe(user, new StorylineId(later), at(180)))
 			.isEqualTo(new SubscribeOutcome.Subscribed(new StorylineId(later)));
 		assertThat(saved(user).stream().filter(Saved::tracked)).hasSize(100);
 	}
@@ -215,7 +263,7 @@ class StorylineSubscriptionsTests {
 		UserId user = user();
 		long storyline = storyline();
 		long other = storyline();
-		this.subscriptions.subscribe(user, new StorylineId(storyline), NOW);
+		subscribe(user, new StorylineId(storyline), NOW);
 
 		assertThat(this.subscriptions.unsubscribe(user, new StorylineId(storyline), at(60)))
 			.isEqualTo(new UnsubscribeOutcome.Unsubscribed(new StorylineId(storyline)));
@@ -233,7 +281,7 @@ class StorylineSubscriptionsTests {
 		UserId user = user();
 		long survivor = storyline();
 		long merged = storyline();
-		this.subscriptions.subscribe(user, new StorylineId(survivor), NOW);
+		subscribe(user, new StorylineId(survivor), NOW);
 		UserStorylineFixtures.merge(this.jdbc, merged, survivor);
 
 		assertThat(this.subscriptions.unsubscribe(user, new StorylineId(merged), at(60)))
@@ -248,8 +296,8 @@ class StorylineSubscriptionsTests {
 		long survivor = UserStorylineFixtures.storyline(this.jdbc, Instant.now());
 		long merged = UserStorylineFixtures.storyline(this.jdbc, Instant.now());
 		long ended = UserStorylineFixtures.storyline(this.jdbc, Instant.parse("2026-09-01T00:00:00Z"));
-		this.subscriptions.subscribe(user, new StorylineId(merged), NOW);
-		this.subscriptions.subscribe(user, new StorylineId(ended), at(60));
+		subscribe(user, new StorylineId(merged), NOW);
+		subscribe(user, new StorylineId(ended), at(60));
 		// 이벤트 없이 합친다 — 조회 앞의 따라가기만 고친다
 		UserStorylineFixtures.merge(this.jdbc, merged, survivor);
 
@@ -275,9 +323,9 @@ class StorylineSubscriptionsTests {
 		long later = UserStorylineFixtures.storyline(this.jdbc, Instant.now());
 		long alone = UserStorylineFixtures.storyline(this.jdbc, Instant.parse("2026-09-01T00:00:00Z"));
 		UserStorylineFixtures.follows(this.jdbc, earlier, later);
-		this.subscriptions.subscribe(user, new StorylineId(later), NOW);
-		this.subscriptions.subscribe(user, new StorylineId(earlier), at(60));
-		this.subscriptions.subscribe(user, new StorylineId(alone), at(120));
+		subscribe(user, new StorylineId(later), NOW);
+		subscribe(user, new StorylineId(earlier), at(60));
+		subscribe(user, new StorylineId(alone), at(120));
 		Saved userStoryline = saved(user).stream().filter(one -> one.seeds().size() == 2).findFirst().orElseThrow();
 		Saved single = saved(user).stream().filter(one -> one.seeds().size() == 1).findFirst().orElseThrow();
 		summarize(userStoryline, "의대 정원 갈등");
@@ -299,7 +347,7 @@ class StorylineSubscriptionsTests {
 		UserId user = user();
 		Fork fork = fork(user);
 
-		this.subscriptions.subscribe(user, new StorylineId(fork.left()), at(60));
+		subscribe(user, new StorylineId(fork.left()), at(60));
 
 		// 갈라지기 전 꼭대기는 추적 중인 갈래에 들어 추적 중으로 보이고, 형제 갈래(49 → 423)는 추적 중이 아니다
 		assertThat(this.subscriptions.states(user, List.of(new StorylineId(fork.left()), new StorylineId(fork.root()),
@@ -327,7 +375,7 @@ class StorylineSubscriptionsTests {
 		Fork fork = fork(user);
 
 		// 뒤에 만든 갈래(헤드 right)만 추적한다 — root 를 가진 사용자 스토리라인 가운데 앞의 것(헤드 left)은 추적 중이 아니다
-		this.subscriptions.subscribe(user, new StorylineId(fork.right()), at(60));
+		subscribe(user, new StorylineId(fork.right()), at(60));
 
 		assertThat(this.subscriptions.states(user,
 				List.of(new StorylineId(fork.root()), new StorylineId(fork.left()), new StorylineId(fork.right())),
@@ -340,8 +388,8 @@ class StorylineSubscriptionsTests {
 	void untrackingOneBranchKeepsTheOtherBranchTracked() {
 		UserId user = user();
 		Fork fork = fork(user);
-		this.subscriptions.subscribe(user, new StorylineId(fork.left()), at(60));
-		this.subscriptions.subscribe(user, new StorylineId(fork.right()), at(90));
+		subscribe(user, new StorylineId(fork.left()), at(60));
+		subscribe(user, new StorylineId(fork.right()), at(90));
 
 		assertThat(this.subscriptions.unsubscribe(user, new StorylineId(fork.middle()), at(120)))
 			.isEqualTo(new UnsubscribeOutcome.Unsubscribed(new StorylineId(fork.middle())));
@@ -359,7 +407,7 @@ class StorylineSubscriptionsTests {
 		UserId user = user();
 		Fork fork = fork(user);
 		// 갈라지기 전 root 를 눌러 두 갈래(헤드 left · right) 모두 씨앗 root 로 추적 중
-		this.subscriptions.subscribe(user, new StorylineId(fork.root()), at(60));
+		subscribe(user, new StorylineId(fork.root()), at(60));
 
 		assertThat(this.subscriptions.unsubscribe(user, new StorylineId(fork.left()), at(120)))
 			.isEqualTo(new UnsubscribeOutcome.Unsubscribed(new StorylineId(fork.left())));
@@ -379,7 +427,7 @@ class StorylineSubscriptionsTests {
 				List.of(fork.right(), "ADD", "STORYLINE_SPLIT"), List.of(fork.left(), "REMOVE", "USER"));
 
 		// 대조 — 갈라지기 전 root 를 다시 누르면 두 갈래 모두 추적 중으로 돌아간다
-		this.subscriptions.subscribe(user, new StorylineId(fork.root()), at(240));
+		subscribe(user, new StorylineId(fork.root()), at(240));
 		assertThat(this.subscriptions.states(user, List.of(new StorylineId(fork.left()), new StorylineId(fork.right())),
 				at(300)))
 			.containsExactly(Map.entry(new StorylineId(fork.left()), true), Map.entry(new StorylineId(fork.right()), true));
@@ -390,7 +438,7 @@ class StorylineSubscriptionsTests {
 		UserId user = user();
 		Fork fork = fork(user);
 
-		this.subscriptions.subscribe(user, new StorylineId(fork.root()), at(60));
+		subscribe(user, new StorylineId(fork.root()), at(60));
 
 		assertThat(this.subscriptions.view(user, at(120)).subscriptions()).extracting(SubscribedUserStoryline::head)
 			.containsExactlyInAnyOrder(new StorylineId(fork.left()), new StorylineId(fork.right()));
@@ -440,9 +488,9 @@ class StorylineSubscriptionsTests {
 		long a = storyline();
 		long b = storyline();
 		long c = storyline();
-		this.subscriptions.subscribe(user, new StorylineId(a), NOW);
-		this.subscriptions.subscribe(user, new StorylineId(b), at(60));
-		this.subscriptions.subscribe(user, new StorylineId(c), at(120));
+		subscribe(user, new StorylineId(a), NOW);
+		subscribe(user, new StorylineId(b), at(60));
+		subscribe(user, new StorylineId(c), at(120));
 		this.subscriptions.unsubscribe(user, new StorylineId(a), at(180));
 		UserStorylineFixtures.merge(this.jdbc, b, c);
 		this.subscriptions.view(user, at(240));
@@ -503,6 +551,12 @@ class StorylineSubscriptionsTests {
 
 	private List<List<Object>> history(UserId user) {
 		return UserStorylineFixtures.history(this.jdbc, user);
+	}
+
+	/** 그 사용자에게 닿은 흐름으로 둔 뒤 추적한다 — 추적은 닿은 흐름만 받는다(user-R145). 받은 다이제스트 항목 하나를 넣는다 */
+	private StorylineSubscriptions.SubscribeOutcome subscribe(UserId user, StorylineId storyline, Instant now) {
+		UserStorylineFixtures.received(this.jdbc, user, storyline.value());
+		return this.subscriptions.subscribe(user, storyline, now);
 	}
 
 }

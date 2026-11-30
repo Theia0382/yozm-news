@@ -54,12 +54,14 @@ import {
   usageText,
 } from "@/features/reports/reportTexts";
 import {
-  UNTITLED as STORYLINE_UNTITLED,
-  storylinePath,
+  REMOVED_STORYLINE,
   userStorylinePath,
 } from "@/features/storylines/storylineTexts";
 import { formatDateTime } from "@/shared/lib/dateTime";
-import { storylineStateLabels } from "@/shared/lib/storylineState";
+import {
+  storylineIdName,
+  storylineStateLabels,
+} from "@/shared/lib/storylineState";
 import { cellColor, cellOpacity } from "@/shared/lib/interestLevel";
 import { Button } from "@/shared/ui/button";
 import { NARROW_WIDTH, PAGE_FRAME } from "@/shared/ui/widths";
@@ -433,8 +435,8 @@ function InterestLevels({ interests }: { interests: ReportInterests }) {
 }
 
 /**
- * 스토리라인의 이름 — 정리된 사용자 스토리라인이 있으면 그 제목들(개인 흐름 화면), 없으면 대표 기사 제목(공용 타임라인), 그것도 없으면 이름 없는 스토리라인(공용
- * 타임라인)
+ * 스토리라인의 이름 — 정리된 사용자 스토리라인이 있으면 그 제목들(개인 흐름 화면 링크), 없으면 링크 없이 스토리라인 ID. 스토리라인은 대표 기사로
+ * 부르지 않고, 정리되지 않은 흐름은 공용 타임라인이 열리지 않는다(docs/specs/reader.md reader-R16 · R69)
  */
 function StorylineName({ storyline }: { storyline: ReportStoryline }) {
   if (storyline.userStorylines.length > 0) {
@@ -451,11 +453,7 @@ function StorylineName({ storyline }: { storyline: ReportStoryline }) {
       </>
     );
   }
-  return (
-    <Link to={storylinePath(storyline.storylineId)} className="underline">
-      {storyline.title?.title ?? STORYLINE_UNTITLED}
-    </Link>
-  );
+  return <>{storylineIdName(storyline.storylineId)}</>;
 }
 
 function Citations({ citations }: { citations: ReportCitation[] }) {
@@ -484,8 +482,9 @@ function Citations({ citations }: { citations: ReportCitation[] }) {
 function CitationLine({ citation }: { citation: ReportCitation }) {
   switch (citation.kind) {
     case "STORYLINE":
+      // 서버는 스토리라인 인용마다 표시를 싣는다 — 닿지 않는 방어 갈래
       return citation.storyline === null ? (
-        <span>{STORYLINE_UNTITLED}</span>
+        <span>{REMOVED_STORYLINE}</span>
       ) : (
         <StorylineName storyline={citation.storyline} />
       );

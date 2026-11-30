@@ -2,6 +2,7 @@ package net.yozmnews.user.domain.subscription;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 import net.yozmnews.platform.UserId;
 import net.yozmnews.user.StorylineSubscriptionCause;
@@ -26,5 +27,8 @@ public interface StorylineSubscriptionRepository {
 	 * @param before 있으면 이 순서 키보다 앞선(시각이 이르거나, 같으면 행 ID 가 작은) 행만
 	 */
 	List<UserSubscriptionChange> userChanges(UserId user, @Nullable SubscriptionChangeCursor before, int limit);
+
+	/** 사용자의 이력 가운데 원인이 사용자인 행의 서로 다른 스토리라인 ID — 기록된 그대로(합쳐진 옛 ID 일 수 있다). 카드 범위 전용(user-R144) */
+	Set<Long> userStorylineIds(UserId user);
 
 }

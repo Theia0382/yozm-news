@@ -13,8 +13,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * 다른 모듈이 스토리라인을 읽는 조회 — 스토리라인 · 스토리라인의 사건(타임라인) · 사건의 스토리라인 · 사건마다 포함 나무의 꼭대기 · 조회 기간의
- * 스토리라인 목록 · 큰 스토리라인 · 소속 없는 사건 · 스토리라인 묶음마다의 기간 집계 · 스토리라인의 관계 · docs/specs/storyline.md §3 · storyline-R19 ·
- * storyline-R21 ~ R25 · storyline-R33 · storyline-R37 · storyline-R38.
+ * 스토리라인 목록 · 큰 스토리라인 · 소속 없는 사건 · 스토리라인 묶음마다의 기간 집계 · 꼭대기 사이 이어짐 · docs/specs/storyline.md §3 ·
+ * storyline-R19 · storyline-R21 ~ R24 · storyline-R33 · storyline-R37 · storyline-R38.
  * <p>
  * 스토리라인의 사건 · 집계는 닫은 사건 집합으로 본다 — 직접 소속과, 포함을 따라 내려간 모든 하위의 직접 소속을 합친 것이다. 사용자 정보를
  * 받지 않는다. 트랜잭션을 열지 않는다 — 각 질의는 그 순간의 값이고, 사건 · 기간 집계는 {@code event} 의 공개 조회로 따로 읽는다. 모듈
@@ -86,6 +86,25 @@ public interface StorylineDirectory {
 	Map<StorylineId, Set<StorylineId>> continuationsOf(Collection<StorylineId> storylines);
 
 	/**
+	 * 스토리라인마다 그 포함 나무의 꼭대기 · 그 꼭대기에서 이어짐으로 바로 뒤에 오는 꼭대기 · 그 나무의 하위 수(storyline-R145). 이어짐의 두 끝은
+	 * 포함 나무의 꼭대기로 올려 보고 한 나무 안의 고리는 버린다(storyline-R102 와 같은 올림). 한 걸음만 낸다 — 끝까지 닿는 꼭대기는
+	 * {@link #continuationsOf} 가 낸다. 합쳐진 스토리라인(storyline-R18)이면 남는 스토리라인의 것이다.
+	 * @return 받은 스토리라인 ID → 꼭대기와 고리. 없는 스토리라인(지웠거나 처음부터 없는 ID)은 빠진다. 빈 입력이면 빈 맵
+	 * @throws IllegalArgumentException 서로 다른 스토리라인이 {@link #MAX_TOP_STORYLINES} 를 넘을 때
+	 */
+	Map<StorylineId, TopLinks> topLinksOf(Collection<StorylineId> storylines);
+
+	/**
+	 * 받은 스토리라인의 포함 나무 꼭대기와, 그 꼭대기에서 꼭대기 사이 이어짐(storyline-R102 와 같은 올림)을 앞 · 뒤로 따라 처음 닿는 멈출
+	 * 꼭대기(storyline-R146). 멈출 꼭대기가 아닌 꼭대기는 지나가고, 멈출 꼭대기에 닿으면 그 너머로 가지 않는다. 본 꼭대기는 다시 가지 않고 자기
+	 * 꼭대기는 내지 않는다. 멈출 스토리라인은 합쳐졌으면 남는 쪽, 하위면 그 꼭대기로 풀어 본다. 합쳐진 스토리라인(storyline-R18)이면 남는
+	 * 스토리라인의 것이다. 멈출 스토리라인 수에는 상한이 없다 — 걸음은 멈출 꼭대기 전체를 한 번에 알아야 한다.
+	 * @param stops 멈출 스토리라인 — 꼭대기가 아니거나 합쳐진 옛 ID 여도 된다. 없는 ID 는 무시한다
+	 * @return 없는 스토리라인(지웠거나 처음부터 없는 ID)이면 빈 값
+	 */
+	Optional<NearTops> nearTopsOf(StorylineId storyline, Collection<StorylineId> stops);
+
+	/**
 	 * 기간의 스토리라인(닫은 사건 집합에 조회 기간 안 기사가 있는 사건이 하나라도 있는, 합쳐지지 않은 스토리라인) — 직접 소속의 마지막 기사 시각
 	 * 내림차순, 스토리라인 ID 내림차순(storyline-R22). 집계 · 큰 여부는 이 기간 · 지금 기준이고 닫은 사건 집합으로 센다. 쪽 사이에 마지막
 	 * 기사 시각이 바뀐 스토리라인은 건너뛰거나 다시 나올 수 있다.
@@ -114,11 +133,5 @@ public interface StorylineDirectory {
 	 * @throws IllegalArgumentException 서로 다른 스토리라인이 {@link #MAX_TOP_STORYLINES} 를 넘을 때
 	 */
 	<K> Map<K, EventTally> tallies(Map<K, ? extends Collection<StorylineId>> groups, EventPeriod period);
-
-	/**
-	 * 스토리라인이 앞이거나 뒤인 관계 — 종류(포함 먼저) · 앞 ID · 뒤 ID 순(storyline-R25). 합쳐진 스토리라인이면 남는 스토리라인의 것이다.
-	 * @return 없는 스토리라인이면 빈 목록
-	 */
-	List<StorylineRelationView> relationsOf(StorylineId id);
 
 }

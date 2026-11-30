@@ -64,7 +64,7 @@ class UserStorylineDirectoryServiceTests {
 		long later = storyline();
 		long reacted = storyline();
 		UserStorylineFixtures.follows(this.jdbc, earlier, later);
-		this.subscriptions.subscribe(user, new StorylineId(earlier), TRACKED);
+		subscribe(user, new StorylineId(earlier), TRACKED);
 		UserStorylineFixtures.reaction(this.jdbc, user, UserStorylineFixtures.eventIn(this.jdbc, later), "LIKE",
 				TRACKED.plusSeconds(60));
 		this.subscriptions.view(user, TRACKED.plusSeconds(120));
@@ -120,6 +120,12 @@ class UserStorylineDirectoryServiceTests {
 
 	private long storyline() {
 		return UserStorylineFixtures.storyline(this.jdbc, TRACKED);
+	}
+
+	/** 그 사용자에게 닿은 흐름으로 둔 뒤 추적한다 — 추적은 닿은 흐름만 받는다(user-R145). 받은 다이제스트 항목 하나를 넣는다 */
+	private StorylineSubscriptions.SubscribeOutcome subscribe(UserId user, StorylineId storyline, Instant now) {
+		UserStorylineFixtures.received(this.jdbc, user, storyline.value());
+		return this.subscriptions.subscribe(user, storyline, now);
 	}
 
 }

@@ -6076,7 +6076,7 @@
       "get" : {
         "operationId" : "storylineTimeline",
         "parameters" : [ {
-          "description" : "스토리라인 ID — 합쳐진 스토리라인이면 남는 스토리라인을 낸다",
+          "description" : "스토리라인 ID — 합쳐진 스토리라인이면 남는 스토리라인의, 하위면 그 꼭대기의 타임라인을 낸다",
           "in" : "path",
           "name" : "id",
           "required" : true,
@@ -6124,7 +6124,7 @@
                 }
               }
             },
-            "description" : "없는 스토리라인이다"
+            "description" : "없는 스토리라인이거나 세션 사용자가 볼 수 없는 스토리라인이다"
           }
         },
         "tags" : [ "storyline-screen-controller" ]
@@ -9652,6 +9652,25 @@
         },
         "required" : [ "publishedAt", "sources", "title", "url" ]
       },
+      "NextTopResponse" : {
+        "type" : "object",
+        "properties" : {
+          "inFlow" : {
+            "type" : "boolean"
+          },
+          "storylineId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "userStorylines" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RefResponse"
+            }
+          }
+        },
+        "required" : [ "inFlow", "storylineId", "userStorylines" ]
+      },
       "NoticePageResponse" : {
         "type" : "object",
         "properties" : {
@@ -10545,13 +10564,6 @@
             "type" : "integer",
             "format" : "int64"
           },
-          "title" : {
-            "oneOf" : [ {
-              "$ref" : "#/components/schemas/NewsArticleResponse"
-            }, {
-              "type" : "null"
-            } ]
-          },
           "userStorylines" : {
             "type" : "array",
             "items" : {
@@ -10559,7 +10571,7 @@
             }
           }
         },
-        "required" : [ "storylineId", "title", "userStorylines" ]
+        "required" : [ "storylineId", "userStorylines" ]
       },
       "ReportSummaryResponse" : {
         "type" : "object",
@@ -11166,9 +11178,15 @@
           },
           "storyline" : {
             "$ref" : "#/components/schemas/StorylineCardResponse"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          },
+          "viewable" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "requestedId", "storyline" ]
+        "required" : [ "requestedId", "storyline", "title", "viewable" ]
       },
       "StorylineCardResponse" : {
         "type" : "object",
@@ -11193,23 +11211,12 @@
             "type" : "string",
             "format" : "date-time"
           },
-          "parentId" : {
-            "type" : [ "integer", "null" ],
-            "format" : "int64"
-          },
           "state" : {
             "type" : "string",
             "enum" : [ "ACTIVE", "QUIET", "ENDED" ]
-          },
-          "title" : {
-            "oneOf" : [ {
-              "$ref" : "#/components/schemas/NewsArticleResponse"
-            }, {
-              "type" : "null"
-            } ]
           }
         },
-        "required" : [ "articleCount", "eventCount", "firstArticleAt", "id", "lastArticleAt", "parentId", "state", "title" ]
+        "required" : [ "articleCount", "eventCount", "firstArticleAt", "id", "lastArticleAt", "state" ]
       },
       "StorylineCardsResponse" : {
         "type" : "object",
@@ -11752,12 +11759,6 @@
       "StorylineTimelineResponse" : {
         "type" : "object",
         "properties" : {
-          "children" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/StorylineRefResponse"
-            }
-          },
           "events" : {
             "type" : "array",
             "items" : {
@@ -11770,13 +11771,6 @@
               "$ref" : "#/components/schemas/StorylineRefResponse"
             }
           },
-          "parent" : {
-            "oneOf" : [ {
-              "$ref" : "#/components/schemas/StorylineRefResponse"
-            }, {
-              "type" : "null"
-            } ]
-          },
           "preceding" : {
             "type" : "array",
             "items" : {
@@ -11785,9 +11779,15 @@
           },
           "storyline" : {
             "$ref" : "#/components/schemas/StorylineCardResponse"
+          },
+          "summaries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TimelineSummaryResponse"
+            }
           }
         },
-        "required" : [ "children", "events", "following", "parent", "preceding", "storyline" ]
+        "required" : [ "events", "following", "preceding", "storyline", "summaries" ]
       },
       "StorylineTrackingStatesResponse" : {
         "type" : "object",
@@ -12598,6 +12598,25 @@
         },
         "required" : [ "articleCount", "direct", "eventId", "firstArticleAt", "lastArticleAt", "receivedOn", "representative" ]
       },
+      "TimelineSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "title" : {
+            "type" : "string"
+          },
+          "topSummary" : {
+            "type" : [ "string", "null" ]
+          },
+          "topTitle" : {
+            "type" : [ "string", "null" ]
+          },
+          "userStorylineId" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "title", "topSummary", "topTitle", "userStorylineId" ]
+      },
       "TokenBucket" : {
         "type" : "object",
         "properties" : {
@@ -12643,6 +12662,16 @@
       "TopResponse" : {
         "type" : "object",
         "properties" : {
+          "descendants" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "next" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NextTopResponse"
+            }
+          },
           "recent" : {
             "type" : [ "string", "null" ]
           },
@@ -12661,7 +12690,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "recent", "state", "storylineId", "summary", "title" ]
+        "required" : [ "descendants", "next", "recent", "state", "storylineId", "summary", "title" ]
       },
       "TopicCoverageResponse" : {
         "type" : "object",

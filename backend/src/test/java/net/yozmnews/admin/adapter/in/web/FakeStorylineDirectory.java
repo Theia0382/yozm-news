@@ -13,13 +13,14 @@ import net.yozmnews.event.EventPeriod;
 import net.yozmnews.event.EventTally;
 import net.yozmnews.storyline.BigStoryline;
 import net.yozmnews.storyline.EventStoryline;
+import net.yozmnews.storyline.NearTops;
 import net.yozmnews.storyline.StorylineCursor;
 import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineEvent;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.storyline.StorylinePage;
-import net.yozmnews.storyline.StorylineRelationView;
 import net.yozmnews.storyline.StorylineView;
+import net.yozmnews.storyline.TopLinks;
 import net.yozmnews.storyline.UnlinkedEvents;
 import org.jspecify.annotations.Nullable;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -95,8 +96,13 @@ class FakeStorylineDirectory implements StorylineDirectory {
 	}
 
 	@Override
-	public List<StorylineRelationView> relationsOf(StorylineId id) {
-		throw new UnsupportedOperationException("운영자 API 는 스토리라인의 관계를 읽지 않는다");
+	public Map<StorylineId, TopLinks> topLinksOf(Collection<StorylineId> storylines) {
+		throw new UnsupportedOperationException("운영자 API 는 스토리라인의 꼭대기 고리를 읽지 않는다");
+	}
+
+	@Override
+	public Optional<NearTops> nearTopsOf(StorylineId storyline, Collection<StorylineId> stops) {
+		throw new UnsupportedOperationException("운영자 API 는 멈출 꼭대기까지 걷지 않는다");
 	}
 
 	@Override

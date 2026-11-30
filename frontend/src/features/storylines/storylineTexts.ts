@@ -55,6 +55,25 @@ export const PARTS_TITLE = "이 흐름의 갈래";
 /** 아직 글이 없는 갈래 — 정리할 사건이 없었거나 마지막 정리 뒤에 이어졌다 */
 export const PART_UNWRITTEN = "아직 정리되지 않은 갈래";
 
+/** 개인 흐름 화면의 그림 머리 — 갈래와 그 사이 이어짐 */
+export const DIAGRAM_TITLE = "흐름 그림";
+
+/** 그림에서 흐름 밖으로도 갈라지는 꼭대기의 표시 */
+export const BEFORE_FORK = "갈라지기 전 흐름";
+
+/** 그림의 갈라진 다른 갈래 상자 머리 */
+export const OTHER_BRANCHES_TITLE = "다른 갈래";
+
+/** 갈래 상자의 하위 스토리라인 수 */
+export function descendantsText(count: number): string {
+  return `하위 ${numbers.format(count)}`;
+}
+
+/** 정리된 흐름에 들지 않은 다른 갈래의 수 — 화면이 열리지 않아 이름 없이 수만 보인다 */
+export function otherBranches(count: number): string {
+  return `다른 갈래 ${numbers.format(count)}개`;
+}
+
 /** 갈래의 공용 타임라인으로 가는 링크 */
 export const TIMELINE_LINK = "사건 타임라인 보기";
 
@@ -95,9 +114,6 @@ export function summaryTotalUsageText(
   return `이 흐름을 ${numbers.format(calls)}번 정리했고, 고쳐 쓰거나 실패한 것까지 모두 입력 토큰 ${numbers.format(inputTokens)} · 출력 토큰 ${numbers.format(outputTokens)}을 썼습니다.`;
 }
 
-/** 대표 기사를 읽지 못한 스토리라인 */
-export const UNTITLED = "제목을 아직 정하지 못한 흐름";
-
 /** 대표 기사를 읽지 못한 사건 */
 export const EVENT_UNTITLED = "대표 기사를 아직 읽지 못한 사건";
 
@@ -111,14 +127,19 @@ export function receivedOn(date: string): string {
 
 /** 관계 머리 */
 export const relationHeadings = {
-  parent: "상위 흐름",
-  children: "하위 흐름",
   preceding: "앞 흐름",
   following: "이어진 흐름",
 } as const;
 
-/** 없는 스토리라인 */
-export const NOT_FOUND = "없는 흐름입니다.";
+/** 없거나 볼 수 없는 스토리라인 — 둘을 가르지 않는다(docs/specs/reader.md reader-R69) */
+export const NOT_FOUND = "찾을 수 없는 흐름입니다.";
+
+/** 공용 타임라인의 정리 절 머리 — 그 스토리라인이 든 내 정리된 흐름 */
+export const TIMELINE_SUMMARIES_TITLE = "내 흐름의 정리";
+
+/** 흐름 추적 목록에서 아직 정리되지 않은 흐름의 안내 — 정리된 흐름만 화면이 열린다 */
+export const UNSUMMARIZED_TRACKING =
+  "다음 다이제스트를 받은 뒤 정리되면 흐름 화면이 열립니다.";
 
 /** 읽지 못했다 */
 export const LOAD_FAILED = "흐름을 불러오지 못했습니다.";
@@ -210,7 +231,7 @@ export const NO_SUBSCRIPTIONS = "추적 중인 흐름이 없습니다.";
 
 /** 추적 중인 사용자 스토리라인이 없을 때 추적하는 길 */
 export const TRACK_HOW =
-  "다이제스트 항목이나 사건 타임라인의 흐름 추적 버튼으로 추적할 수 있습니다.";
+  "다이제스트 항목이나 사건 흐름의 흐름 추적 버튼으로 추적할 수 있습니다.";
 
 /** 추적 시각 한 줄 — 그새 지워진 스토리라인의 줄 */
 export function trackedAt(subscribedAt: string): string {

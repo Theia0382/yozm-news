@@ -23,14 +23,15 @@ import net.yozmnews.event.EventView;
 import net.yozmnews.storyline.BigStoryline;
 import net.yozmnews.storyline.BigStorylineCriteria;
 import net.yozmnews.storyline.EventStoryline;
+import net.yozmnews.storyline.NearTops;
 import net.yozmnews.storyline.StorylineCursor;
 import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineEvent;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.storyline.StorylinePage;
-import net.yozmnews.storyline.StorylineRelationView;
 import net.yozmnews.storyline.StorylineSummary;
 import net.yozmnews.storyline.StorylineView;
+import net.yozmnews.storyline.TopLinks;
 import net.yozmnews.storyline.UnlinkedEvents;
 import net.yozmnews.storyline.domain.big.BigBasis;
 import net.yozmnews.storyline.domain.big.BigStorylineCriteriaRepository;
@@ -212,6 +213,62 @@ class StorylineDirectoryService implements StorylineDirectory {
 	}
 
 	@Override
+	public Map<StorylineId, TopLinks> topLinksOf(Collection<StorylineId> storylines) {
+		Objects.requireNonNull(storylines, "storylines");
+		Set<StorylineId> distinct = new LinkedHashSet<>(storylines);
+		if (distinct.size() > MAX_TOP_STORYLINES) {
+			throw new IllegalArgumentException(
+					"스토리라인 꼭대기 고리 조회는 한 번에 스토리라인 " + MAX_TOP_STORYLINES + " 개까지다: " + distinct.size());
+		}
+		if (distinct.isEmpty()) {
+			return Map.of();
+		}
+		// 합쳐진 스토리라인은 남는 행으로 풀린다 — 키는 받은 ID 다
+		Map<Long, StoredStoryline> found = this.storylines.findAll(distinct.stream().map(StorylineId::value).toList());
+		if (found.isEmpty()) {
+			return Map.of();
+		}
+		RelationGraph graph = graph();
+		Map<Long, Set<Long>> next = TopContinuations.nextTops(graph);
+		Map<StorylineId, TopLinks> links = new LinkedHashMap<>();
+		found.forEach((requested, stored) -> {
+			long top = StorylineTops.rootOf(stored.id(), graph);
+			links.put(new StorylineId(requested),
+					new TopLinks(new StorylineId(top),
+							next.getOrDefault(top, Set.of()).stream().map(StorylineId::new).collect(Collectors.toSet()),
+							graph.descendants(top).size()));
+		});
+		return links;
+	}
+
+	@Override
+	public Optional<NearTops> nearTopsOf(StorylineId storyline, Collection<StorylineId> stops) {
+		Objects.requireNonNull(storyline, "storyline");
+		Objects.requireNonNull(stops, "stops");
+		// 합쳐진 스토리라인은 남는 행으로 풀린다 — 물은 스토리라인과 멈출 스토리라인을 한 번에 읽는다
+		Set<Long> asked = new LinkedHashSet<>();
+		asked.add(storyline.value());
+		stops.forEach(stop -> asked.add(stop.value()));
+		Map<Long, StoredStoryline> found = this.storylines.findAll(List.copyOf(asked));
+		StoredStoryline self = found.get(storyline.value());
+		if (self == null) {
+			return Optional.empty();
+		}
+		RelationGraph graph = graph();
+		long top = StorylineTops.rootOf(self.id(), graph);
+		Set<Long> stopTops = new TreeSet<>();
+		for (StorylineId stop : stops) {
+			StoredStoryline stored = found.get(stop.value());
+			if (stored != null) {
+				stopTops.add(StorylineTops.rootOf(stored.id(), graph));
+			}
+		}
+		return Optional.of(new NearTops(new StorylineId(top),
+				storylineIds(TopContinuations.nearestStops(top, stopTops, TopContinuations.precedingTops(graph))),
+				storylineIds(TopContinuations.nearestStops(top, stopTops, TopContinuations.nextTops(graph)))));
+	}
+
+	@Override
 	public <K> Map<K, EventTally> tallies(Map<K, ? extends Collection<StorylineId>> groups, EventPeriod period) {
 		Objects.requireNonNull(groups, "groups");
 		Objects.requireNonNull(period, "period");
@@ -294,14 +351,6 @@ class StorylineDirectoryService implements StorylineDirectory {
 			}
 		}
 		return new UnlinkedEvents(events, articles);
-	}
-
-	@Override
-	public List<StorylineRelationView> relationsOf(StorylineId id) {
-		// 합쳐진 스토리라인이면 남는 쪽을 따른 뒤 읽는다 — 합칠 때 관계를 남는 쪽으로 옮겼다(storyline-R32)
-		return this.storylines.find(id.value())
-			.map(stored -> this.relations.of(stored.id()).stream().map(RelationViews::of).toList())
-			.orElse(List.of());
 	}
 
 	/** 기간의 큰 스토리라인을 주어진 기준으로 판정한다 — 공개 조회(지금 기준)와 미리보기(제안 기준)가 함께 쓴다 */
@@ -439,6 +488,10 @@ class StorylineDirectoryService implements StorylineDirectory {
 	private ClosedMembers closure(Collection<Long> storylineIds, RelationGraph graph) {
 		Map<Long, Set<Long>> families = ClosedMembers.families(storylineIds, graph);
 		return new ClosedMembers(families, this.memberships.members(ClosedMembers.everyone(families)));
+	}
+
+	private static Set<StorylineId> storylineIds(Collection<Long> values) {
+		return values.stream().map(StorylineId::new).collect(Collectors.toSet());
 	}
 
 	private static List<EventId> ids(Collection<Long> values) {

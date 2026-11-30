@@ -14,7 +14,10 @@ public interface StorylineReview {
 	/** 스토리라인과 그 모든 하위의 직접 소속 전부와 저마다의 판정 근거 — 스토리라인 ID · 사건 ID 순 */
 	List<StorylineMembershipView> memberships(StorylineId id);
 
-	/** {@link StorylineDirectory#relationsOf} 와 같은 관계 · 같은 순서에 맺은 확률 · 판정 원본 ID · 그때의 관계 기준 */
+	/**
+	 * 스토리라인이 앞이거나 뒤인 관계 — 종류(포함 먼저) · 앞 ID · 뒤 ID 순(storyline-R25) — 와 저마다 맺은 확률 · 판정 원본 ID · 그때의 관계
+	 * 기준. 합쳐진 스토리라인이면 남는 스토리라인의 것이다
+	 */
 	List<StorylineRelationDetail> relations(StorylineId id);
 
 	/** 이 스토리라인이 든 물은 기록 — 상대 ID 순, 쌍마다 마지막 한 번 */

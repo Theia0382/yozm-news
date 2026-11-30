@@ -25,7 +25,7 @@
 - **관심도** — 사용자 × 주제 중분류 · 스토리라인 × 기준 시각의 관심 크기를 신호 이력과 노출 기록(섹션 사건)에서 조회할 때 계산하고, 관심 스토리라인 · 남길 스토리라인을 판정한다. 저장하지 않는다(digest-R23 ~ R25 · R49 ~ R51)
 - **관심사 히스토리** — 기준 시각마다의 주제 관심 · 스토리라인 관심과 이웃 기준 시각 사이의 변화를 공개 조회 `InterestHistory` 로 낸다. 저장하지 않는다(digest-R34 ~ R37)
 - **스토리라인 판정의 공급** — `user` 가 선언한 공급 인터페이스 `StorylineStandingNow` 를 구현해 사용자 하나의 지금 관심 스토리라인 · 남길 스토리라인의 꼭대기를 답한다. 저장하지 않는다(digest-R51)
-- **스토리라인에 묶인 지난 항목** — 날짜별로 보이는 다이제스트의 항목 가운데 항목을 묶은 스토리라인이 주어진 꼭대기에 드는 것을 공개 조회 `DigestDirectory.itemsOfStorylines` 로 낸다(digest-R53)
+- **스토리라인에 묶인 지난 항목** — 날짜별로 보이는 다이제스트의 항목 가운데 항목을 묶은 스토리라인이 주어진 꼭대기에 드는 것을 공개 조회 `DigestDirectory.itemsOfStorylines` 로 낸다(digest-R53). 같은 조회로 `user` 가 선언한 공급 인터페이스 `ReceivedStorylineTops` 를 구현해, 흐름 추적이 그 사용자가 받은 항목의 꼭대기인지 답한다(digest-R245)
 - **구독 제안** — 구독하지 않은 주제 중분류 가운데 제안할 것을 공개 조회 `TopicSuggestions` 로 낸다. 거절의 기록은 `user` 의 것이고, 거절 때의 관심은 `user` 가 선언한 공급 인터페이스 `TopicInterestNow` 를 구현해 답한다. 저장하지 않는다(digest-R41 ~ R43)
 
 하지 않는 것:
@@ -117,6 +117,7 @@
 - `user` 의 `TopicInterestNow`([user Spec](user.md#topicinterestnow)) — 구현은 `application` 의 `TopicSuggestionService` 다(digest-R43)
 - `user` 의 `InterestSignalWindow`([user Spec](user.md#interestsignalwindow)) — 구현은 `application` 의 `InterestSignalWindows` 다
 - `user` 의 `StorylineStandingNow`([user Spec](user.md#storylinestandingnow)) — 구현은 `application` 의 `StorylineStandingService` 다(digest-R51)
+- `user` 의 `ReceivedStorylineTops`([user Spec](user.md#receivedstorylinetops)) — 구현은 `application` 의 `ReceivedStorylineTopsService` 다(digest-R245)
 
 ### ReceivedArticles
 
@@ -664,7 +665,7 @@ sequenceDiagram
 - 공개 API · 공개 조회 — 컨트롤러는 없다
   - `reader` 의 화면용 처리기가 `DigestRequests`(digest-R31) · `DigestDirectory`(digest-R38 ~ R40) · `TopicSuggestions`(digest-R42)를 부른다
   - `report` 의 일정 회차가 `ReadyDigestDays`(digest-R54)를 부른다
-  - `user` 의 거절 처리기가 `TopicInterestNow`(digest-R43)를, `user` 의 정리 실행이 `StorylineStandingNow`(digest-R51)를 부른다
+  - `user` 의 거절 처리기가 `TopicInterestNow`(digest-R43)를, `user` 의 정리 실행이 `StorylineStandingNow`(digest-R51)를, `user` 의 추적 처리기가 `ReceivedStorylineTops`(digest-R245)를 부른다
 
 ### `application`
 
@@ -692,6 +693,7 @@ sequenceDiagram
   - 지금의 스토리라인 관심과 추적 중인 꼭대기(`storylines`)는 스토리라인 판정의 공급이 쓴다(digest-R180)
 - `InterestSignalWindows` — `user` 가 선언한 공급 인터페이스 `InterestSignalWindow` 의 구현. 창의 시작은 관심도의 정본 `InterestWindow.start` 다
 - `StorylineStandingService` — `user` 의 `StorylineStandingNow` 의 구현(digest-R180). `CurrentInterests.storylines` 로 읽어 `StorylineLevels` 의 관심 스토리라인 · 남길 스토리라인을 낸다
+- `ReceivedStorylineTopsService` — `user` 의 `ReceivedStorylineTops` 의 구현(digest-R245). `DigestDirectory.itemsOfStorylines` 를 그 꼭대기 하나 · 한 쪽 1개로 불러 항목이 있는지 본다
 - `TopicSuggestionService` — `TopicSuggestions` 와 `user` 의 `TopicInterestNow` 의 구현(digest-R41 ~ R43). `TopicSuggestionRule` 에 맡긴다. 트랜잭션 · 역할 애너테이션이 없고, 시계는 앱 시계(`InstantSource`, platform-R26)다
 - `DigestItemsService` — `feedback` 의 `DigestItems` 의 구현(digest-R14). 다이제스트 ID 가 1 보다 작으면 빈 목록이고 그 밖은 저장소에 맡긴다. 읽기 전용 트랜잭션이고 부르는 쪽의 트랜잭션이 있으면 거기에 든다. 역할 애너테이션이 없다
 
@@ -1616,7 +1618,7 @@ public record TokenUsage(int inputTokens, int outputTokens) { }
   - 인용 섹션은 그 섹션 사건 전부의 선정 이유 가운데 `MAJOR_STORYLINE` > `INTEREST` > `SUBSCRIBED` 순으로 가장 높은 것이다. 인용 유무와 무관하게 섹션 사건으로 정한다
   - 섹션 사건이 없으면 `SUBSCRIBED` 다
   - 큰 슬롯 사건은 언제나 그 큰 판정 행의 항목에 든다(digest-R46). 그래서 큰 슬롯 항목은 `MAJOR_STORYLINE` 이다
-- **digest-R53** — 스토리라인에 묶인 지난 항목(`DigestDirectory.itemsOfStorylines`). 하위 규칙은 digest-R238 ~ R241 이다
+- **digest-R53** — 스토리라인에 묶인 지난 항목(`DigestDirectory.itemsOfStorylines`). 하위 규칙은 digest-R238 ~ R241 · digest-R245 이다
 - **digest-R229** — 날짜 보기는 그 사용자의 그 날짜 행 전부에서 만든다. 보이는 다이제스트는 digest-R13 의 행이다(`ShownDigestSql` 이 표시한 행)
   - 표시한 행이 둘 이상이면 `IllegalArgumentException` 이다
   - 그 행이 `READY` 가 아니거나 digest-R1 이 `READY` 에 보장하는 칸이 없으면 `IllegalStateException` 이다. 그 칸은 시작 때 적는 공급자 · 모델 · 후보 수(digest-R57)와 끝낼 때 적는 토큰 · 끝낸 시각(digest-R59)이다
@@ -1653,6 +1655,7 @@ public record TokenUsage(int inputTokens, int outputTokens) { }
   - 다음 쪽이 있으면 이 쪽 마지막 항목의 (날짜, 위치)를 커서로 낸다. 커서보다 뒤의 항목부터 이어져 빠지거나 겹치지 않는다
 - **digest-R240** — 항목은 `DigestItemRef` 의 값을 싣고 본문 · 인용은 싣지 않는다
 - **digest-R241** — 읽기 전용 트랜잭션 하나에서 읽는다. 사용자를 인자로 받는 조회이고, 화면 경로에서는 세션 사용자로만 부른다
+- **digest-R245** — 받은 항목의 흐름(`ReceivedStorylineTops.received`, `user` 가 선언 — user-R145): 그 사용자의 그 꼭대기에 든 지난 항목(digest-R238)이 하나라도 있으면 참이다. 풀기를 다시 쓰지 않고 `itemsOfStorylines` 를 한 쪽 1개로 부른다. 부르는 쪽(`user` 의 추적 처리기)의 트랜잭션이 있으면 그 안에서 읽는다. 그 까닭은 [ADR-0356](../adr/0356-flow-tracking-accepts-only-flows-that-reached-the-user.md)에 있다
 
 ### READY 다이제스트 날짜 수
 
@@ -1811,3 +1814,4 @@ public record TokenUsage(int inputTokens, int outputTokens) { }
 | [0324](../adr/0324-report-failures-become-notices-through-an-event-declared-by-the-receiving-user-module-like-digest-failures.md) | 리포트 실패는 받는 쪽 user 가 선언한 이벤트로 다이제스트와 같은 꼴의 알림이 되고, 실패 원인 타입을 함께 쓴다 |
 | [0326](../adr/0326-development-names-call-a-shared-storyline-storyline-a-user-storyline-user-storyline-and-a-judgement-candidate-of-unknown-kind-candidate.md) | 개발 이름은 공유 스토리라인을 `Storyline`, 사용자 스토리라인을 `UserStoryline` 으로 부르고, 종류를 모르는 판정 후보는 `Candidate` 로 부른다 |
 | [0353](../adr/0353-an-item-whose-summaries-fall-short-of-the-top-story-summary-lower-bound-is-a-headline-the-next-item-takes-its-seat-and-the-count-is-recorded.md) | 요약문이 주요 뉴스 요약 하한보다 짧은 항목은 헤드라인이고, 큰 화제 밖 빈자리는 다음 항목이 채우며, 그 수를 다이제스트 행에 남긴다 |
+| [0356](../adr/0356-flow-tracking-accepts-only-flows-that-reached-the-user.md) | 흐름 추적은 그 사용자에게 닿은 흐름만 받는다 |

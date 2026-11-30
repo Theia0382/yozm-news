@@ -9,7 +9,10 @@ import { useAdminClient } from "@/features/admin/adminSession";
 import { ArticleTitle } from "@/features/admin/ArticleTitle";
 import { EVENT_KEY } from "@/features/admin/eventQueries";
 import { decidedByLabels, eventStatusLabels } from "@/features/admin/labels";
-import { storylineStateLabels } from "@/shared/lib/storylineState";
+import {
+  storylineIdName,
+  storylineStateLabels,
+} from "@/shared/lib/storylineState";
 import { formatProbability } from "@/features/admin/metrics";
 import { storylinePath } from "@/features/admin/storylineQueries";
 import { REVIEW_TABLE } from "@/features/admin/tables";
@@ -130,7 +133,7 @@ function DetailView({ detail }: { detail: Detail }) {
             {detail.storylines.map((storyline) => (
               <li key={storyline.id}>
                 <Link to={storylinePath(storyline.id)} className="underline">
-                  흐름 {storyline.id}
+                  {storylineIdName(storyline.id)}
                 </Link>{" "}
                 · {storylineStateLabels[storyline.state]} · 사건{" "}
                 {storyline.eventCount}

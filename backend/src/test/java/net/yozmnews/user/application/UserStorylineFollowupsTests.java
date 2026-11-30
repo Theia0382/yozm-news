@@ -254,7 +254,7 @@ class UserStorylineFollowupsTests {
 		UserId user = user("alice@example.com");
 		long storyline = storyline();
 		Instant tracked = Instant.parse("2026-07-01T00:00:00Z");
-		this.subscriptions.subscribe(user, new StorylineId(storyline), tracked);
+		subscribe(user, new StorylineId(storyline), tracked);
 
 		this.subscriptions.view(user, tracked.plus(Duration.ofDays(200)));
 
@@ -271,7 +271,7 @@ class UserStorylineFollowupsTests {
 		long later = storyline();
 		UserStorylineFixtures.follows(this.jdbc, earlier, later);
 		Instant tracked = Instant.parse("2026-07-01T00:00:00Z");
-		this.subscriptions.subscribe(user, new StorylineId(earlier), tracked);
+		subscribe(user, new StorylineId(earlier), tracked);
 		// 뒤 스토리라인에 반응이 있다 — 뒤 스토리라인도 씨앗이다
 		UserStorylineFixtures.reaction(this.jdbc, user, UserStorylineFixtures.eventIn(this.jdbc, later), "LIKE",
 				tracked.plusSeconds(60));
@@ -308,7 +308,7 @@ class UserStorylineFollowupsTests {
 		UserStorylineFixtures.follows(this.jdbc, root, left);
 		UserStorylineFixtures.follows(this.jdbc, root, right);
 		// 갈라지기 전 root 를 추적하면 갈래마다 사용자 스토리라인 — 먼저 만든 것이 헤드가 작은 left 갈래를 잇는다
-		this.subscriptions.subscribe(user, new StorylineId(root), TRACKED);
+		subscribe(user, new StorylineId(root), TRACKED);
 		List<Saved> before = saved(user);
 		assertThat(before).extracting(Saved::members).containsExactly(Set.of(root, left), Set.of(root, right));
 		long leftUserStoryline = before.get(0).id();
@@ -368,6 +368,12 @@ class UserStorylineFollowupsTests {
 			}
 		}
 		throw new AssertionError("리스너가 추적 씨앗을 옮기지 않았다: " + storyline);
+	}
+
+	/** 그 사용자에게 닿은 흐름으로 둔 뒤 추적한다 — 추적은 닿은 흐름만 받는다(user-R145). 받은 다이제스트 항목 하나를 넣는다 */
+	private StorylineSubscriptions.SubscribeOutcome subscribe(UserId user, StorylineId storyline, Instant now) {
+		UserStorylineFixtures.received(this.jdbc, user, storyline.value());
+		return this.subscriptions.subscribe(user, storyline, now);
 	}
 
 }

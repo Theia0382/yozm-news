@@ -6,6 +6,7 @@ export type StorylineCard = components["schemas"]["StorylineCardResponse"];
 export type StorylineTimeline =
   components["schemas"]["StorylineTimelineResponse"];
 export type StorylineRef = components["schemas"]["StorylineRefResponse"];
+export type TimelineSummary = components["schemas"]["TimelineSummaryResponse"];
 export type TimelineEvent = components["schemas"]["TimelineEventResponse"];
 export type NewsArticle = components["schemas"]["NewsArticleResponse"];
 

@@ -11,18 +11,18 @@ import net.yozmnews.event.EventDirectory;
 import net.yozmnews.event.EventId;
 
 /**
- * 사건의 대표 기사 맞붙이기 — docs/specs/reader.md §5 reader-R3 · R4.
+ * 사건의 대표 기사 맞붙이기 — docs/specs/reader.md §5 reader-R20 · R63 · R64.
  * <p>
- * 대표는 사건 기사 전체에서 고른 것이다({@link EventDirectory#representativesOfAll} — 운영자 화면과 같은 정본). 한 응답에 한 번 부른다 — 카드 ·
- * 타임라인 사건 · 관계 상대의 대표 사건을 모아 넘긴다.
+ * 대표는 사건 기사 전체에서 고른 것이다({@link EventDirectory#representativesOfAll} — 운영자 화면과 같은 정본). 한 응답에 한 번 부른다 — 타임라인
+ * 사건 · 리포트의 사건 인용을 모아 넘긴다. 스토리라인은 대표 기사로 부르지 않는다({@link StorylineNames}).
  */
-final class StorylineTitles {
+final class EventTitles {
 
 	private final EventDirectory events;
 
 	private final ScreenArticles articles;
 
-	StorylineTitles(EventDirectory events, ScreenArticles articles) {
+	EventTitles(EventDirectory events, ScreenArticles articles) {
 		this.events = Objects.requireNonNull(events, "events");
 		this.articles = Objects.requireNonNull(articles, "articles");
 	}

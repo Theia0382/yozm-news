@@ -60,6 +60,7 @@ public class StorylineSubscriptionScopeTests {
 		UserTables.deleteAll(this.jdbc);
 		this.jdbc.sql("delete from login_failures").update();
 		this.jdbc.sql("delete from llm_credentials").update();
+		this.jdbc.sql("delete from digests").update();
 		StorylineRows.clear(this.jdbc);
 	}
 
@@ -71,6 +72,11 @@ public class StorylineSubscriptionScopeTests {
 		// A 만 키가 있다 — 키가 없는 B 도 구독 경로를 쓴다
 		LlmKeyRows.give(this.jdbc, a.id().value());
 		long storyline = storyline();
+		// 추적은 그 사용자에게 닿은 흐름만 받는다 — A 만 그 흐름의 다이제스트 항목을 받았다. B 가 누르면 없는 스토리라인과 같다
+		UserStorylineFixtures.received(this.jdbc, a.id(), storyline);
+		this.mockMvc.perform(put("/api/storyline-subscriptions/{id}", storyline).with(b))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.result").value("UNKNOWN_STORYLINE"));
 
 		this.mockMvc.perform(put("/api/storyline-subscriptions/{id}", storyline).with(a))
 			.andExpect(status().isOk())
@@ -96,6 +102,7 @@ public class StorylineSubscriptionScopeTests {
 			.single()).as("B 의 해제는 A 의 구독을 지우지 않는다").isOne();
 		// 키가 없는 B 의 구독은 B 의 것이다 — A 의 목록에 들지 않는다
 		long other = storyline();
+		UserStorylineFixtures.received(this.jdbc, b.id(), other);
 		this.mockMvc.perform(put("/api/storyline-subscriptions/{id}", other).with(b))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.result").value("SUBSCRIBED"));
@@ -114,6 +121,8 @@ public class StorylineSubscriptionScopeTests {
 		LlmKeyRows.give(this.jdbc, a.id().value());
 		long ofA = storyline();
 		long ofB = storyline();
+		UserStorylineFixtures.received(this.jdbc, a.id(), ofA);
+		UserStorylineFixtures.received(this.jdbc, b.id(), ofB);
 		this.mockMvc.perform(put("/api/storyline-subscriptions/{id}", ofA).with(a)).andExpect(status().isOk());
 		this.mockMvc.perform(put("/api/storyline-subscriptions/{id}", ofB).with(b)).andExpect(status().isOk());
 

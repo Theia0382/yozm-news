@@ -27,8 +27,17 @@ export type SubscriptionAction = SubscriptionChange["action"];
 export type StorylineCardsResult =
   components["schemas"]["StorylineCardsResponse"];
 
-/** 스토리라인 ID → 카드 — 받지 못한(그새 지워진) ID 는 없다 */
-export type CardsById = ReadonlyMap<number, StorylineCard>;
+/**
+ * 카드와 그 스토리라인의 이름 · 타임라인을 볼 수 있는가(docs/specs/reader.md reader-R26 · R71). 이름은 내 정리에서 고른 꼭대기 제목이고, 볼 수
+ * 없거나 꼭대기 글이 없으면 null 이다(화면은 ID 로 적는다)
+ */
+export type ViewableCard = StorylineCard & {
+  title: string | null;
+  viewable: boolean;
+};
+
+/** 스토리라인 ID → 카드 — 받지 못한(그새 지워진 · 카드를 볼 수 없는) ID 는 없다 */
+export type CardsById = ReadonlyMap<number, ViewableCard>;
 
 /** 스토리라인 구독 조회 키의 접두 — 구독 조회는 모두 이 아래에 두어 구독 · 해제 뒤 한 번에 다시 읽힌다 */
 export const STORYLINE_SUBSCRIPTIONS_QUERY_KEY = [
@@ -168,7 +177,7 @@ async function fetchCards(
   client: ReturnType<typeof useApiClient>,
   ids: number[],
 ): Promise<CardsById> {
-  const cards = new Map<number, StorylineCard>();
+  const cards = new Map<number, ViewableCard>();
   for (let from = 0; from < ids.length; from += CARDS_PER_REQUEST) {
     const { data, response } = await client.GET("/api/storyline-cards", {
       params: { query: { ids: ids.slice(from, from + CARDS_PER_REQUEST) } },
@@ -177,14 +186,18 @@ async function fetchCards(
       throw new StorylineRequestError(response.status);
     }
     for (const entry of data.cards) {
-      cards.set(entry.requestedId, entry.storyline);
+      cards.set(entry.requestedId, {
+        ...entry.storyline,
+        title: entry.title,
+        viewable: entry.viewable,
+      });
     }
   }
   return cards;
 }
 
 /**
- * 스토리라인 ID 여럿의 카드 — 제목 · 상태 · 마지막 기사 시각. 카드 처리기는 빈 ids 를 받지 않으므로 ID 가 없으면 묻지 않는다. 추적 중인
+ * 스토리라인 ID 여럿의 카드 — 이름 · 상태 · 마지막 기사 시각. 카드 처리기는 빈 ids 를 받지 않으므로 ID 가 없으면 묻지 않는다. 추적 중인
  * 사용자 스토리라인 목록은 사용자 스토리라인마다 헤드 하나를, 추적 기록은 한 쪽의 스토리라인을 묻는다 — 한 번의 상한을 넘으면 나눠 묻는다
  */
 export function useStorylineCards(ids: number[]) {
