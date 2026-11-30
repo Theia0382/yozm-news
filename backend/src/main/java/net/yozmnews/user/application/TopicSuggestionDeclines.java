@@ -1,9 +1,9 @@
-package net.yozmnews.user;
+package net.yozmnews.user.application;
 
 import net.yozmnews.platform.UserId;
 
 /**
- * 구독 제안 거절 조회 — 다이제스트의 구독 제안이 다시 내지 않을 주제를 고를 때 읽는다. docs/specs/user.md §3 · user-R65
+ * 구독 제안 거절 조회 — 구독 제안({@link TopicSuggestionService})이 다시 내지 않을 주제를 고를 때 읽는다. docs/specs/user.md §4 · user-R65
  * <p>
  * 사용자를 인자로 받는 조회다 — 화면 경로에서는 세션 사용자로만 부른다. 쓰지 않는다.
  */

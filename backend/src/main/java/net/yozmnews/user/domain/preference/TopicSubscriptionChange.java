@@ -1,13 +1,14 @@
-package net.yozmnews.user;
+package net.yozmnews.user.domain.preference;
 
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Set;
 
 import net.yozmnews.tag.TagSetId;
+import net.yozmnews.user.TopicSubscriptionAction;
 
 /**
- * 주제 구독 이력 행 하나 — 소비자 조회 {@link TopicSubscriptionHistory} 의 값. docs/specs/user.md §3 · user-R58
+ * 주제 구독 이력 행 하나 — 주제 구독 이력 조회({@code application} 의 {@code TopicSubscriptionHistory})의 값. docs/specs/user.md §4 · user-R58
  *
  * @param recordedKey 기록된 키 — 기록 당시 버전의 대분류 키 또는 중분류 전체 키
  * @param recordedVersion 기록 당시 태그 체계 버전

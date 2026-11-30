@@ -22,9 +22,9 @@ import net.yozmnews.tag.TagSetId;
 import net.yozmnews.user.DigestExposure;
 import net.yozmnews.user.InterestPoint;
 import net.yozmnews.user.TopicSubscriptionAction;
-import net.yozmnews.user.TopicSubscriptionCause;
-import net.yozmnews.user.TopicSubscriptionChange;
 import net.yozmnews.user.TopicSubscriptionStep;
+import net.yozmnews.user.domain.preference.TopicSubscriptionCause;
+import net.yozmnews.user.domain.preference.TopicSubscriptionChange;
 import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.Test;
 

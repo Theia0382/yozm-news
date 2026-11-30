@@ -25,8 +25,6 @@ import net.yozmnews.user.DigestExposure;
 import net.yozmnews.user.DigestExposures;
 import net.yozmnews.user.StorylineSubscriptionChange;
 import net.yozmnews.user.StorylineSubscriptionDirectory;
-import net.yozmnews.user.TopicSubscriptionChanges;
-import net.yozmnews.user.TopicSubscriptionHistory;
 import net.yozmnews.user.UserStorylineDirectory;
 import net.yozmnews.user.UserStorylineView;
 import net.yozmnews.user.domain.interest.InterestFormula;
@@ -34,6 +32,7 @@ import net.yozmnews.user.domain.interest.InterestRecord;
 import net.yozmnews.user.domain.interest.InterestSignals;
 import net.yozmnews.user.domain.interest.InterestWindow;
 import net.yozmnews.user.domain.interest.UserStorylines;
+import net.yozmnews.user.domain.preference.TopicSubscriptionChanges;
 import org.springframework.stereotype.Service;
 
 /**
@@ -134,11 +133,10 @@ class InterestMaterials {
 	 * 노출 행의 사건을 지금 사건으로 푼다 — {@link EventDirectory#MAX_RESOLVE_EVENTS} 씩 나눠 묻고, 지운 사건의 행은 버린다. 순서 그대로
 	 */
 	private List<DigestExposure> current(List<DigestExposure> rows) {
-		List<EventId> ids = rows.stream().map(DigestExposure::event).distinct().toList();
 		Map<EventId, EventId> current = new HashMap<>();
-		for (int i = 0; i < ids.size(); i += EventDirectory.MAX_RESOLVE_EVENTS) {
-			int end = Math.min(ids.size(), i + EventDirectory.MAX_RESOLVE_EVENTS);
-			current.putAll(this.events.currentOf(ids.subList(i, end)));
+		for (List<EventId> chunk : Chunks.of(rows.stream().map(DigestExposure::event).toList(),
+				EventDirectory.MAX_RESOLVE_EVENTS)) {
+			current.putAll(this.events.currentOf(chunk));
 		}
 		List<DigestExposure> resolved = new ArrayList<>(rows.size());
 		for (DigestExposure row : rows) {

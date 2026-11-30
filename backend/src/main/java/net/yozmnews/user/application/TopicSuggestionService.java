@@ -17,11 +17,7 @@ import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.user.DigestInterests;
 import net.yozmnews.user.DigestInterestsDirectory;
-import net.yozmnews.user.TopicInterestNow;
 import net.yozmnews.user.TopicSubscription;
-import net.yozmnews.user.TopicSuggestionDecline;
-import net.yozmnews.user.TopicSuggestionDeclineList;
-import net.yozmnews.user.TopicSuggestionDeclines;
 import net.yozmnews.user.TopicSuggestionList;
 import net.yozmnews.user.TopicSuggestions;
 import net.yozmnews.user.UserTimezones;
@@ -31,7 +27,7 @@ import net.yozmnews.user.domain.interest.TopicSuggestionRule;
 import org.springframework.stereotype.Service;
 
 /**
- * 구독 제안 — {@link TopicSuggestions} 와 {@code user} 가 선언한 {@link TopicInterestNow} 의 구현. 지금의 관심은 둘 다
+ * 구독 제안 — {@link TopicSuggestions} 와 {@link CurrentTopicInterest} 의 구현. 지금의 관심은 둘 다
  * {@link CurrentInterests} 가 내고, 제안 판정은 {@link TopicSuggestionRule} 이 한다. 구독한 중분류는 {@code user} 의
  * {@link DigestInterestsDirectory}, 거절은 {@link TopicSuggestionDeclines} 로 읽는다. docs/specs/digest.md §4 · digest-R41 ·
  * digest-R42
@@ -41,7 +37,7 @@ import org.springframework.stereotype.Service;
  * 역할 공통).
  */
 @Service
-class TopicSuggestionService implements TopicSuggestions, TopicInterestNow {
+class TopicSuggestionService implements TopicSuggestions, CurrentTopicInterest {
 
 	private final DigestInterestsDirectory digestInterests;
 

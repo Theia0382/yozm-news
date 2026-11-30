@@ -26,9 +26,6 @@ import net.yozmnews.tag.application.LineageActiveEvaluations;
 import net.yozmnews.user.DigestExposures;
 import net.yozmnews.user.DigestInterestsDirectory;
 import net.yozmnews.user.StorylineSubscriptionDirectory;
-import net.yozmnews.user.TopicSubscriptionHistory;
-import net.yozmnews.user.TopicSuggestionDeclineList;
-import net.yozmnews.user.TopicSuggestionDeclines;
 import net.yozmnews.user.TopicSuggestionList;
 import net.yozmnews.user.UserStorylineDirectory;
 import net.yozmnews.user.UserTables;
@@ -43,7 +40,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.TestPropertySource;
 
 /**
- * 구독 제안 — 제안 조회({@code TopicSuggestions})와 {@code user} 가 선언한 {@code TopicInterestNow} 의 구현. 실제 PostgreSQL 위에
+ * 구독 제안 — 제안 조회({@code TopicSuggestions})와 {@code CurrentTopicInterest} 의 구현. 실제 PostgreSQL 위에
  * 다이제스트 인용 · 좋아요 이력 · 주제 구독 · 거절 행을 넣고, 지금을 기준 시각으로 둔 관심 x 를 손으로 계산한 리터럴로 단언한다.
  * <p>
  * 다이제스트를 끝낸 시각 {@link #COMPLETED} 에 노출 둘 · 좋아요 둘이 있다. 노출 · 반응의 무게 w 가 같아 x = 2w ÷ (2w + 3) 이다 — 정확히 30일

@@ -16,6 +16,7 @@ import net.yozmnews.account.application.PasswordHashing;
 import net.yozmnews.account.domain.account.AccountRepository;
 import net.yozmnews.account.domain.credential.PasswordCredentialRepository;
 import net.yozmnews.tag.TagSetDirectory;
+import net.yozmnews.user.application.TopicSuggestionDeclines;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

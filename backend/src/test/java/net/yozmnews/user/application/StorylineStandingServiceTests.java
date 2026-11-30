@@ -23,9 +23,7 @@ import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.tag.application.LineageActiveEvaluations;
 import net.yozmnews.user.DigestExposures;
-import net.yozmnews.user.StorylineStanding;
 import net.yozmnews.user.StorylineSubscriptionDirectory;
-import net.yozmnews.user.TopicSubscriptionHistory;
 import net.yozmnews.user.UserStorylineDirectory;
 import net.yozmnews.user.UserStorylineFixtures;
 import net.yozmnews.user.UserTimezones;
@@ -39,7 +37,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.TestPropertySource;
 
 /**
- * 스토리라인 판정 — {@code user} 가 선언한 {@code StorylineStandingNow} 의 구현. 실제 PostgreSQL 위에 다이제스트 노출 · 좋아요 / 싫어요 이력 ·
+ * 스토리라인 판정 — {@code CurrentStorylineStanding} 의 구현. 실제 PostgreSQL 위에 다이제스트 노출 · 좋아요 / 싫어요 이력 ·
  * 흐름 추적 행을 넣고, 지금을 기준 시각으로 둔 관심 스토리라인 · 남길 스토리라인의 꼭대기를 손으로 계산한 집합으로 단언한다.
  * <p>
  * 다이제스트를 끝낸 시각 {@link #COMPLETED} 의 하루 뒤가 지금이라 노출 · 반응 · 추적의 무게 w 는 0.5 ^ (1 ÷ 30) ≈ 0.977 이다. 스토리라인 관심

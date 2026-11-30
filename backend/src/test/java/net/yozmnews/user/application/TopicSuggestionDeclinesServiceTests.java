@@ -15,8 +15,6 @@ import net.yozmnews.tag.TagKeyMapping;
 import net.yozmnews.tag.TagKind;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
-import net.yozmnews.user.TopicSuggestionDecline;
-import net.yozmnews.user.TopicSuggestionDeclineList;
 import net.yozmnews.user.UserTables;
 import net.yozmnews.user.domain.suggestion.RecordedDecline;
 import net.yozmnews.user.domain.suggestion.TopicSuggestionDeclineRepository;

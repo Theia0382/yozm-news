@@ -8,8 +8,8 @@ import java.util.Set;
 
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.user.InterestPoint;
-import net.yozmnews.user.TopicSubscriptionChange;
 import net.yozmnews.user.TopicSubscriptionStep;
+import net.yozmnews.user.domain.preference.TopicSubscriptionChange;
 
 /**
  * 관심사 히스토리의 기준 시각마다 관심과 변화 — 정본 — docs/specs/digest.md §5 · digest-R35 · digest-R36

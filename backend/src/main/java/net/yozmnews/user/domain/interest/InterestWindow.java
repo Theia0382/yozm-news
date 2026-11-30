@@ -13,7 +13,7 @@ import net.yozmnews.feedback.FeedbackChange;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.user.DigestExposure;
 import net.yozmnews.user.StorylineSubscriptionChange;
-import net.yozmnews.user.TopicSubscriptionChange;
+import net.yozmnews.user.domain.preference.TopicSubscriptionChange;
 
 /**
  * 기준 시각 하나의 관심 — 재료({@link InterestRecord})에서 창 [{@link #start}(기준 시각), 창 끝) 안의 행만 골라 산식에 넘긴다. 정본 —

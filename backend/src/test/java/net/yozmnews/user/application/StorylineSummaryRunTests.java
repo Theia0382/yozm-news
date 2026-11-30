@@ -22,8 +22,6 @@ import net.yozmnews.platform.UserId;
 import net.yozmnews.reader.InterestRows;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.user.DigestModelDirectory;
-import net.yozmnews.user.StorylineStanding;
-import net.yozmnews.user.StorylineStandingNow;
 import net.yozmnews.user.UserStorylineFixtures;
 import net.yozmnews.user.adapter.out.fake.FakeStorylineSummarizer;
 import net.yozmnews.user.domain.summary.StorylineSummarizer;
@@ -82,7 +80,7 @@ class StorylineSummaryRunTests {
 	SummaryMaterials materials;
 
 	@Autowired
-	StorylineStandingNow realStanding;
+	CurrentStorylineStanding realStanding;
 
 	@Autowired
 	TransactionTemplate transaction;
@@ -297,7 +295,7 @@ class StorylineSummaryRunTests {
 		long summarized = reactedStoryline("가", 1);
 		run(followed(summarized), NOW).run(this.user);
 		long keptOnly = reactedStoryline("나", 1);
-		StorylineStandingNow kept = user -> Optional
+		CurrentStorylineStanding kept = user -> Optional
 			.of(new StorylineStanding(Set.of(), Set.of(new StorylineId(summarized), new StorylineId(keptOnly))));
 
 		assertThat(run(kept, NOW).run(this.user)).isEqualTo(SummaryRunResult.NOTHING);
@@ -497,7 +495,7 @@ class StorylineSummaryRunTests {
 			.orElseThrow();
 	}
 
-	private static StorylineStandingNow followed(long... storylines) {
+	private static CurrentStorylineStanding followed(long... storylines) {
 		Set<StorylineId> tops = new java.util.HashSet<>();
 		for (long storyline : storylines) {
 			tops.add(new StorylineId(storyline));
@@ -505,7 +503,7 @@ class StorylineSummaryRunTests {
 		return user -> Optional.of(new StorylineStanding(tops, Set.of()));
 	}
 
-	private StorylineSummaryRun run(StorylineStandingNow standing, Instant now) {
+	private StorylineSummaryRun run(CurrentStorylineStanding standing, Instant now) {
 		DigestModelDirectory models = user -> Optional.of(MODEL);
 		return new StorylineSummaryRun(models, this.lock, this.followups, this.userStorylines, this.summaries, standing,
 				this.materials, this.script, this.transaction, InstantSource.fixed(now));

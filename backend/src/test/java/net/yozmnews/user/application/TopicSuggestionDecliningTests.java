@@ -11,7 +11,6 @@ import net.yozmnews.TestcontainersConfiguration;
 import net.yozmnews.platform.UserId;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
-import net.yozmnews.user.TopicInterestNow;
 import net.yozmnews.user.UserTables;
 import net.yozmnews.user.application.TopicSuggestionDeclining.DeclineOutcome;
 import net.yozmnews.user.application.TopicSuggestionDeclining.UnknownTopicException;
@@ -28,7 +27,7 @@ import org.springframework.test.context.TestPropertySource;
 
 /**
  * 구독 제안 거절 — 화면이 본 버전 확인, 중분류 키 확인, 거절 때 관심을 공급에서 받아 적음, 같은 버전 · 키를 다시 거절하면 덮어씀. 공급
- * ({@link TopicInterestNow})은 시험이 정한 값을 내는 대체물이고, 저장은 실제 PostgreSQL 이다.
+ * ({@link CurrentTopicInterest})은 시험이 정한 값을 내는 대체물이고, 저장은 실제 PostgreSQL 이다.
  * <p>
  * 지키는 규칙: user-R64
  */
@@ -87,7 +86,7 @@ class TopicSuggestionDecliningTests {
 	@Test
 	void anotherVersionThanTheActiveOneIsNotWritten() {
 		AtomicInteger asked = new AtomicInteger();
-		TopicInterestNow counting = (user, tagSet, subtopic) -> {
+		CurrentTopicInterest counting = (user, tagSet, subtopic) -> {
 			asked.incrementAndGet();
 			return OptionalDouble.of(0.4);
 		};
@@ -103,7 +102,7 @@ class TopicSuggestionDecliningTests {
 
 	@Test
 	void aSupplyThatCannotAnswerMeansTheTagSetChanged() {
-		TopicInterestNow silent = (user, tagSet, subtopic) -> OptionalDouble.empty();
+		CurrentTopicInterest silent = (user, tagSet, subtopic) -> OptionalDouble.empty();
 
 		DeclineOutcome outcome = new TopicSuggestionDeclining(this.tagSets, silent, this.declines).decline(this.user,
 				active(), "economy.markets", AT);

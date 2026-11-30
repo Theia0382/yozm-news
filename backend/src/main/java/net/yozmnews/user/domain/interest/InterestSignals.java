@@ -17,8 +17,8 @@ import net.yozmnews.user.StorylineSubscriptionAction;
 import net.yozmnews.user.StorylineSubscriptionCause;
 import net.yozmnews.user.StorylineSubscriptionChange;
 import net.yozmnews.user.TopicSubscriptionAction;
-import net.yozmnews.user.TopicSubscriptionCause;
-import net.yozmnews.user.TopicSubscriptionChange;
+import net.yozmnews.user.domain.preference.TopicSubscriptionCause;
+import net.yozmnews.user.domain.preference.TopicSubscriptionChange;
 
 /**
  * 읽은 이력 행에서 관심도 산식의 입력을 고르는 정본 — docs/specs/digest.md §5

@@ -38,7 +38,6 @@ import net.yozmnews.user.InterestPoint;
 import net.yozmnews.user.InterestTimeline;
 import net.yozmnews.user.StorylineSubscriptionDirectory;
 import net.yozmnews.user.TopicSubscriptionAction;
-import net.yozmnews.user.TopicSubscriptionHistory;
 import net.yozmnews.user.TopicSubscriptionStep;
 import net.yozmnews.user.UserStorylineDirectory;
 import net.yozmnews.user.UserTables;

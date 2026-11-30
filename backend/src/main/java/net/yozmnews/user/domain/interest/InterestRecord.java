@@ -12,7 +12,7 @@ import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.user.DigestExposure;
 import net.yozmnews.user.StorylineSubscriptionChange;
-import net.yozmnews.user.TopicSubscriptionChange;
+import net.yozmnews.user.domain.preference.TopicSubscriptionChange;
 
 /**
  * 범위 하나에서 읽은 관심도 재료 — 기준 시각마다 {@link InterestWindow} 가 창으로 잘라 쓴다. 기간 판단은 없다. docs/specs/digest.md §5 · digest-R25
