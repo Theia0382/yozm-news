@@ -13,9 +13,9 @@
 - **채우기** — 운영자가 기간을 정해, 그 기간에 처음 본 기사 가운데 배정이 없는 기사를 사건 묶기 대기에 넣는다(event-R19)
 - **지운 기사 따르기** — `article` 이 기사를 지우면 그 기사의 대기 행 · 배정 · 후보 · 표현을 지우고 사건을 다시 맞춘다(event-R8)
 - **사건 병합 · 정비** — 같은 반복 작업의 병합 회차가 바뀐 열린 사건을 가까운 열린 사건과 합친다. 합칠지는 배정의 산식과 판정으로 정하고, 배정 때 받은 확률이 확률 기준 미만인 쌍은 묻지 않는다. 확인을 끝내지 못한 사건은 뒤로 미뤄 다른 사건의 확인을 막지 않는다. 하루 1회 사건 정비가 오래된 사건을 대표 기사와 함께 닫고, 닫힌 사건에 장기 검색 인덱스를 두고, 다 쓴 기사 표현을 지운다(event-R13, [ADR-0084](../adr/0084-event-merge-applies-assignment-scoring-between-events-and-keeps-merged-rows-pointing-to-survivors.md) · [ADR-0086](../adr/0086-events-close-after-an-idle-period-since-the-last-join-or-a-maximum-period-since-opening.md) · [ADR-0087](../adr/0087-closed-event-assignments-are-not-rejudged-and-closing-and-merging-are-not-undone.md) · [ADR-0088](../adr/0088-article-features-kept-until-their-event-closes-and-unassigned-ones-for-the-window-plus-a-margin.md) · [ADR-0089](../adr/0089-long-term-hnsw-indexes-on-closed-events-created-per-model-version-at-runtime-by-the-worker-role.md) · [ADR-0119](../adr/0119-event-merge-does-not-ask-band-pairs-whose-prior-assignment-probability-is-below-the-probability-threshold.md) · [ADR-0213](../adr/0213-event-merge-defers-events-whose-check-did-not-finish-until-a-retry-time-on-the-event-row-and-never-drops-them.md))
-- **사건 조회 · 대표 기사 · 기간 집계** — 공개 조회 `EventDirectory` 로 사건과 그 기사, 기사의 사건, 사건 목록을 내고 합쳐진 사건을 푼다. 사건마다 대표 기사를 고른다. 사건 집합마다 조회 기간 안 기사의 기간 집계를 세고, 기간 안 기사가 있는 모든 사건을 한데 모은 기간 전체 집계를 낸다. 사건 목록과 `storyline` 의 큰 판정이 이 집계를 쓴다(event-R14 · R15 · R20, [ADR-0117](../adr/0117-big-judgement-materials-are-tallied-by-event-per-group-of-events-and-storyline-passes-only-event-ids.md))
-- **운영자 사건 조회** — 운영자 화면에 공개 조회 `EventReview` 로 사건 배정 기준, 합쳐진 사건, 판정 원본의 쓰임, 기사 하나의 배정과 표현의 핵심 말을 낸다. 배정 · 병합 판정 기록은 반영한 판정 원본의 ID 를 남겨, 판정의 쓰임과 지금 결과를 잇는다(event-R12 · R13 · R22, [ADR-0094](../adr/0094-event-membership-judgements-identified-by-id-read-by-operators-and-referenced-by-the-records-that-apply-them.md))
-- **사건 변화 알림** — 사건을 바꾸는 쓰기는 같은 트랜잭션에서 바뀐 사건 ID 를 발행하고(`EventsChanged`), 사건을 지우면 지운 사건 ID 를 따로 발행한다(`EventsRemoved`). 스토리라인 잇기의 재료(사건 표현 · 이웃 사건 · 말 수 · 채우기 대상)를 공개 조회로 낸다(event-R23 ~ R25, [ADR-0105](../adr/0105-storylines-link-incrementally-from-event-change-notifications-and-events-publish-changed-event-ids.md) · [ADR-0267](../adr/0267-removed-events-are-announced-by-event-and-feedback-deletes-their-feedback-with-recording-and-removal-ordered-by-a-fence.md))
+- **사건 조회 · 대표 기사 · 기간 집계** — 공개 조회 `EventDirectory` 로 사건과 그 기사, 기사의 사건, 사건 목록을 내고 합쳐진 사건을 푼다. 사건마다 대표 기사를 고른다. 사건 집합마다 조회 기간 안 기사의 기간 집계를 세고, 기간 안 기사가 있는 모든 사건을 한데 모은 기간 전체 집계를 낸다(event-R14 · R15 · R20, [ADR-0117](../adr/0117-big-judgement-materials-are-tallied-by-event-per-group-of-events-and-storyline-passes-only-event-ids.md))
+- **운영자 사건 조회** — 운영자용 공개 조회 `EventReview` 로 사건 배정 기준, 합쳐진 사건, 판정 원본의 쓰임, 기사 하나의 배정과 표현의 핵심 말을 낸다. 배정 · 병합 판정 기록은 반영한 판정 원본의 ID 를 남겨, 판정의 쓰임과 지금 결과를 잇는다(event-R12 · R13 · R22, [ADR-0094](../adr/0094-event-membership-judgements-identified-by-id-read-by-operators-and-referenced-by-the-records-that-apply-them.md))
+- **사건 변화 알림** — 사건을 바꾸는 쓰기는 같은 트랜잭션에서 바뀐 사건 ID 를 발행하고(`EventsChanged`), 사건을 지우면 지운 사건 ID 를 따로 발행한다(`EventsRemoved`). 잇기의 재료(사건 표현 · 이웃 사건 · 말 수 · 채우기 대상)를 공개 조회로 낸다(event-R23 ~ R25, [ADR-0105](../adr/0105-storylines-link-incrementally-from-event-change-notifications-and-events-publish-changed-event-ids.md) · [ADR-0267](../adr/0267-removed-events-are-announced-by-event-and-feedback-deletes-their-feedback-with-recording-and-removal-ordered-by-a-fence.md))
 
 하지 않는 것:
 
@@ -65,13 +65,13 @@
 | 장기 검색 인덱스 | 닫힌 사건 중심의 HNSW 인덱스. 모델 버전마다 하나이고, 사건 정비가 실행 중에 만든다(event-R69) |
 | 조회 기간 | 사건 조회 · 기간 집계가 받는 기간(`EventPeriod`). 길이의 상한과 기간 안 기사를 고르는 법은 event-R78 이다 |
 | 사건 집합 | 기간 집계의 입력 하나. 부르는 쪽이 정한 키마다의 사건 여럿이다(`EventDirectory.tallies`, event-R15) |
-| 기간 집계 | 사건 하나 또는 사건 집합의 조회 기간 안 기사 수 · 그 기사들의 서로 다른 소스 수 · 중요도 평균 · 중요도 합(`EventTally`). 사건 목록과 `storyline` 의 큰 판정이 쓴다(event-R15) |
+| 기간 집계 | 사건 하나 또는 사건 집합의 조회 기간 안 기사 수 · 그 기사들의 서로 다른 소스 수 · 중요도 평균 · 중요도 합(`EventTally`, event-R15) |
 | 대표 기사 | 사건의 기사 가운데 사건 중심에 가장 가까운 기사. 닫을 때 남긴 대표가 있으면 그것이다(event-R14) |
 | 판정 원본의 쓰임 | `evaluation` 의 사건 소속 판정 원본을 반영한 기록. 배정 판정이면 그 판정으로 쓴 배정, 병합 판정이면 그 판정으로 남긴 병합 판정 기록이다(event-R22) |
 
 ## 3. 공개 인터페이스
 
-이 모듈은 사건 변화 알림(`EventsChanged`)과 사건 삭제 알림(`EventsRemoved`)을 발행한다. 공개 조회 셋(`EventDirectory` · 운영자 화면의 `EventReview` · 처리 현황 `EventProcessing`)과 공개 운영 API 하나(`EventIntakeAdministration`)를 낸다. 받는 이벤트와 부르는 다른 모듈의 공개 API 는 [§4 다른 모듈](#다른-모듈)에 있다. `EventReview` · `EventProcessing` 과 운영 API 는 `admin` 이 운영자 요청으로 부른다([ADR-0045](../adr/0045-admin-module-serves-operator-api-over-module-public-operation-apis.md)).
+이 모듈은 사건 변화 알림(`EventsChanged`)과 사건 삭제 알림(`EventsRemoved`)을 발행한다. 공개 조회 셋(`EventDirectory` · 운영자용 `EventReview` · 처리 현황 `EventProcessing`)과 공개 운영 API 하나(`EventIntakeAdministration`)를 낸다. 받는 이벤트와 부르는 다른 모듈의 공개 API 는 [§4 다른 모듈](#다른-모듈)에 있다. `EventReview` · `EventProcessing` 과 운영 API 의 운영자 처리기는 `admin` 이 낸다([ADR-0045](../adr/0045-admin-module-serves-operator-api-over-module-public-operation-apis.md)).
 
 ### EventsChanged
 
@@ -90,7 +90,6 @@ public record EventsChanged(List<EventId> eventIds) {}   // 비어 있지 않고
   - 무엇이 일어났는지는 싣지 않는다. 받는 쪽이 `EventDirectory.find` 로 지금 상태(없음 · 남는 사건 · 그대로)를 읽어 가른다
   - 그래서 같은 사건의 알림이 순서를 바꾸거나 두 번 와도 받는 쪽의 결과가 같다
   - 알리지 않는 쓰기는 event-R23 에 있다
-  - 받는 쪽: `storyline`
 
 ### EventsRemoved
 
@@ -107,7 +106,6 @@ public record EventsRemoved(List<EventId> eventIds) {}   // 비어 있지 않고
 - 계약
   - 발행 시점과 횟수는 event-R25 다. 이벤트 발행 레지스트리에 기록되고, 리스너는 커밋 뒤에 받는다
   - 받는 쪽은 그 ID 를 가리키는 자기 행을 지우면 된다. 다시 처리해도 결과가 같게 받는다
-  - 받는 쪽: `feedback`([feedback Spec](feedback.md#지운-사건--지운-항목-따르기) feedback-R5)
 
 ### EventIntakeAdministration · IntakeFillResult
 
@@ -153,7 +151,7 @@ public interface EventProcessing {
 
 ### EventDirectory
 
-사건 조회다. 다른 모듈이 사건과 그 기사, 대표 기사와 기간 집계, 스토리라인 잇기의 재료를 읽고 합쳐진 사건을 푼다(event-R13 · R14 · R15 · R20 · R24). 구현은 `application` 의 `EventDirectoryService` 다.
+사건 조회다. 다른 모듈이 사건과 그 기사, 대표 기사와 기간 집계, 잇기의 재료를 읽고 합쳐진 사건을 푼다(event-R13 · R14 · R15 · R20 · R24). 구현은 `application` 의 `EventDirectoryService` 다.
 
 ```java
 public interface EventDirectory {
@@ -208,8 +206,7 @@ public interface EventDirectory {
   - `profiles` · `neighbors` · `termCounts` 는 사용자를 모르는 잇기의 재료다. 점수 · 말의 무게 · 판정은 부르는 쪽이 한다. `neighbors` 의 코사인 하한과 상한 수, `termCounts` 의 범위도 부르는 쪽이 정한다
   - `tallies` 는 집합의 뜻을 모른다(event-R76)
   - `currentOf` · `absorbedInto` 는 쓰지 않는 풀기다. 합쳐진 사건을 가리키는 다른 모듈의 기록은 그 모듈이 읽을 때 `currentOf` 로 풀고, 남는 사건으로 풀리는 기록은 `absorbedInto` 로 찾는다([ADR-0266](../adr/0266-feedback-is-recorded-under-the-original-event-id-and-feedback-resolves-merged-events-through-event-when-reading-with-the-last-pressed-value-winning.md))
-  - `absorbedInto` 는 합칠 때의 값(시각 · 확률 · 대표 기사)을 내지 않는다. 운영자 화면은 그 값을 `EventReview.mergedInto` 로 읽는다
-  - `articleIdsOf` 는 독자 화면이 타임라인 사건의 기사로 받은 소식을 맞추는 데 쓴다
+  - `absorbedInto` 는 합칠 때의 값(시각 · 확률 · 대표 기사)을 내지 않는다. 그 값은 `EventReview.mergedInto` 가 낸다
 
 ### EventId · EventPeriod · EventView · EventArticleView · EventStatus · DecidedBy
 
@@ -283,7 +280,7 @@ HTTP 엔드포인트는 없다.
 
 ### EventReview · AssignmentCriteria · MergedEvent · JudgementUse · MergePair · ArticleAssignment · AssignmentCandidate · ArticleKeyTerms
 
-운영자 화면의 사건 조회다. 사건 배정 기준, 합쳐진 사건, 판정 원본의 쓰임, 기사 하나의 배정과 표현의 핵심 말을 낸다(event-R12 · R13 · R17 · R22). 구현은 `application` 의 `EventReviewService` 다.
+운영자용 사건 조회다. 사건 배정 기준, 합쳐진 사건, 판정 원본의 쓰임, 기사 하나의 배정과 표현의 핵심 말을 낸다(event-R12 · R13 · R17 · R22). 구현은 `application` 의 `EventReviewService` 다.
 
 ```java
 public interface EventReview {
@@ -696,7 +693,7 @@ sequenceDiagram
   - 계기와 주기: JobRunr 반복 작업 `event-cleanup` 이 하루 1회 `CleanupRound` 로 사건 정비를 한다(event-R13)
   - 멱등성: 다시 돌려도 결과가 같다(event-R71)
   - 실패 처리: 재시도하지 않고 다음 날 다시 돈다. 단계마다의 실패는 event-R71 이다
-- 공개 API 의 구현 — `EventIntakeAdministrationService` · `EventDirectoryService` · `EventReviewService` · `EventProcessingService`(`application`, 두 역할). 다른 모듈이 부르고, 운영 API 와 `EventReview` 는 `admin` 이 운영자 요청으로 부른다
+- 공개 API 의 구현 — `EventIntakeAdministrationService` · `EventDirectoryService` · `EventReviewService` · `EventProcessingService`(`application`, 두 역할). 다른 모듈이 부르고, 운영 API 와 `EventReview` 의 운영자 처리기는 `admin` 이 낸다
 - 기동 시 동작 — `AssignmentConfiguration` 이 설정을 검증된 기준으로 바꾼다. 어기면 기동하지 않는다(event-R47 · R68)
 - 컨트롤러는 없다
 
@@ -1069,9 +1066,9 @@ sequenceDiagram
 
 ### 대표 기사 · 기간 집계
 
-기간 집계를 `event` 가 세는 이유는 [ADR-0117](../adr/0117-big-judgement-materials-are-tallied-by-event-per-group-of-events-and-storyline-passes-only-event-ids.md)에 있다. 집계로 큰 스토리라인을 고르는 판정과 그 기준은 [storyline Spec "큰 판정"](storyline.md#큰-판정)에 있다.
+기간 집계를 `event` 가 세는 이유는 [ADR-0117](../adr/0117-big-judgement-materials-are-tallied-by-event-per-group-of-events-and-storyline-passes-only-event-ids.md)에 있다.
 
-- **event-R14** — 대표 기사는 사건의 기사 전체 가운데 사건 중심에 가장 가까운 기사다(`EventDirectory.representativesOfAll`). 사건 목록, 운영자 화면, 독자 화면의 스토리라인([reader Spec](reader.md)), 닫기와 합치기가 같은 대표를 쓴다.
+- **event-R14** — 대표 기사는 사건의 기사 전체 가운데 사건 중심에 가장 가까운 기사다(`EventDirectory.representativesOfAll`). 이 모듈의 사건 목록 · 닫기 · 합치기와 이 조회를 부르는 쪽이 모두 같은 대표를 쓴다.
   - 사건 모델 버전의 표현이 있는 기사를 중심과의 거리 순(같으면 기사 ID 순)으로 먼저, 표현이 없는 기사를 그 뒤에 발행 시각 · 기사 ID 순으로 두고 첫째를 고른다. 표현이 없는 기사는 표현을 지웠거나 다른 모델 버전의 표현만 있는 기사다
   - 정렬의 정본은 `CentroidOrder` 이고, 서술 기사(event-R11)와 같다
   - 닫을 때 남긴 대표 기사(event-R66)가 있으면 그것이다. 닫힌 사건은 기사 표현을 지운다(event-R70)
@@ -1125,7 +1122,7 @@ sequenceDiagram
   - 사건 행은 사건 저장소(`EventRepository`)의 쓰기 다섯(`open` · `update` · `delete` · `absorb` · `close`)만 쓴다. 이 모듈의 모든 과정이 사건을 바꿀 때 이 다섯을 지난다
   - 다섯 쓰기는 열린 트랜잭션 안에서만 부를 수 있고, 밖에서 부르면 실패한다
   - 대표 기사 비우기와 병합 확인 표시 · 병합 미룸은 알리지 않는다
-- **event-R24** — 스토리라인 잇기의 재료 조회를 덮는다. 하위 규칙: event-R86 ~ R89
+- **event-R24** — 잇기의 재료 조회를 덮는다. 하위 규칙: event-R86 ~ R89
 - **event-R25** — 사건을 지우는 쓰기(`EventRepository.delete`)는 같은 트랜잭션에서 지운 사건 ID 를 `EventsRemoved` 로 한 번 발행한다.
   - 싣는 사건은 비어서 지운 사건과 그 사건에 합쳐져 함께 지운 사건 행이고, `EventsChanged`(event-R23)와 같은 ID 다
   - 사건을 지우는 길은 `EventShrinkWriter` 하나다. 그래서 지운 기사 따르기(event-R8)와 재판정의 옮기기(event-R54)가 사건을 비울 때 모두 알린다

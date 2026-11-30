@@ -8,7 +8,7 @@
 
 - **등록과 운영 설정** — 소스를 수집 프로필로 등록하고(프리셋 참조 또는 운영자 프로필), 운영자 원문을 고치고, 소스 · 피드를 켜고 끄며, 운영자 수집 주기를 둔다. 피드는 한 번 받아 본 미리보기가 활성화 기준을 넘을 때만 켠다. 기동 때 저장된 피드를 지금의 프로필과 대조한다. 이 운영 기능과 운영 목록을 공개 API(`SourceAdministration`)로 낸다
 - **숨김과 삭제** — 소스 · 피드를 숨기고(끄고 목록에서 빼되 행과 받은 기사를 남긴다) 다시 보이며, 지운다(행을 지우고 `SourceDeleted` · `FeedDeleted` 를 발행해 그 소스 · 피드만 가진 기사까지 지우게 한다). 다른 모듈이 피드가 아직 있는지 묻는 공개 조회(`SourceDirectory`)를 낸다
-- **출처 이름 기록** — 프로필에서 마지막으로 확인한 소스 이름을 기록해, 프로필을 얻지 못해도 출처를 보일 수 있게 한다. 다른 모듈이 피드의 출처 이름 · 섹션을 읽는 공개 조회(`FeedLabels`)와, 사용자가 고를 소스 목록을 읽는 공개 조회(`SourceNames`)를 낸다. `SourceNames` 는 `user` 의 제외 소스가 쓴다
+- **출처 이름 기록** — 프로필에서 마지막으로 확인한 소스 이름을 기록해, 프로필을 얻지 못해도 출처를 보일 수 있게 한다. 다른 모듈이 피드의 출처 이름 · 섹션을 읽는 공개 조회(`FeedLabels`)와, 사용자가 고를 소스 목록을 읽는 공개 조회(`SourceNames`)를 낸다
 - **수집 일정** — 수집할 피드를 고르고, 겹치지 않게 점유하고, 같은 언론사에 요청이 몰리지 않게 띄우고, 결과로 다음 수집 시각을 정한다
 - **피드 요청** — 조건부 GET 으로 피드를 받고, 내부 주소로 가는 요청을 막고, 한 번의 수집에 마감 · 크기 상한을 건다
 - **정규화** — 받은 문서를 수집 프로필대로 보정 · 파싱하고 항목마다 기사 값을 만든다
@@ -55,7 +55,7 @@
 | 피드 읽기 설정 | 한 피드를 받아 기사로 만드는 데 쓰이는 프로필 값. 드는 값은 표 아래 목록이고, 정본은 `FeedReading`(§4)이다 |
 | 새 항목의 가장 늦은 발행 시각 | 지금까지 새 항목의 발행 시각 가운데 가장 늦은 것(source-R123) |
 | 숨김 | 소스 · 피드를 끄고 운영 목록 · 운영 연산에서 빼는 것. 행 · 원문 · 수집 상태 · 받은 기사는 남고 다시 보일 수 있다(source-R53) |
-| 삭제 | 소스 · 피드의 행을 지우는 것. 되돌릴 수 없고, 그 소스 · 피드만 가진 기사도 `article` 이 지운다(source-R55) |
+| 삭제 | 소스 · 피드의 행을 지우는 것. 되돌릴 수 없고, 그 소스 · 피드만 가진 기사도 함께 지워진다(source-R55) |
 | 출처 이름 | `source` 가 프로필에서 마지막으로 확인한 소스 이름. 운영 설정과 다른 행에 기록한다(source-R57) |
 
 피드 읽기 설정에 드는 값:
@@ -202,7 +202,7 @@ public interface SourceDirectory {
 
 ### FeedLabels · FeedLabel
 
-다른 모듈이 피드의 출처 이름 · 섹션을 읽는 조회. 평가 입력의 피드 맥락, 기사 헤드라인의 출처 이름(`article` 의 article-R17), 운영자 화면의 기사 상세(`admin`), 알림의 출처 이름(`user`)이 쓴다. 구현은 `application` 의 `FeedLabelService` 다.
+다른 모듈이 피드의 출처 이름 · 섹션을 읽는 조회. 구현은 `application` 의 `FeedLabelService` 다.
 
 ```java
 public interface FeedLabels {
@@ -227,7 +227,7 @@ public record FeedLabel(@Nullable String sourceName, @Nullable String section) {
 
 ### SourceNames · SourceName
 
-다른 모듈이 사용자가 고를 소스 목록을 읽는 조회. `user` 의 제외 소스가 쓴다. 구현은 `application` 의 `SourceNameService` 다.
+다른 모듈이 사용자가 고를 소스 목록을 읽는 조회. 구현은 `application` 의 `SourceNameService` 다.
 
 ```java
 public interface SourceNames {
@@ -285,7 +285,7 @@ public record FetchedArticle(String title, URI link, @Nullable String guid, @Nul
 
 ### SourceAdministration
 
-소스 · 피드의 운영 기능 — 운영자 화면이 부른다. 구현은 `application` 의 `SourceAdministrationService` 다.
+소스 · 피드의 운영 기능 — 운영자 처리기는 `admin` 이 낸다. 구현은 `application` 의 `SourceAdministrationService` 다.
 
 ```java
 public interface SourceAdministration {
@@ -1199,7 +1199,7 @@ public sealed interface FetchResult {
   - 거절하면 바뀌는 것은 피드를 받으려 잡은 요청 시작 시각 예약(source-R110)뿐이다
 - **source-R66** — 이미 켜진 피드를 켜면 받지 않고 켜진 결과다
 - **source-R67** — 이용조건 검토일은 소스를 켤 때만 본다. 피드를 켤 때는 보지 않는다
-- **source-R68** — 소스 · 피드 행은 운영자의 삭제(source-R55)로만 지운다. 받은 기사의 기록이 소스 · 피드 ID 를 가리키므로, 지울 때 그 기록도 `article` 이 지운다. 프로필에서 빠진 피드도 남는다. 운영자는 그 피드를 숨기거나 지울 수 있다(source-R54)
+- **source-R68** — 소스 · 피드 행은 운영자의 삭제(source-R55)로만 지운다. 받은 기사의 기록이 소스 · 피드 ID 를 가리키므로, 지울 때 그 기록도 함께 지워진다(source-R151). 프로필에서 빠진 피드도 남는다. 운영자는 그 피드를 숨기거나 지울 수 있다(source-R54)
 - **source-R69** — 피드 식별자 · 프리셋 키는 저장된 뒤 바꾸지 않는다
 - **source-R70** — 기동 때 숨긴 소스를 포함해 소스마다 지금의 프로필과 저장된 피드를 대조한다.
   - 프로필에 새로 생긴 피드는 꺼진 피드로 더한다. 경로는 등록과 같다(source-R64)
@@ -1464,7 +1464,7 @@ public sealed interface FetchResult {
 - **source-R130** — 검사는 한 트랜잭션에서 대상 행을 피드 ID 순으로 잠그고 판정 · 쓰기를 한다. 먼저 잡힌 잠금은 기다린다. 잠근 동안 수집 결과 반영은 기다리고 수집 대상 잠금(source-R104)은 그 행을 건너뛰므로, 옛 입력으로 판정한 상태가 쓰이지 않는다
 - **source-R131** — 피드 건강 검사는 상태가 바뀐 피드가 있는 회차에 상태를 쓴 트랜잭션에서 `FeedStatusesChanged` 를 한 번 발행한다. 판정 시각과 바뀐 피드마다 이전 · 새 상태(피드 ID 순, 복귀 포함)를 싣는다. 바뀐 피드가 없는 회차는 발행하지 않는다
 - **source-R132** — 상태가 바뀐 피드만 커밋 뒤 로그를 남긴다. `DEGRADED` · `STALE` 진입은 WARN, `ACTIVE` 복귀는 INFO 다. 문구는 피드와 전이, 그 피드의 수집 상태 값을 담는다
-- **source-R133** — 운영자에게 알리는 것은 저장된 상태(운영자 화면) · source-R132 의 로그 · `user` 가 이 이벤트로 운영자 계정에 남기는 화면 내 알림이다([ADR-0135](../adr/0135-feed-status-changes-publish-each-check-runs-transitions-and-gather-into-one-unread-notice-per-active-admin-read-up-to-the-seen-revision.md))
+- **source-R133** — 운영자에게 알리는 것은 저장된 상태(운영자 화면) · source-R132 의 로그 · 이 이벤트로 운영자 계정에 남는 화면 내 알림이다([ADR-0135](../adr/0135-feed-status-changes-publish-each-check-runs-transitions-and-gather-into-one-unread-notice-per-active-admin-read-up-to-the-seen-revision.md))
 
 ### 운영자 프로필 입력
 
@@ -1619,7 +1619,7 @@ RSS 품질이 피드마다 크게 다르므로 사전 보정 → 파싱 → 필�
   - 요청 예약 · 출처 이름 · 소스 행을 지운다
   - `SourceDeleted` 를 발행한다
 - **source-R150** — 피드 삭제는 한 트랜잭션에서 그 피드의 소스 행을 배타 잠금하고, 피드를 다시 읽어 대상(source-R54)을 판정한 뒤, 수집 상태 · 피드 행을 지우고 `FeedDeleted` 를 발행한다. 소스 잠금이 같은 식별자를 다시 넣는 원문 수정과 줄을 세운다
-- **source-R151** — 소비자 `article` 이 그 소스 · 피드의 엔트리와 엔트리가 남지 않은 기사를 지운다([article-R15](article.md#지운-소스--피드)). `user` 는 `SourceDeleted` 를 받아 그 소스의 제외 행을 지운다([user Spec](user.md#관심-설정) user-R49). 그 처리가 실패하면 이벤트 재처리가 다시 처리한다. 남겨진 발행을 폐기하면 기사 쪽 삭제는 일어나지 않는다
+- **source-R151** — 그 소스 · 피드를 가리키는 다른 모듈의 행은 `SourceDeleted` · `FeedDeleted` 를 받는 쪽이 지운다. 그 처리가 실패하면 이벤트 재처리가 다시 처리한다. 남겨진 발행을 폐기하면 받는 쪽의 삭제는 일어나지 않는다
 - **source-R152** — 다른 모듈은 피드가 아직 있는지를 `SourceDirectory` 로 묻는다. 숨긴 피드는 있다
 - **source-R153** — 운영자의 삭제는 커밋 뒤 소스 ID · 프리셋 키(있으면) · 지운 피드 ID 를 담은 경고 로그로 남긴다
 - **source-R154** — 소스 삭제는 소스 행의 배타 잠금으로, 요청 시작 시각 예약 · 기동 대조는 공유 잠금으로 줄을 선다. 공유 잠금은 운영자의 다른 변경(키를 바꾸지 않는 갱신)과는 서로 기다리지 않는다
@@ -1679,7 +1679,7 @@ RSS 품질이 피드마다 크게 다르므로 사전 보정 → 파싱 → 필�
 | `sources.preset_key` · `sources.profile` | 둘 중 하나다(제약, source-R60). `preset_key` 의 고유 제약이 같은 프리셋의 두 번째 소스를 막는다(source-R61) |
 | `sources.poll_interval_minutes` · `feeds.poll_interval_minutes` | 운영자 소스 주기 · 피드 주기(분). 정하지 않았으면 비어 있다(source-R14) |
 | `hidden_at` | 숨긴 시각. 비어 있으면 숨기지 않았다(source-R143) |
-| `feeds` 의 행 | 운영자의 삭제로만 지운다(source-R68). `article` 의 피드별 기록이 `feeds.id` 를 가리킨다 |
+| `feeds` 의 행 | 운영자의 삭제로만 지운다(source-R68). 다른 모듈의 피드별 기록이 `feeds.id` 를 가리킨다 |
 
 `feed_poll_states`:
 

@@ -141,22 +141,15 @@ public record ArticleHeadline(ArticleId id, String title, List<String> sources, 
 - 계약
   - 트랜잭션을 열지 않는다. `firstSeenSince` · `sources` · `publishedAt` 은 질의 하나다
   - `findAll` 은 엔트리 · 기사 두 질의로 읽고, 각 질의는 그 순간의 값이다. 엔트리를 먼저 읽으므로 두 질의 사이에 지운 기사는 결과에서 빠진다
-  - `first_seen_at` 에는 인덱스가 없어 `firstSeenSince` 는 표 전체를 읽는다. 드문 운영 연산(체계 변경 · 사건 묶기 채우기)이 부른다
+  - `first_seen_at` 에는 인덱스가 없어 `firstSeenSince` 는 표 전체를 읽는다. 드문 운영 연산이 부른다
   - `findAll` 은 출처 이름 · 피드 섹션을 담지 않는다. 그것은 `source` 의 공개 조회가 낸다
   - `headlines` 는 `findAll` 한 번과 `source` 의 `FeedLabels.labels` 한 번으로 출처 이름을 엮는다. 두 질의 사이에 지운 기사 · 피드는 결과 · 이름에서 빠진다
-
-부르는 쪽:
-
-- `headlines` — 운영자 화면(`admin`)과 독자 화면(`reader`)이 기사 한 줄을 그리고, 변화 리포트의 재료 조립이 사건 줄의 대표 기사 제목을 읽는다
-- `firstSeenSince` — `tag` 가 체계를 바꿀 때 재평가 대상을, `event` 가 사건 묶기 채우기 대상을 고른다
-- `publishedAt` — 다이제스트 후보 선별이 발행 시각 하한 · 순위에 쓴다
-- `sources` — `event` 가 기간 집계의 서로 다른 소스 수를 센다
 
 관련 규칙: article-R7 · article-R8 · article-R17.
 
 ### ArticleAdministration
 
-기사 쪽 운영 기능이다. 운영자 화면이 부르고, 구현은 `application` 의 `ArticleAdministrationService` 다.
+기사 쪽 운영 기능이다. 운영자 처리기는 `admin` 이 내고, 구현은 `application` 의 `ArticleAdministrationService` 다.
 
 ```java
 public interface ArticleAdministration {
