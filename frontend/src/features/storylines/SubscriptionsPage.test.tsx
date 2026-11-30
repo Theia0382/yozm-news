@@ -345,7 +345,7 @@ describe("SubscriptionsPage", () => {
 
     expect(
       await screen.findByText(
-        "추적 중인 흐름이 없습니다. 다이제스트 항목이나 사건 타임라인의 흐름 추적 버튼으로 추적할 수 있습니다.",
+        "추적 중인 흐름이 없습니다. 다이제스트 항목이나 사건 흐름의 흐름 추적 버튼으로 추적할 수 있습니다.",
       ),
     ).toBeInTheDocument();
     const history = await screen.findByRole("list", { name: "추적 기록" });

@@ -228,7 +228,7 @@ export const NO_SUBSCRIPTIONS = "추적 중인 흐름이 없습니다.";
 
 /** 추적 중인 사용자 스토리라인이 없을 때 추적하는 길 */
 export const TRACK_HOW =
-  "다이제스트 항목이나 사건 타임라인의 흐름 추적 버튼으로 추적할 수 있습니다.";
+  "다이제스트 항목이나 사건 흐름의 흐름 추적 버튼으로 추적할 수 있습니다.";
 
 /** 추적 시각 한 줄 — 그새 지워진 스토리라인의 줄 */
 export function trackedAt(subscribedAt: string): string {

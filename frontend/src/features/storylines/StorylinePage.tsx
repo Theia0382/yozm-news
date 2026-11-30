@@ -1,7 +1,5 @@
 import { useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { SubscribeButton } from "@/features/storylines/SubscribeButton";
-import { useTrackingView } from "@/features/storylines/subscriptionQueries";
 import {
   type NewsArticle,
   type StorylineRef,
@@ -38,8 +36,9 @@ function readId(value: string | undefined): number | null {
 
 /**
  * 독자 화면의 스토리라인 하나 — 꼭대기의 사건 타임라인 · 앞 · 이어진 흐름 · 받은 소식 · 그 꼭대기를 가진 내 흐름의 정리(docs/specs/reader.md
- * reader-R3 ~ R5 · R23 · R70)와 흐름 추적 버튼(docs/specs/user.md user-R52). 스토리라인은 대표 기사로 부르지 않는다 — 제목은 ID 이고, 내 흐름의
- * 정리로 알아본다. 볼 수 없는 스토리라인은 서버가 없는 것과 같은 404 로 답한다
+ * reader-R3 ~ R5 · R23 · R70). 스토리라인은 대표 기사로 부르지 않는다 — 제목은 ID 이고, 내 흐름의 정리로 알아본다. 흐름 추적은
+ * 개인 흐름 화면 · 사건 흐름 탭 · 다이제스트 항목의 버튼이 한다(docs/specs/web.md web-R32). 볼 수 없는 스토리라인은 서버가 없는 것과 같은 404 로
+ * 답한다
  */
 export function StorylinePage() {
   const id = readId(useParams().id);
@@ -59,7 +58,6 @@ function Timeline({ id }: { id: number }) {
   const timeline = useStorylineTimeline(id);
   const navigate = useNavigate();
   const shown = timeline.data?.storyline.id;
-  const tracking = useTrackingView(shown === undefined ? [] : [shown]);
 
   // 합쳐졌거나 하위인 스토리라인의 ID 로 왔으면 서버가 낸 꼭대기의 주소로 바꾼다
   useEffect(() => {
@@ -81,13 +79,9 @@ function Timeline({ id }: { id: number }) {
   return (
     <>
       <header className="space-y-2">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <h1 className="min-w-0 text-2xl font-bold tracking-tight break-words">
-            {storylineIdName(storyline.id)}
-          </h1>
-          {/* 응답의 ID — 합쳐진 ID 로 왔어도 남는 스토리라인으로 추적한다 */}
-          <SubscribeButton storylineId={storyline.id} tracking={tracking} />
-        </div>
+        <h1 className="text-2xl font-bold tracking-tight break-words">
+          {storylineIdName(storyline.id)}
+        </h1>
         <p className="text-sm text-muted-foreground tabular-nums">
           {storylineStateLabels[storyline.state]} ·{" "}
           {formatDateTime(storyline.firstArticleAt)} ~{" "}
