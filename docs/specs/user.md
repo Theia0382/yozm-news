@@ -631,7 +631,7 @@ public record UserStorylineSummaryTop(UserStorylineSummaryRef userStoryline, Top
 
 ### ViewableStorylines
 
-볼 수 있는 스토리라인 — 독자 화면(`reader`)의 스토리라인 카드가 그 사용자에게 낼 카드를 가릴 때 읽는다. 구현은 `application` 의 `ViewableStorylinesService` 다.
+볼 수 있는 스토리라인 — 받은 ID 가운데 그 사용자가 카드를 볼 수 있는 것을 낸다. 구현은 `application` 의 `ViewableStorylinesService` 다.
 
 ```java
 public interface ViewableStorylines {
@@ -1615,13 +1615,12 @@ public interface SummaryJobQueue {
   - 실제 시간에서는 첫 기사 시각이 1시간 안의 미래인 사건만 그 시각이 지난 뒤의 실행으로 미뤄진다(발행 시각 해석, [source Spec](source.md#5-규칙과-불변식) source-R40)
   - 사건의 대표 기사와 스토리라인 구조(소속 · 관계 · 사용자 스토리라인 묶음)는 시각으로 자르지 않는다
 
-- **user-R143** — 스토리라인이 든 정리(`summariesOf`, 정본 `SummaryHolders`): 받은 스토리라인과 그 사용자의 정리된 사용자 스토리라인들이 저장한 추적 대상을 모두 `storyline` 의 포함 나무 꼭대기(`topsOfStorylines` — 합쳐졌으면 남는 쪽의 꼭대기)로 풀고, 꼭대기가 같은 것끼리 맞춘다. 이 값이 비지 않는 스토리라인이 세션 사용자가 볼 수 있는 스토리라인이다(reader-R69). 그 까닭은 [ADR-0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md)에 있다
+- **user-R143** — 스토리라인이 든 정리(`summariesOf`, 정본 `SummaryHolders`): 받은 스토리라인과 그 사용자의 정리된 사용자 스토리라인들이 저장한 추적 대상을 모두 `storyline` 의 포함 나무 꼭대기(`topsOfStorylines` — 합쳐졌으면 남는 쪽의 꼭대기)로 풀고, 꼭대기가 같은 것끼리 맞춘다. 이 값이 비지 않는 스토리라인이 세션 사용자가 볼 수 있는 스토리라인이다. 그 까닭은 [ADR-0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md)에 있다
   - 저장한 꼭대기가 그 뒤 합쳐졌거나 새 상위 아래로 들었어도 맞추기를 기다리지 않고 맞는다. 포함이 사라져 하위였던 스토리라인이 제 꼭대기가 된 경우는 다음 맞추기까지 맞지 않는다
   - 값은 사용자 스토리라인 ID 순이다. 꼭대기의 글은 지금 꼭대기가 그것인 저장 추적 대상 가운데 글이 있는 것에서, 그 꼭대기와 같은 ID 의 글, 없으면 ID 가 가장 작은 것의 글이다. 그것도 없으면 글이 없다
-  - 다이제스트 항목 · 변화 리포트 · 공용 타임라인 · 카드 · 개인 흐름 화면의 흐름 밖 갈래가 이 조회 하나를 쓴다
 - **user-R144** — 카드를 볼 수 있는 스토리라인(`cardable`, 정본 `CardScope`): 받은 ID 가운데, user-R143 의 값이 비지 않거나, 남는 스토리라인이 그 사용자의 추적 중인 사용자 스토리라인의 저장한 헤드이거나, 그 사용자가 직접 한 구독 이력 행(원인 `USER`)의 스토리라인을 지금 푼 것과 같은 것이다. 추적 목록 · 이력의 제목이 카드로 붙기 때문이다. 그 까닭은 [ADR-0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md)에 있다
   - 받은 ID 와 이력의 스토리라인은 `CurrentStorylines` 로 남는 쪽으로 푼다. 지워진 것은 들지 않는다
-- **user-R146** — 볼 수 있는 꼭대기의 저장 값(`summarizedMembers`): 그 사용자의 정리된 사용자 스토리라인들이 저장한 추적 대상 전부다 — user-R143 이 맞추는 것과 같은 저장 행이라, `storyline` 이 지금 꼭대기로 풀면 user-R143 의 값이 비지 않는 꼭대기 전부와 같다. 독자의 공용 타임라인이 볼 수 없는 꼭대기를 건너 앞 · 이어진 흐름을 이을 때 멈출 꼭대기로 넘긴다(reader-R23). 그 까닭은 [ADR-0360](../adr/0360-the-public-timeline-shows-only-tops-and-links-past-tops-the-user-cannot-view-to-the-nearest-viewable-ones.md)에 있다
+- **user-R146** — 볼 수 있는 꼭대기의 저장 값(`summarizedMembers`): 그 사용자의 정리된 사용자 스토리라인들이 저장한 추적 대상 전부다 — user-R143 이 맞추는 것과 같은 저장 행이라, `storyline` 이 지금 꼭대기로 풀면 user-R143 의 값이 비지 않는 꼭대기 전부와 같다. 그 까닭은 [ADR-0360](../adr/0360-the-public-timeline-shows-only-tops-and-links-past-tops-the-user-cannot-view-to-the-nearest-viewable-ones.md)에 있다
   - 풀지 않는다 — 푸는 일은 넘겨받는 `storyline` 의 걸음(storyline-R146)이 한다
 ### 폐지한 규칙
 
