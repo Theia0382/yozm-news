@@ -40,7 +40,6 @@ import net.yozmnews.digest.domain.item.ItemArrangement;
 import net.yozmnews.digest.domain.item.ItemGrouping;
 import net.yozmnews.digest.domain.item.ItemPlan;
 import net.yozmnews.digest.domain.item.ItemRules;
-import net.yozmnews.digest.domain.selection.ActiveEvaluation;
 import net.yozmnews.digest.domain.selection.ArticleFacts;
 import net.yozmnews.digest.domain.selection.BigRowOrder;
 import net.yozmnews.digest.domain.selection.BigSlotPicker;
@@ -72,7 +71,10 @@ import net.yozmnews.source.SourceId;
 import net.yozmnews.storyline.BigStoryline;
 import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineId;
+import net.yozmnews.tag.ActiveEvaluation;
+import net.yozmnews.tag.ActiveEvaluations;
 import net.yozmnews.tag.ArticleEvaluations;
+import net.yozmnews.tag.ArticleGroupFacts;
 import net.yozmnews.tag.EvaluationPeriod;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
@@ -86,8 +88,9 @@ import org.springframework.stereotype.Service;
  * 다이제스트 후보 선별 — 다른 모듈의 공개 조회로 재료를 읽어 {@code domain/selection} · {@code domain/item} 의 순수 단계에 넘기고, 고른
  * 사건을 항목으로 묶어 표본 기사에 프롬프트 재료를 붙여 생성의 입력({@link DigestInput})으로 낸다 — docs/specs/digest.md §4
  * <p>
- * 후보는 사건이다. 기간에 첫 평가된 기사 가운데 사건에 배정된 기사만 쓰고, 사건마다 평가 있는 소속 기사 전부로 사건의 값({@link EventFacts})을
- * 센다 — 기간 · 제외와 무관하다. 사건의 기사 가운데 그 기간에 든 · 기사 제외를 지난 기사가 표본({@link EventSample})의 모집단이다.
+ * 후보는 사건이다. 기간에 첫 평가된 기사 가운데 사건에 배정된 기사만 쓰고, 사건의 값({@link EventFacts})은 사건마다 평가 있는 소속 기사
+ * 전부를 한 묶음으로 {@code tag} 가 센 값이다 — 기간 · 제외와 무관하다. 사건의 기사 가운데 그 기간에 든 · 기사 제외를 지난 기사가
+ * 표본({@link EventSample})의 모집단이다.
  * <p>
  * 트랜잭션 없이 조회를 차례로 부른다 — 한 스냅숏이 아니다. 그 사이 지운 기사는 재료에서 빠지고, 생성이 후보 행으로 다시 거른다(digest-R9).
  * 관심 설정의 키 버전과 기사 평가 키를 푼 계보 표의 활성 버전이 다르면(조회 사이의 태그 체계 활성 전환) 처음부터 한 번 더 하고, 그래도 다르면
@@ -397,7 +400,7 @@ public class CandidateSelection {
 	}
 
 	/**
-	 * 사건들의 값 — 사건마다 배정된 기사 전부의 평가로 센다({@link ActiveEvaluations#eventFacts}). 평가 있는 소속 기사가 없는 사건은
+	 * 사건들의 값 — 사건마다 배정된 기사 전부를 한 묶음으로 센다({@link ActiveEvaluations#groupFacts}). 평가 있는 소속 기사가 없는 사건은
 	 * 빠진다
 	 * @param known 이미 읽은 사건의 값 — 그대로 결과에 넣고 다시 읽지 않는다
 	 * @return 사건 → 사건의 값({@code known} 포함). 계보 표의 활성 버전이 관심 설정의 버전과 다르면 빈 값
@@ -409,12 +412,12 @@ public class CandidateSelection {
 		if (missing.isEmpty()) {
 			return Optional.of(result);
 		}
-		Optional<Map<EventId, EventFacts>> read = this.activeEvaluations.eventFacts(this.events.articleIdsOf(missing),
-				active);
+		Optional<Map<EventId, ArticleGroupFacts>> read = this.activeEvaluations
+			.groupFacts(this.events.articleIdsOf(missing), active);
 		if (read.isEmpty()) {
 			return Optional.empty();
 		}
-		result.putAll(read.get());
+		read.get().forEach((event, facts) -> result.put(event, EventFacts.of(event, facts)));
 		return Optional.of(result);
 	}
 
@@ -424,7 +427,7 @@ public class CandidateSelection {
 	 * @return 계보 표의 활성 버전이 관심 설정의 버전과 다르면 빈 값
 	 */
 	private Optional<List<ArticleFacts>> facts(List<ArticleId> ids, TagSetId active) {
-		Optional<Map<ArticleId, ActiveEvaluation>> resolved = this.activeEvaluations.read(ids, active);
+		Optional<Map<ArticleId, ActiveEvaluation>> resolved = this.activeEvaluations.of(ids, active);
 		if (resolved.isEmpty()) {
 			return Optional.empty();
 		}

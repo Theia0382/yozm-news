@@ -10,6 +10,8 @@ import net.yozmnews.event.EventId;
 import net.yozmnews.llm.ReasoningEffort;
 import net.yozmnews.source.SourceId;
 import net.yozmnews.storyline.StorylineId;
+import net.yozmnews.tag.ActiveEvaluation;
+import net.yozmnews.tag.ArticleGroupFacts;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.tag.TopicStatus;
 import net.yozmnews.user.DigestInterests;
@@ -19,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * 선별 규칙 시험의 재료 — 손으로 적은 기사 · 사건 · 사용자. 기본 기사는 정치 행정 · 국내 · 스트레이트 · 소스 1 · 발행 2026-11-16T12:00Z 다.
- * 사건의 값은 {@link EventFacts#of} 가 소속 기사의 평가로 센다 — 기사 하나뿐인 사건은 그 기사의 주제 · 지역 · 중요도를 그대로 갖는다.
+ * 사건의 값은 소속 기사의 평가를 {@link ArticleGroupFacts#of} 로 센다 — 기사 하나뿐인 사건은 그 기사의 주제 · 지역 · 중요도를 그대로 갖는다.
  */
 final class Facts {
 
@@ -56,9 +58,9 @@ final class Facts {
 		return new CandidateEvent(event.facts(), List.of(tops), event.articles());
 	}
 
-	/** 사건의 값 — 소속 기사의 평가로 센다 */
+	/** 사건의 값 — 소속 기사의 평가를 한 묶음으로 센다({@code tag} 의 규칙) */
 	static EventFacts eventFacts(long id, List<Builder> members) {
-		return EventFacts.of(new EventId(id), members.stream().map(Builder::evaluation).toList());
+		return EventFacts.of(new EventId(id), ArticleGroupFacts.of(members.stream().map(Builder::evaluation).toList()));
 	}
 
 	/** 구독 행 — 대분류 politics(행정 · 입법), 중분류 economy.markets. 제외 없음 */

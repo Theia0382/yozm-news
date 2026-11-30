@@ -19,6 +19,7 @@ import net.yozmnews.digest.domain.interest.InterestRecord;
 import net.yozmnews.digest.domain.interest.InterestTimelines;
 import net.yozmnews.digest.domain.interest.InterestWindow;
 import net.yozmnews.platform.UserId;
+import net.yozmnews.tag.ActiveEvaluations;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.user.UserTimezones;

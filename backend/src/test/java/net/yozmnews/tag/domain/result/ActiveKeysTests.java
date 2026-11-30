@@ -1,22 +1,14 @@
-package net.yozmnews.digest.domain.selection;
+package net.yozmnews.tag.domain.result;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-import static org.assertj.core.api.Assertions.within;
 
-import java.time.Instant;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import net.yozmnews.article.ArticleId;
-import net.yozmnews.digest.domain.interest.ExposedEvent;
-import net.yozmnews.digest.domain.interest.InterestFormula;
-import net.yozmnews.digest.domain.interest.InterestLevels;
-import net.yozmnews.digest.domain.interest.InterestRules;
-import net.yozmnews.digest.domain.interest.TopicInterests;
-import net.yozmnews.feedback.FeedbackValue;
+import net.yozmnews.tag.ActiveEvaluation;
 import net.yozmnews.tag.ArticleEvaluationView;
 import net.yozmnews.tag.TagKeyMapping;
 import net.yozmnews.tag.TagKind;
@@ -46,22 +38,6 @@ class ActiveKeysTests {
 
 		assertThat(resolved).isEqualTo(new ActiveEvaluation(new ArticleId(7), Set.of("econ.new"), Set.of("kr"),
 				Set.of("straight"), TopicStatus.TAGGED, 4.0));
-	}
-
-	@Test
-	void theReactionOnAnOldVersionArticleGoesToTheActiveSubtopic() {
-		// 노출 1(몫 1) · 좋아요 → x = 1 ÷ 4 → g = 1.125 가 새 키에 간다
-		Instant now = Instant.parse("2026-11-17T00:00:00Z");
-		ActiveEvaluation resolved = ActiveKeys.resolve(view(V1, "econ.old"), V1_TO_V2);
-
-		Map<String, Double> keys = new HashMap<>();
-		resolved.subtopics().forEach(subtopic -> keys.put(subtopic, 1.0));
-		TopicInterests interests = new InterestLevels(InterestFormula.levels(
-				List.of(new ExposedEvent<>(keys, now, 1.0, FeedbackValue.LIKE)), List.of(), now, InterestRules.TOPIC))
-			.weights();
-
-		assertThat(interests.weight("econ.new")).isCloseTo(1.125, within(1e-12));
-		assertThat(interests.weight("econ.old")).isEqualTo(1.0);
 	}
 
 	@Test

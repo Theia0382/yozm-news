@@ -1,17 +1,18 @@
-package net.yozmnews.digest.domain.selection;
+package net.yozmnews.tag.domain.result;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import net.yozmnews.tag.ActiveEvaluation;
 import net.yozmnews.tag.ArticleEvaluationView;
 import net.yozmnews.tag.TagKeyMapping;
 import net.yozmnews.tag.TagKind;
 import net.yozmnews.tag.TagProbability;
 
 /**
- * 기사 평가의 키를 활성 버전의 키로 푸는 정본 — 후보 선별 · 관심도의 노출 사건과 스토리라인 사건의 소속 기사가 함께 쓴다. docs/specs/digest.md §5
+ * 기사 평가의 키를 활성 버전의 키로 푸는 정본 — 공개 조회 {@link net.yozmnews.tag.ActiveEvaluations} 가 쓴다. docs/specs/tag.md §5 · digest-R109
  */
 public final class ActiveKeys {
 

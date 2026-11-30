@@ -1,14 +1,13 @@
-package net.yozmnews.digest.domain.selection;
+package net.yozmnews.tag;
 
 import java.util.Objects;
 import java.util.Set;
 
 import net.yozmnews.article.ArticleId;
-import net.yozmnews.tag.TopicStatus;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 기사 평가를 활성 태그 체계 버전의 키로 푼 것 — {@link ActiveKeys#resolve} 가 낸다. docs/specs/digest.md §5
+ * 기사 평가를 활성 태그 체계 버전의 키로 푼 것 — {@link ActiveEvaluations#of} 가 낸다. docs/specs/tag.md §3
  *
  * @param id 기사
  * @param subtopics 붙은 주제 중분류 — 활성 키. 미분류면 비었다

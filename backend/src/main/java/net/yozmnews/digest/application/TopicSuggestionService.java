@@ -17,6 +17,7 @@ import net.yozmnews.digest.domain.interest.DeclinedTopic;
 import net.yozmnews.digest.domain.interest.InterestLevels;
 import net.yozmnews.digest.domain.interest.TopicSuggestionRule;
 import net.yozmnews.platform.UserId;
+import net.yozmnews.tag.ActiveEvaluations;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.user.DigestInterests;

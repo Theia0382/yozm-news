@@ -47,6 +47,7 @@ import net.yozmnews.tag.TagKeyLineage;
 import net.yozmnews.tag.TagKeyMapping;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
+import net.yozmnews.tag.application.LineageActiveEvaluations;
 import net.yozmnews.user.DigestInterestsDirectory;
 import net.yozmnews.user.StorylineSubscriptionDirectory;
 import net.yozmnews.user.SummaryLength;
@@ -464,7 +465,7 @@ class CandidateSelectionTests {
 		TagSetId elsewhere = new TagSetId(this.tagSets.activeTagSet().id().value() + 1_000);
 		AtomicInteger skewed = new AtomicInteger(1);
 		CandidateSelection once = new CandidateSelection(this.interests, this.evaluations,
-				new ActiveEvaluations(this.evaluations, skewing(skewed, elsewhere)), this.tagSets, this.articles, this.events,
+				LineageActiveEvaluations.of(this.evaluations, skewing(skewed, elsewhere)), this.tagSets, this.articles, this.events,
 				this.storylines, this.interestMaterials, this.feedback, InstantSource.system());
 
 		assertThat(events(once.select(new UserId(this.user), DAY, ROOMY)))
@@ -473,7 +474,7 @@ class CandidateSelectionTests {
 
 		AtomicInteger always = new AtomicInteger(Integer.MAX_VALUE);
 		CandidateSelection never = new CandidateSelection(this.interests, this.evaluations,
-				new ActiveEvaluations(this.evaluations, skewing(always, elsewhere)), this.tagSets, this.articles, this.events,
+				LineageActiveEvaluations.of(this.evaluations, skewing(always, elsewhere)), this.tagSets, this.articles, this.events,
 				this.storylines, this.interestMaterials, this.feedback, InstantSource.system());
 		assertThatIllegalStateException().isThrownBy(() -> never.select(new UserId(this.user), DAY, ROOMY))
 			.withMessageContaining("2 번 어긋났다");
@@ -780,7 +781,7 @@ class CandidateSelectionTests {
 	/** 시계를 고정한 후보 선별 */
 	private CandidateSelection selectionAt(String now) {
 		return new CandidateSelection(this.interests, this.evaluations,
-				new ActiveEvaluations(this.evaluations, this.lineage), this.tagSets, this.articles, this.events,
+				LineageActiveEvaluations.of(this.evaluations, this.lineage), this.tagSets, this.articles, this.events,
 				this.storylines, this.interestMaterials, this.feedback,
 				InstantSource.fixed(Instant.parse(now)));
 	}
@@ -877,10 +878,10 @@ class CandidateSelectionTests {
 	/** 관심도 재료 쪽에만 계보 표를 넣은 후보 선별 */
 	private CandidateSelection selectionWithInterestLineage(TagKeyLineage interestLineage) {
 		InterestMaterials materials = new InterestMaterials(this.exposures, this.feedback,
-				new ActiveEvaluations(this.evaluations, interestLineage), this.topicHistory,
+				LineageActiveEvaluations.of(this.evaluations, interestLineage), this.topicHistory,
 				this.storylineSubscriptions, this.storylines, this.events, this.userStorylines);
 		return new CandidateSelection(this.interests, this.evaluations,
-				new ActiveEvaluations(this.evaluations, this.lineage), this.tagSets, this.articles, this.events,
+				LineageActiveEvaluations.of(this.evaluations, this.lineage), this.tagSets, this.articles, this.events,
 				this.storylines, materials, this.feedback, InstantSource.system());
 	}
 

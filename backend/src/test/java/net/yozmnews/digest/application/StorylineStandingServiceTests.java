@@ -22,6 +22,7 @@ import net.yozmnews.tag.TagKeyLineage;
 import net.yozmnews.tag.TagKeyMapping;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
+import net.yozmnews.tag.application.LineageActiveEvaluations;
 import net.yozmnews.user.StorylineStanding;
 import net.yozmnews.user.StorylineSubscriptionDirectory;
 import net.yozmnews.user.TopicSubscriptionHistory;
@@ -234,7 +235,7 @@ class StorylineStandingServiceTests {
 	/** 재료 쪽에만 계보 표를 넣은 판정 */
 	private StorylineStandingService withLineage(TagKeyLineage materialLineage) {
 		InterestMaterials skewedMaterials = new InterestMaterials(this.exposures, this.feedback,
-				new ActiveEvaluations(this.evaluations, materialLineage), this.topicHistory,
+				LineageActiveEvaluations.of(this.evaluations, materialLineage), this.topicHistory,
 				this.storylineSubscriptions, this.storylines, this.events, this.userStorylines);
 		return new StorylineStandingService(this.tagSets, this.timezones, new CurrentInterests(skewedMaterials),
 				InstantSource.fixed(NOW));

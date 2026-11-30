@@ -36,6 +36,7 @@ import net.yozmnews.tag.TagKeyMapping;
 import net.yozmnews.tag.TagKind;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
+import net.yozmnews.tag.application.LineageActiveEvaluations;
 import net.yozmnews.user.StorylineSubscriptionDirectory;
 import net.yozmnews.user.TopicSubscriptionAction;
 import net.yozmnews.user.TopicSubscriptionHistory;
@@ -379,7 +380,7 @@ class InterestHistoryServiceTests {
 	/** 재료 쪽에만 계보 표를 넣은 조회 */
 	private InterestHistoryService withLineage(TagKeyLineage materialLineage) {
 		InterestMaterials skewedMaterials = new InterestMaterials(this.exposures, this.feedback,
-				new ActiveEvaluations(this.evaluations, materialLineage), this.topicHistory,
+				LineageActiveEvaluations.of(this.evaluations, materialLineage), this.topicHistory,
 				this.storylineSubscriptions, this.storylines, this.events, this.userStorylines);
 		return new InterestHistoryService(this.timezones, this.tagSets, skewedMaterials, InstantSource.fixed(NOW));
 	}

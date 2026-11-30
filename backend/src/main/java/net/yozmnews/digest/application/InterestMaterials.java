@@ -18,7 +18,6 @@ import net.yozmnews.digest.domain.interest.InterestRecord;
 import net.yozmnews.digest.domain.interest.InterestSignals;
 import net.yozmnews.digest.domain.interest.InterestWindow;
 import net.yozmnews.digest.domain.interest.UserStorylines;
-import net.yozmnews.digest.domain.selection.EventFacts;
 import net.yozmnews.event.EventDirectory;
 import net.yozmnews.event.EventId;
 import net.yozmnews.feedback.EventFeedback;
@@ -26,6 +25,8 @@ import net.yozmnews.feedback.FeedbackChange;
 import net.yozmnews.platform.UserId;
 import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineId;
+import net.yozmnews.tag.ActiveEvaluations;
+import net.yozmnews.tag.ArticleGroupFacts;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.user.StorylineSubscriptionChange;
 import net.yozmnews.user.StorylineSubscriptionDirectory;
@@ -144,12 +145,12 @@ class InterestMaterials {
 	}
 
 	/**
-	 * 노출한 (지금) 사건마다 사건의 주제 — 평가 있는 소속 기사 전부로 센다({@link ActiveEvaluations#eventFacts}). 평가 있는 소속 기사가 없는
+	 * 노출한 (지금) 사건마다 사건의 주제 — 평가 있는 소속 기사 전부를 한 묶음으로 센다({@link ActiveEvaluations#groupFacts}). 평가 있는 소속 기사가 없는
 	 * 사건은 빠진다. 버전이 어긋나면 빈 값
 	 */
 	private Optional<Map<EventId, Set<String>>> subtopics(List<EventId> events, TagSetId active) {
 		Map<EventId, List<ArticleId>> members = events.isEmpty() ? Map.of() : this.events.articleIdsOf(events);
-		Optional<Map<EventId, EventFacts>> facts = this.activeEvaluations.eventFacts(members, active);
+		Optional<Map<EventId, ArticleGroupFacts>> facts = this.activeEvaluations.groupFacts(members, active);
 		if (facts.isEmpty()) {
 			return Optional.empty();
 		}
