@@ -11,7 +11,7 @@ import net.yozmnews.platform.UserId;
 import net.yozmnews.source.SourceId;
 import net.yozmnews.source.SourceName;
 import net.yozmnews.source.SourceNames;
-import net.yozmnews.user.domain.interest.ExcludedSourceRepository;
+import net.yozmnews.user.domain.settings.ExcludedSourceRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

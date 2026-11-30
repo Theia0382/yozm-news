@@ -5,7 +5,7 @@ import java.util.Objects;
 
 import net.yozmnews.user.DigestScheduleDirectory;
 import net.yozmnews.user.DigestScheduleEntry;
-import net.yozmnews.user.domain.interest.DigestSchedule;
+import net.yozmnews.user.domain.settings.DigestSchedule;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

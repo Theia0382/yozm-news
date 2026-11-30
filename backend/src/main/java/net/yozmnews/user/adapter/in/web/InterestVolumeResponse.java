@@ -4,8 +4,8 @@ import java.util.Arrays;
 import java.util.List;
 
 import net.yozmnews.user.SummaryLength;
-import net.yozmnews.user.domain.interest.CandidateVolume;
-import net.yozmnews.user.domain.interest.DigestVolume;
+import net.yozmnews.user.domain.settings.CandidateVolume;
+import net.yozmnews.user.domain.settings.DigestVolume;
 import org.jspecify.annotations.Nullable;
 
 /**

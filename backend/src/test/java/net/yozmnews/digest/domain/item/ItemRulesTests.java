@@ -3,7 +3,7 @@ package net.yozmnews.digest.domain.item;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import net.yozmnews.user.SummaryLength;
-import net.yozmnews.user.domain.interest.DigestVolume;
+import net.yozmnews.user.domain.settings.DigestVolume;
 import org.junit.jupiter.api.Test;
 
 /**

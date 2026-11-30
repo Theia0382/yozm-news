@@ -6,8 +6,8 @@ import java.util.Objects;
 
 import net.yozmnews.account.AccountDirectory;
 import net.yozmnews.platform.UserId;
-import net.yozmnews.user.domain.interest.InterestSettingsRepository;
-import net.yozmnews.user.domain.interest.ScheduleSettings;
+import net.yozmnews.user.domain.settings.InterestSettingsRepository;
+import net.yozmnews.user.domain.settings.ScheduleSettings;
 import org.springframework.stereotype.Component;
 
 /**

@@ -1,4 +1,4 @@
-package net.yozmnews.user.domain.interest;
+package net.yozmnews.user.domain.settings;
 
 /**
  * 고른 모델을 쓰는가, 못 쓰면 그 까닭 — 까닭이 여럿이면 앞의 것 하나다 — docs/specs/user.md §5 · user-R51

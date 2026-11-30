@@ -9,9 +9,9 @@ import net.yozmnews.llm.LlmModel;
 import net.yozmnews.llm.LlmModels;
 import net.yozmnews.llm.Provider;
 import net.yozmnews.platform.UserId;
-import net.yozmnews.user.domain.interest.ModelChoice;
-import net.yozmnews.user.domain.interest.ModelRef;
-import net.yozmnews.user.domain.interest.ModelResolution;
+import net.yozmnews.user.domain.settings.ModelChoice;
+import net.yozmnews.user.domain.settings.ModelRef;
+import net.yozmnews.user.domain.settings.ModelResolution;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 

@@ -10,11 +10,11 @@ import net.yozmnews.llm.LlmModels;
 import net.yozmnews.llm.Provider;
 import net.yozmnews.llm.ReasoningEffort;
 import net.yozmnews.platform.UserId;
-import net.yozmnews.user.domain.interest.InterestSettings;
-import net.yozmnews.user.domain.interest.InterestSettingsRepository;
-import net.yozmnews.user.domain.interest.ModelChoice;
-import net.yozmnews.user.domain.interest.ModelRef;
-import net.yozmnews.user.domain.interest.ModelResolution;
+import net.yozmnews.user.domain.settings.InterestSettings;
+import net.yozmnews.user.domain.settings.InterestSettingsRepository;
+import net.yozmnews.user.domain.settings.ModelChoice;
+import net.yozmnews.user.domain.settings.ModelRef;
+import net.yozmnews.user.domain.settings.ModelResolution;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

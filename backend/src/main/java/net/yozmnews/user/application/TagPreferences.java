@@ -9,10 +9,10 @@ import net.yozmnews.tag.TagRef;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.tag.TagSetView;
-import net.yozmnews.user.domain.interest.InterestSettings;
 import net.yozmnews.user.domain.preference.PreferenceCause;
 import net.yozmnews.user.domain.preference.PreferenceSet;
 import net.yozmnews.user.domain.preference.TagPreferenceRepository;
+import net.yozmnews.user.domain.settings.InterestSettings;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

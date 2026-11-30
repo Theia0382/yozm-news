@@ -1,4 +1,4 @@
-package net.yozmnews.user.domain.interest;
+package net.yozmnews.user.domain.settings;
 
 import java.util.Collection;
 import java.util.List;

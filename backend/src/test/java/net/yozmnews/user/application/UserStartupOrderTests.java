@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import net.yozmnews.account.AccountDirectory;
-import net.yozmnews.user.domain.interest.InterestSettingsRepository;
+import net.yozmnews.user.domain.settings.InterestSettingsRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;

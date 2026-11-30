@@ -26,7 +26,7 @@ import net.yozmnews.llm.Provider;
 import net.yozmnews.llm.ReasoningEffort;
 import net.yozmnews.llm.TokenEstimate;
 import net.yozmnews.user.SummaryLength;
-import net.yozmnews.user.domain.interest.DigestVolume;
+import net.yozmnews.user.domain.settings.DigestVolume;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;

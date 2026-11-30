@@ -8,7 +8,7 @@ import java.util.Set;
 
 import net.yozmnews.platform.UserId;
 import net.yozmnews.source.SourceId;
-import net.yozmnews.user.domain.interest.ExcludedSourceRepository;
+import net.yozmnews.user.domain.settings.ExcludedSourceRepository;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 

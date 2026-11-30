@@ -2,7 +2,7 @@ package net.yozmnews.user.adapter.in.web;
 
 import jakarta.validation.constraints.NotNull;
 import net.yozmnews.user.SummaryLength;
-import net.yozmnews.user.domain.interest.CandidateVolume;
+import net.yozmnews.user.domain.settings.CandidateVolume;
 import org.jspecify.annotations.Nullable;
 
 /**

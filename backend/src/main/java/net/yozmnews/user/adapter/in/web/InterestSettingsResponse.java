@@ -3,7 +3,7 @@ package net.yozmnews.user.adapter.in.web;
 import java.time.DayOfWeek;
 
 import net.yozmnews.user.application.DigestSettings.DigestSettingsView;
-import net.yozmnews.user.domain.interest.ReportSettings;
+import net.yozmnews.user.domain.settings.ReportSettings;
 
 /**
  * 일정 · 리포트 조회. docs/specs/user.md §3 · user-R50

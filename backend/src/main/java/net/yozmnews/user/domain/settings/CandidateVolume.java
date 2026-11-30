@@ -1,4 +1,4 @@
-package net.yozmnews.user.domain.interest;
+package net.yozmnews.user.domain.settings;
 
 /**
  * 다이제스트 최대 후보 수의 단계 — 단계마다 후보 수의 정본 — docs/specs/user.md §5

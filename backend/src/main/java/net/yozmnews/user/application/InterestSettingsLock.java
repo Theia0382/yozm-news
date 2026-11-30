@@ -5,8 +5,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 import net.yozmnews.platform.UserId;
-import net.yozmnews.user.domain.interest.InterestSettings;
-import net.yozmnews.user.domain.interest.InterestSettingsRepository;
+import net.yozmnews.user.domain.settings.InterestSettings;
+import net.yozmnews.user.domain.settings.InterestSettingsRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;

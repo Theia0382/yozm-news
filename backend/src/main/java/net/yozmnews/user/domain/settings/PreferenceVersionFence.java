@@ -1,4 +1,4 @@
-package net.yozmnews.user.domain.interest;
+package net.yozmnews.user.domain.settings;
 
 /**
  * 선호 버전 울타리 — 활성 전환 전에 시작한 새 설정 행이 따라가기의 훑기에서 빠지지 않게 한다 — docs/specs/user.md §5 · user-R43 · user-R47
