@@ -32,7 +32,7 @@ PR 을 올리기 전에 돌리는 검사다. CI 와 같은 정의(`compose.check
 docker compose -f compose.check.yaml up --build --force-recreate --attach backend --abort-on-container-exit --exit-code-from backend backend docker   # 백엔드: backend/gradlew -p backend build
 docker compose -f compose.check.yaml run --rm --build frontend   # 프론트엔드: 의존성 고정 설치 뒤 build · lint · format:check · test
 docker compose -f compose.check.yaml run --rm --build docs       # 문서: 공개 마크다운의 상대 링크 · 앵커
-docker compose -f compose.check.yaml run --rm --build tools      # 저장소 도구: 도구마다 단위 테스트(사건 평가 도구의 운영자 API 명세 대조 · 라벨 기준 버전 대조 포함)
+docker compose -f compose.check.yaml run --rm --build tools      # 저장소 도구: 도구마다 단위 테스트(군집 품질 도구의 운영자 API 명세 대조 · 라벨 기준 버전 대조 포함)
 ```
 
 - 종료 코드가 검사 결과다. 백엔드 로그에 `> Task :test` 가 `UP-TO-DATE` 없이 찍혀야 테스트가 실제로 돈 것이다

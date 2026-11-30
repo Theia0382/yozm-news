@@ -26,6 +26,6 @@
 | [sources.md](sources.md) | 소스 등록 · 켜기, 수집 프로필 작성과 예시 |
 | [tag-sets.md](tag-sets.md) | 태그 체계를 새 버전으로 바꾸기, 평가 결과와 표본 검수, 태그 기준 · 저장 기준 바꾸기 |
 | [events.md](events.md) | 사건 · 흐름 · 큰 화제 화면 읽기와 기준 조정 |
-| [event-evaluation.md](event-evaluation.md) | 사건 묶기 평가하기 — 사건 묶기를 정답 라벨로 재고 기준끼리 견주기 |
-| [storyline-evaluation.md](storyline-evaluation.md) | 흐름 평가하기 — 흐름 잇기 · 관계 · 큰 화제를 정답 라벨과 견줘 재기 |
+| [event-clustering-quality.md](event-clustering-quality.md) | 사건 묶기 품질 재기 — 사건 묶기를 정답 라벨로 재고 기준끼리 견주기 |
+| [storyline-quality.md](storyline-quality.md) | 흐름 품질 재기 — 흐름 잇기 · 관계 · 큰 화제를 정답 라벨과 견줘 재기 |
 | [measurement-clock.md](measurement-clock.md) | 측정용 시계 쓰기 — 지난 데이터를 복원한 일회용 인스턴스에서 시계를 하루씩 넘기기 |

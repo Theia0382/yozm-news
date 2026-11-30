@@ -1,6 +1,6 @@
 # ADR-0096: 인스턴스에 묶인 평가 데이터는 공개 저장소 밖에 두고, 기본값의 근거는 "평가 세트로 정했다"로 적는다
 
-- 상태: 승인
+- 상태: 승인. 부분 대체 — 기본값 근거의 문구([ADR-0364](0364-tool-and-document-words-for-evaluation-renamed-to-cluster-quality-words.md))
 - 날짜: 2026-11-08
 - 근거: [이슈 #100](https://github.com/Theia0382/yozm-news/issues/100) — 평가 세트의 자리를 정하고 도구를 그에 맞춰 구현(`d4e2db7`)
 - 관련: [ADR-0026](0026-event-clustering-with-local-embeddings-and-jev.md)(결정 절 "평가 세트의 실제 기사 텍스트는 공개 저장소에 넣지 않는다"에 라벨 · 결과 기록의 자리를 더한다 — 보충), [ADR-0047](0047-self-hosted-software-run-by-instance-operators.md)(공식 인스턴스 없는 셀프 호스팅 소프트웨어), [ADR-0095](0095-event-clustering-evaluated-by-an-operator-tool-comparing-admin-api-results-with-full-day-labels.md)(평가 방법)
@@ -16,6 +16,7 @@
 
 - **라벨 파일 · 라벨러의 메모 · 결과 기록은 인스턴스 쪽에 두고 공개 저장소에 두지 않는다.** 운영자가 고른 디렉터리(체크아웃 밖)이고, 평가 도구는 그 경로를 꼭 받는다 — 기본 경로를 두지 않는다.
 - **도구 · 라벨 기준 · 파일과 결과 기록의 형식 · 실행 안내는 소프트웨어로서 공개 저장소에 둔다.**
+> 부분 대체(문구 "평가 세트로 정했다") — [ADR-0364](0364-tool-and-document-words-for-evaluation-renamed-to-cluster-quality-words.md)
 - **기본값을 평가 세트로 정하면 공개 문서(ADR 포함)에는 "평가 세트로 정했다"만 적는다.** 측정 인스턴스의 수치는 적지 않는다.
 
 ## 결과
