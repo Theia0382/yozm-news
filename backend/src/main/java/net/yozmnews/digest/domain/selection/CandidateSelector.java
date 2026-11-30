@@ -7,9 +7,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import net.yozmnews.digest.SelectionReason;
-import net.yozmnews.digest.domain.interest.CandidateInterests;
 import net.yozmnews.digest.domain.selection.BigSlotPicker.BigSlots;
 import net.yozmnews.event.EventId;
+import net.yozmnews.user.CandidateInterests;
 
 /**
  * 후보 선별의 조립 — 순수 단계들을 차례로 잇는다 — docs/specs/digest.md §5

@@ -7,11 +7,11 @@ import java.util.Arrays;
 import java.util.List;
 
 import net.yozmnews.digest.CandidateInterestsStub;
-import net.yozmnews.digest.domain.interest.CandidateInterests;
 import net.yozmnews.digest.domain.selection.BigSlotPicker.BigEvent;
 import net.yozmnews.digest.domain.selection.BigSlotPicker.BigRow;
 import net.yozmnews.event.EventId;
 import net.yozmnews.storyline.StorylineId;
+import net.yozmnews.user.CandidateInterests;
 import org.junit.jupiter.api.Test;
 
 /**

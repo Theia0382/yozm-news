@@ -12,7 +12,6 @@ import net.yozmnews.llm.LlmModel;
 import net.yozmnews.llm.Provider;
 import net.yozmnews.llm.ReasoningEffort;
 import net.yozmnews.platform.UserId;
-import net.yozmnews.report.InterestShift;
 import net.yozmnews.report.domain.input.Count;
 import net.yozmnews.report.domain.input.EventLine;
 import net.yozmnews.report.domain.input.InputSection;

@@ -9,9 +9,9 @@ import java.util.Objects;
 import java.util.TreeMap;
 
 import net.yozmnews.article.ArticleId;
-import net.yozmnews.digest.domain.interest.CandidateInterests;
 import net.yozmnews.event.EventId;
 import net.yozmnews.storyline.StorylineId;
+import net.yozmnews.user.CandidateInterests;
 import org.jspecify.annotations.Nullable;
 
 /**

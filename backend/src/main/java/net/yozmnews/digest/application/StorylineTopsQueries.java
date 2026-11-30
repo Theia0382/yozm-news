@@ -10,7 +10,7 @@ import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineId;
 
 /**
- * {@code storyline} 의 꼭대기 조회를 한 번에 묻는 상한씩 나눠 부른다 — 관심도 재료와 후보 선별이 함께 쓴다. docs/specs/digest.md §4
+ * {@code storyline} 의 꼭대기 조회를 한 번에 묻는 상한씩 나눠 부른다 — 후보 선별과 다이제스트 조회가 함께 쓴다. docs/specs/digest.md §4
  */
 final class StorylineTopsQueries {
 

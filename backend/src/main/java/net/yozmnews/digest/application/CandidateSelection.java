@@ -29,7 +29,6 @@ import net.yozmnews.digest.domain.input.DigestInput;
 import net.yozmnews.digest.domain.input.DigestProfile;
 import net.yozmnews.digest.domain.input.InputEvent;
 import net.yozmnews.digest.domain.input.InputItem;
-import net.yozmnews.digest.domain.interest.CandidateInterests;
 import net.yozmnews.digest.domain.item.ArrangedItem;
 import net.yozmnews.digest.domain.item.EventSummaryLengths;
 import net.yozmnews.digest.domain.item.ItemArrangement;
@@ -75,6 +74,8 @@ import net.yozmnews.tag.EvaluationPeriod;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.tag.TagSetNames;
+import net.yozmnews.user.CandidateInterests;
+import net.yozmnews.user.CandidateInterestsDirectory;
 import net.yozmnews.user.DigestInterests;
 import net.yozmnews.user.DigestInterestsDirectory;
 import net.yozmnews.user.TopicSubscription;
@@ -90,7 +91,7 @@ import org.springframework.stereotype.Service;
  * <p>
  * 트랜잭션 없이 조회를 차례로 부른다 — 한 스냅숏이 아니다. 그 사이 지운 기사는 재료에서 빠지고, 생성이 후보 행으로 다시 거른다(digest-R9).
  * 관심 설정의 키 버전과 기사 평가 키를 푼 계보 표의 활성 버전이 다르면(조회 사이의 태그 체계 활성 전환) 처음부터 한 번 더 하고, 그래도 다르면
- * {@link IllegalStateException} 이다 — 관심({@link CurrentInterests#forCandidates})의 재료 키 버전도 같다. 계정이 없으면 빈 값이다. 백그라운드 작업
+ * {@link IllegalStateException} 이다 — 관심({@link CandidateInterestsDirectory#of})의 재료 키 버전도 같다. 계정이 없으면 빈 값이다. 백그라운드 작업
  * 전용이다 — 화면 경로에서 부르지 않는다.
  * <p>
  * 순위는 관심도(기준 시각 = 기간 끝 — 주제 × 스토리라인 가중치)를 곱하고, 그 사용자의 값이 싫어요인 사건과 거른 꼭대기만 가진 사건은
@@ -126,7 +127,7 @@ public class CandidateSelection {
 
 	private final StorylineDirectory storylines;
 
-	private final CurrentInterests currentInterests;
+	private final CandidateInterestsDirectory candidateInterests;
 
 	private final EventFeedback feedback;
 
@@ -134,7 +135,7 @@ public class CandidateSelection {
 
 	CandidateSelection(DigestInterestsDirectory interests, ArticleEvaluations evaluations,
 			ActiveEvaluations activeEvaluations, TagSetDirectory tagSets, ArticleDirectory articles,
-			EventDirectory events, StorylineDirectory storylines, CurrentInterests currentInterests,
+			EventDirectory events, StorylineDirectory storylines, CandidateInterestsDirectory candidateInterests,
 			EventFeedback feedback, InstantSource clock) {
 		this.interests = Objects.requireNonNull(interests, "interests");
 		this.evaluations = Objects.requireNonNull(evaluations, "evaluations");
@@ -143,7 +144,7 @@ public class CandidateSelection {
 		this.articles = Objects.requireNonNull(articles, "articles");
 		this.events = Objects.requireNonNull(events, "events");
 		this.storylines = Objects.requireNonNull(storylines, "storylines");
-		this.currentInterests = Objects.requireNonNull(currentInterests, "currentInterests");
+		this.candidateInterests = Objects.requireNonNull(candidateInterests, "candidateInterests");
 		this.feedback = Objects.requireNonNull(feedback, "feedback");
 		this.clock = Objects.requireNonNull(clock, "clock");
 	}
@@ -178,7 +179,7 @@ public class CandidateSelection {
 		}
 		DigestInterests interests = found.get();
 		Instant now = this.clock.instant();
-		Optional<CandidateInterests> interestsNow = this.currentInterests.forCandidates(user, interests.tagSet(),
+		Optional<CandidateInterests> interestsNow = this.candidateInterests.of(user, interests.tagSet(),
 				period.end(), now);
 		if (interestsNow.isEmpty()) {
 			return Optional.empty();

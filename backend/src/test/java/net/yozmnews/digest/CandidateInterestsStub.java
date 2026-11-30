@@ -7,8 +7,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-import net.yozmnews.digest.domain.interest.CandidateInterests;
 import net.yozmnews.storyline.StorylineId;
+import net.yozmnews.user.CandidateInterests;
 
 /**
  * 후보 선별 시험의 관심 대체물 — 산식을 갖지 않는다. 가중치는 (주제 집합, 꼭대기 목록) → 손으로 셈한 리터럴 표에서 찾고 없으면

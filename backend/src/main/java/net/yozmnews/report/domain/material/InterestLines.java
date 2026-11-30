@@ -9,8 +9,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-import net.yozmnews.digest.InterestPoint;
-import net.yozmnews.digest.TopicSubscriptionStep;
 import net.yozmnews.report.InterestShift;
 import net.yozmnews.report.domain.input.TopicInterestLine;
 import net.yozmnews.report.domain.input.TopicSubscriptionLine;
@@ -18,6 +16,8 @@ import net.yozmnews.report.domain.input.UserStorylineInterestLine;
 import net.yozmnews.report.domain.input.UserStorylineSummary;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.tag.TagSetNames;
+import net.yozmnews.user.InterestPoint;
+import net.yozmnews.user.TopicSubscriptionStep;
 import org.jspecify.annotations.Nullable;
 
 /**

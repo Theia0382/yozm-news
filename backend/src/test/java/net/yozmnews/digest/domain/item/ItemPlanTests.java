@@ -12,9 +12,9 @@ import java.util.Map;
 
 import net.yozmnews.digest.CandidateInterestsStub;
 import net.yozmnews.digest.SelectionReason;
-import net.yozmnews.digest.domain.interest.CandidateInterests;
 import net.yozmnews.digest.domain.selection.SelectedEvent;
 import net.yozmnews.event.EventId;
+import net.yozmnews.user.CandidateInterests;
 import org.junit.jupiter.api.Test;
 
 /**

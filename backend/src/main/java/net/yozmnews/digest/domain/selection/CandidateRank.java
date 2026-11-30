@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.Objects;
 import java.util.OptionalDouble;
 
-import net.yozmnews.digest.domain.interest.CandidateInterests;
+import net.yozmnews.user.CandidateInterests;
 
 /**
  * 후보 사건의 점수와 순위 — 정본 — docs/specs/digest.md §5

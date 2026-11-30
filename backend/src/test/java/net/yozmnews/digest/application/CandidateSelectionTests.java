@@ -47,12 +47,9 @@ import net.yozmnews.tag.TagKeyMapping;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.tag.application.LineageActiveEvaluations;
-import net.yozmnews.user.DigestExposures;
+import net.yozmnews.user.CandidateInterestsDirectory;
 import net.yozmnews.user.DigestInterestsDirectory;
-import net.yozmnews.user.StorylineSubscriptionDirectory;
 import net.yozmnews.user.SummaryLength;
-import net.yozmnews.user.TopicSubscriptionHistory;
-import net.yozmnews.user.UserStorylineDirectory;
 import net.yozmnews.user.UserStorylineFixtures;
 import net.yozmnews.user.UserTables;
 import org.jobrunr.scheduling.JobScheduler;
@@ -130,22 +127,10 @@ class CandidateSelectionTests {
 	JdbcClient jdbc;
 
 	@Autowired
-	InterestMaterials interestMaterials;
+	CandidateInterestsDirectory candidateInterests;
 
 	@Autowired
 	EventFeedback feedback;
-
-	@Autowired
-	DigestExposures exposures;
-
-	@Autowired
-	TopicSubscriptionHistory topicHistory;
-
-	@Autowired
-	StorylineSubscriptionDirectory storylineSubscriptions;
-
-	@Autowired
-	UserStorylineDirectory userStorylines;
 
 	private ReaderRows rows;
 
@@ -466,7 +451,7 @@ class CandidateSelectionTests {
 		AtomicInteger skewed = new AtomicInteger(1);
 		CandidateSelection once = new CandidateSelection(this.interests, this.evaluations,
 				LineageActiveEvaluations.of(this.evaluations, skewing(skewed, elsewhere)), this.tagSets, this.articles, this.events,
-				this.storylines, new CurrentInterests(this.interestMaterials), this.feedback, InstantSource.system());
+				this.storylines, this.candidateInterests, this.feedback, InstantSource.system());
 
 		assertThat(events(once.select(new UserId(this.user), DAY, ROOMY)))
 			.containsExactly(this.e1 + ":SUBSCRIBED", event(this.a5) + ":SUBSCRIBED");
@@ -475,7 +460,7 @@ class CandidateSelectionTests {
 		AtomicInteger always = new AtomicInteger(Integer.MAX_VALUE);
 		CandidateSelection never = new CandidateSelection(this.interests, this.evaluations,
 				LineageActiveEvaluations.of(this.evaluations, skewing(always, elsewhere)), this.tagSets, this.articles, this.events,
-				this.storylines, new CurrentInterests(this.interestMaterials), this.feedback, InstantSource.system());
+				this.storylines, this.candidateInterests, this.feedback, InstantSource.system());
 		assertThatIllegalStateException().isThrownBy(() -> never.select(new UserId(this.user), DAY, ROOMY))
 			.withMessageContaining("2 번 어긋났다");
 	}
@@ -793,7 +778,7 @@ class CandidateSelectionTests {
 	private CandidateSelection selectionAt(String now) {
 		return new CandidateSelection(this.interests, this.evaluations,
 				LineageActiveEvaluations.of(this.evaluations, this.lineage), this.tagSets, this.articles, this.events,
-				this.storylines, new CurrentInterests(this.interestMaterials), this.feedback,
+				this.storylines, this.candidateInterests, this.feedback,
 				InstantSource.fixed(Instant.parse(now)));
 	}
 
@@ -872,28 +857,29 @@ class CandidateSelectionTests {
 	@Test
 	void aMismatchedActiveVersionOfTheInterestMaterialsIsRetriedOnceAndThenRefused() {
 		likedLegislatureShown(1);
-		TagSetId elsewhere = new TagSetId(this.tagSets.activeTagSet().id().value() + 1_000);
 		AtomicInteger skewed = new AtomicInteger(1);
-		CandidateSelection once = selectionWithInterestLineage(skewing(skewed, elsewhere));
+		CandidateSelection once = selectionWithInterestMismatches(skewed);
 
 		assertThat(events(once.select(new UserId(this.user), DAY, ROOMY)))
 			.containsExactly(this.e1 + ":SUBSCRIBED", event(this.a5) + ":SUBSCRIBED");
 		assertThat(skewed).hasValue(0);
 
-		CandidateSelection never = selectionWithInterestLineage(
-				skewing(new AtomicInteger(Integer.MAX_VALUE), elsewhere));
+		CandidateSelection never = selectionWithInterestMismatches(new AtomicInteger(Integer.MAX_VALUE));
 		assertThatIllegalStateException().isThrownBy(() -> never.select(new UserId(this.user), DAY, ROOMY))
 			.withMessageContaining("2 번 어긋났다");
 	}
 
-	/** 관심도 재료 쪽에만 계보 표를 넣은 후보 선별 */
-	private CandidateSelection selectionWithInterestLineage(TagKeyLineage interestLineage) {
-		InterestMaterials materials = new InterestMaterials(this.exposures, this.feedback,
-				LineageActiveEvaluations.of(this.evaluations, interestLineage), this.topicHistory,
-				this.storylineSubscriptions, this.storylines, this.events, this.userStorylines);
+	/**
+	 * 관심 쪽만 활성 버전이 어긋나는 후보 선별 — 관심 조회가 처음 {@code remaining} 번 빈 값(어긋남)을 내고 그 뒤 실제 조회에 맡긴다. 계보
+	 * 표가 어긋나면 빈 값을 내는 실제 동작은 {@code user} 의 관심도 DB 시험이 지킨다
+	 */
+	private CandidateSelection selectionWithInterestMismatches(AtomicInteger remaining) {
+		CandidateInterestsDirectory mismatching = (user, version, reference, windowEnd) -> remaining
+			.getAndUpdate(n -> Math.max(0, n - 1)) > 0 ? Optional.empty()
+					: this.candidateInterests.of(user, version, reference, windowEnd);
 		return new CandidateSelection(this.interests, this.evaluations,
 				LineageActiveEvaluations.of(this.evaluations, this.lineage), this.tagSets, this.articles, this.events,
-				this.storylines, new CurrentInterests(materials), this.feedback, InstantSource.system());
+				this.storylines, mismatching, this.feedback, InstantSource.system());
 	}
 
 	/**

@@ -4,12 +4,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import net.yozmnews.digest.TopicSuggestionList;
-import net.yozmnews.digest.TopicSuggestions;
 import net.yozmnews.platform.UserId;
 import net.yozmnews.platform.WebRole;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetNames;
+import net.yozmnews.user.TopicSuggestionList;
+import net.yozmnews.user.TopicSuggestions;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 

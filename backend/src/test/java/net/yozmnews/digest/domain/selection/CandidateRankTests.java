@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Set;
 
 import net.yozmnews.digest.CandidateInterestsStub;
-import net.yozmnews.digest.domain.interest.CandidateInterests;
 import net.yozmnews.storyline.StorylineId;
+import net.yozmnews.user.CandidateInterests;
 import org.junit.jupiter.api.Test;
 
 /**

@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import net.yozmnews.digest.InterestPoint;
-import net.yozmnews.digest.TopicSubscriptionStep;
 import net.yozmnews.report.InterestShift;
 import net.yozmnews.report.domain.input.TopicInterestLine;
 import net.yozmnews.report.domain.input.TopicSubscriptionLine;
@@ -19,7 +17,9 @@ import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.tag.TagName;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.tag.TagSetNames;
+import net.yozmnews.user.InterestPoint;
 import net.yozmnews.user.TopicSubscriptionAction;
+import net.yozmnews.user.TopicSubscriptionStep;
 import org.junit.jupiter.api.Test;
 
 /**

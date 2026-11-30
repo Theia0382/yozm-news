@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.Set;
 
 import net.yozmnews.digest.CandidateInterestsStub;
-import net.yozmnews.digest.domain.interest.CandidateInterests;
 import net.yozmnews.event.EventId;
 import net.yozmnews.storyline.StorylineId;
+import net.yozmnews.user.CandidateInterests;
 import net.yozmnews.user.TopicSubscription;
 import org.junit.jupiter.api.Test;
 

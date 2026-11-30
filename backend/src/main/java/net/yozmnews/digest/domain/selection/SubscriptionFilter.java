@@ -4,7 +4,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
-import net.yozmnews.digest.domain.interest.CandidateInterests;
+import net.yozmnews.user.CandidateInterests;
 
 /**
  * 구독 필터 — 정본 — docs/specs/digest.md §5

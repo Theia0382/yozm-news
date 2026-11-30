@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
-import net.yozmnews.digest.domain.interest.CandidateInterests;
 import net.yozmnews.digest.domain.selection.BigSlotPicker.BigEvent;
 import net.yozmnews.digest.domain.selection.BigSlotPicker.BigRow;
+import net.yozmnews.user.CandidateInterests;
 
 /**
  * 큰 판정 행의 순서 — 정본 — docs/specs/digest.md §5 · digest-R19
