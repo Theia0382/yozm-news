@@ -19,24 +19,24 @@
   - `@AllowedWithoutLlmKey` — LLM 키가 없는 세션 사용자에게도 여는 처리기
 - **요청 방어 표시** — 요청 제한을 거는 처리기의 표시(`@RequestLimited`)와 봇 차단을 거는 처리기의 표시(`@HumanChecked`), 표시가 가리키는 지키는 동작(`GuardedAction`), 표시의 판정(`HandlerGuards`)(platform-R25). 표시를 읽어 요청을 세고 사람 확인 토큰을 확인하는 장치는 `account` 의 것이다([account Spec](account.md#요청-방어))
 - **오류 응답 형식** — 화면용 API 의 오류 본문(`ApiProblem`)과 그것을 만드는 정본(`ProblemResponses`), 컨트롤러 오류 · 보안 거부의 문제 응답(platform-R12)
-- **YAML 원문 읽기** — YAML 원문을 이벤트 API 로 읽어 트리로 옮기고, 문서 종류와 무관한 공통 거부를 하는 공개 타입(platform-R17). 수집 프로필(`source`)과 기본 태그 체계(`tag`)가 쓴다
-- **LLM 출력 읽기** — LLM 출력의 구조를 적는 서술 마디(`OutputShape`), 서술을 따라 출력 원문을 읽는 공개 타입(`StructuredOutputReader`), 서술을 JSON Schema 문서로 그리는 공개 타입(`StructuredOutputSchema`)(platform-R31 · R32). 읽은 값은 `OutputValue`, 읽기 결과는 `StructuredRead` 다. 다이제스트(`digest`)와 변화 리포트(`report`)가 자기 출력 서술로 쓴다
-- **코드 포인트 자르기** — 텍스트를 앞 몇 코드 포인트로 자르는 공개 타입(`CodePoints`). 피드 요약문(`source`) · 판정 입력(`evaluation`) · 기사 표현 텍스트(`event`) · 첫 운영자의 표시 이름(`account`)의 길이 상한이 쓴다
-- **확률 범위** — 확률이 0 이상 1 이하의 유한값인지 판정하는 공개 타입(`ProbabilityRange`). 평가기 판정의 값 · 판정 원본 · 응답 읽기(`evaluation`), 띠 안 판정의 물은 결과(`storyline`), 확률 칸 고르기(`tag`)가 쓴다
-- **날짜 범위 변환** — 날짜 범위를 시간대의 자정으로 시각 범위에 옮기고, 시간대 전환 여유를 더한 시각 길이 상한을 내는 공개 타입(`DayRange`). 집계 기간(`tag` 의 `EvaluationPeriod`) · 판정 원본 조회 기간(`evaluation` 의 `JudgementPeriod`) · 사건 조회 기간(`event` 의 `EventPeriod`)이 쓴다
-- **운영 설정의 행위자 종류** — 운영 설정을 정한 주체의 종류(`ChangeActor`). 시스템과 운영자 둘이다. `tag` 의 태그 체계 설정(태그 기준 · 저장 기준 · 태그 체계 버전), `storyline` 의 큰 판정 기준, `account` 의 가입 정책이 이력에 쓴다
-- **HTTP 응답 본문 상한** — JDK `HttpClient` 의 응답 본문을 상한까지만 받는 공개 타입(`CappedBody`). 외부 API 를 부르는 어댑터(`evaluation` 의 Jev · 외부 임베딩, `llm` 의 공급자 전송, `account` 의 Turnstile 검증)가 쓴다
-- **외부 API 클라이언트 구성** — 외부 API 를 부르는 JDK `HttpClient` 의 공용 구성(`ExternalHttpClients`)(platform-R135). 같은 네 어댑터가 클라이언트를 이 구성으로 만든다
+- **YAML 원문 읽기** — YAML 원문을 이벤트 API 로 읽어 트리로 옮기고, 문서 종류와 무관한 공통 거부를 하는 공개 타입(platform-R17).
+- **LLM 출력 읽기** — LLM 출력의 구조를 적는 서술 마디(`OutputShape`), 서술을 따라 출력 원문을 읽는 공개 타입(`StructuredOutputReader`), 서술을 JSON Schema 문서로 그리는 공개 타입(`StructuredOutputSchema`)(platform-R31 · R32). 읽은 값은 `OutputValue`, 읽기 결과는 `StructuredRead` 다. 쓰는 쪽이 자기 출력 서술을 둔다
+- **코드 포인트 자르기** — 텍스트를 앞 몇 코드 포인트로 자르는 공개 타입(`CodePoints`). 길이 상한을 코드 포인트로 자를 때 쓴다
+- **확률 범위** — 확률이 0 이상 1 이하의 유한값인지 판정하는 공개 타입(`ProbabilityRange`).
+- **날짜 범위 변환** — 날짜 범위를 시간대의 자정으로 시각 범위에 옮기고, 시간대 전환 여유를 더한 시각 길이 상한을 내는 공개 타입(`DayRange`). 날짜로 정한 조회 · 집계 기간을 시각 범위로 옮길 때 쓴다
+- **운영 설정의 행위자 종류** — 운영 설정을 정한 주체의 종류(`ChangeActor`). 시스템과 운영자 둘이다. 운영 설정의 이력에 쓴다
+- **HTTP 응답 본문 상한** — JDK `HttpClient` 의 응답 본문을 상한까지만 받는 공개 타입(`CappedBody`). 외부 API 를 부르는 어댑터가 쓴다
+- **외부 API 클라이언트 구성** — 외부 API 를 부르는 JDK `HttpClient` 의 공용 구성(`ExternalHttpClients`)(platform-R135). 외부 API 를 부르는 어댑터가 클라이언트를 이 구성으로 만든다
 - **사용자 식별자** — 사용자를 가리키는 값 타입(`UserId`). 사용자 데이터를 가진 모듈이 주인을 가리키고, 화면용 API 처리기가 세션 사용자를 받는 인자 타입이다(platform-R24). 세션 사용자로 인자를 채우는 일은 `account` 의 것이다
-- **비밀 값** — 비밀 값 평문의 래퍼(`SecretValue`)와 요청 헤더에 실을 값의 꼴(`HeaderValueShape`)(platform-R22 · R23). 래퍼는 문자열 표현이 값을 숨기고 직렬화하면 실패한다. 래퍼는 사용자 LLM 키를 다루는 모듈(`llm` · `credential`)이, 꼴은 API 키를 헤더에 싣는 모듈(`evaluation` 의 Jev 키 · 임베딩 키, `llm` 의 키 검증)이 쓴다
-- **벡터의 pgvector 텍스트 표현** — 벡터를 pgvector 의 텍스트 표현으로 쓰고 되읽는 공개 타입(`VectorText`). 기사 표현 · 사건 중심(`event`)과 스토리라인 중심(`storyline`)의 저장소가 쓴다
+- **비밀 값** — 비밀 값 평문의 래퍼(`SecretValue`)와 요청 헤더에 실을 값의 꼴(`HeaderValueShape`)(platform-R22 · R23). 래퍼는 문자열 표현이 값을 숨기고 직렬화하면 실패한다. 래퍼는 비밀 값 평문을 다룰 때, 꼴은 API 키를 헤더에 실을 때 쓴다
+- **벡터의 pgvector 텍스트 표현** — 벡터를 pgvector 의 텍스트 표현으로 쓰고 되읽는 공개 타입(`VectorText`). 벡터를 저장하는 저장소가 쓴다
 - **앱 시계** — 앱의 지금을 내는 시계와 그 둘레. 아래를 갖는다
   - 시계 정본 `AppClock` bean 하나(platform-R26)
   - 측정용 시계와 그 상태 표. 측정용 시계는 profile `measurement` 와 DB 의 시계 행이 함께 있을 때만 뜨고 운영자가 앞으로 넘긴다(platform-R27 · R29)
   - 시계가 넘긴 시간을 뺀 경과 판정(platform-R28)
   - 측정용 시계 운영 API(`MeasurementClockAdministration`). 처리기는 `admin` 의 것이다
   - 실제 시간이 아니면 거부하는 표시(`RealTimeRequiredException`)(platform-R30)
-- **반복 회차** — 반복 작업의 회차가 뭉치를 끝 조건까지 되풀이하게 하는 실행기(`RoundRunner`)와 끝 조건의 판정, 회차마다 남기는 회차 기록과 그 최근 합의 조회(`RoundActivity`), 기록 지우기(platform-R130 ~ R134). `event` · `storyline` · `tag` 의 회차가 쓰고, 그 모듈의 처리 현황 조회가 회차 기록을 붙인다
+- **반복 회차** — 반복 작업의 회차가 뭉치를 끝 조건까지 되풀이하게 하는 실행기(`RoundRunner`)와 끝 조건의 판정, 회차마다 남기는 회차 기록과 그 최근 합의 조회(`RoundActivity`), 기록 지우기(platform-R130 ~ R134). 회차를 가진 모듈의 회차가 쓰고, 그 모듈의 처리 현황 조회가 회차 기록을 붙인다
 
 하지 않는 것:
 
@@ -515,7 +515,7 @@ public record DayRange(Instant from, Instant to) {
 | `of` | `[first 의 그 시간대 자정, last 다음 날의 그 시간대 자정)`. 자정이 없는 날은 그날의 첫 유효 시각이다(`LocalDate#atStartOfDay(ZoneId)`). 날짜 수(`last − first + 1`)가 1 ~ `maxDays` 가 아니거나, `last` 가 `LocalDate.MAX` 이거나, 만든 시각 범위가 `from < to` 가 아니면(하루가 통째로 없는 날) 빈 값. 시간대는 결과에 남지 않는다 |
 | `maxLength` | 날짜 `maxDays` 일 범위가 가질 수 있는 시각 길이의 상한. `maxDays` + 1일이고 하루는 시간대 전환 여유다. `maxDays` 가 1 미만이면 `IllegalArgumentException` |
 
-관련 규칙: 없음. 날짜 수의 상한과 기간 규칙은 쓰는 모듈이 갖는다(tag-R28 · evaluation-R39 · event-R20).
+관련 규칙: 없음. 날짜 수의 상한과 기간 규칙은 쓰는 모듈이 갖는다.
 
 ### ChangeActor
 
@@ -532,7 +532,7 @@ public enum ChangeActor { SYSTEM, OPERATOR }
 
 - 계약
   - 사용자를 가리키지 않는다. 운영자 계정 세션과 운영자 토큰을 가리지 않고 `OPERATOR` 하나로 남긴다
-  - 저장 값은 상수 이름(`SYSTEM` · `OPERATOR`)이다. 쓰는 모듈의 이력 테이블이 이 이름으로 저장한다([tag-R13](tag.md#태그-기준--저장-기준) · [storyline-R20](storyline.md#큰-판정) · [account-R25](account.md#가입-정책))
+  - 저장 값은 상수 이름(`SYSTEM` · `OPERATOR`)이다. 쓰는 모듈의 이력 테이블이 이 이름으로 저장한다
 
 관련 규칙: 없음. 이력 규칙은 쓰는 모듈이 갖는다.
 
@@ -620,7 +620,7 @@ public final class HeaderValueShape {
 
 ### EventPublicationAdministration
 
-남겨진 발행의 목록 · 다시 처리 · 폐기. `admin` 의 운영자 API 가 부른다. 구현은 `application` 의 `EventPublicationAdministrationService` 다.
+남겨진 발행의 목록 · 다시 처리 · 폐기. 운영자 처리기는 `admin` 이 낸다. 구현은 `application` 의 `EventPublicationAdministrationService` 다.
 
 ```java
 public interface EventPublicationAdministration {
@@ -718,7 +718,7 @@ public interface AppClock extends InstantSource {
 
 ### MeasurementClockAdministration
 
-측정용 시계의 상태 · 앞으로 넘기기. `admin` 의 운영자 API 가 부른다([admin Spec](admin.md#3-공개-인터페이스)). 구현은 `application` 의 `MeasurementClockAdministrationService` 다. 언제나 쓸 수 있고, 앱의 시계가 측정용 시계가 아니면 두 연산 모두 `Off` 다(platform-R82).
+측정용 시계의 상태 · 앞으로 넘기기. 운영자 처리기는 `admin` 이 낸다([admin Spec](admin.md#3-공개-인터페이스)). 구현은 `application` 의 `MeasurementClockAdministrationService` 다. 언제나 쓸 수 있고, 앱의 시계가 측정용 시계가 아니면 두 연산 모두 `Off` 다(platform-R82).
 
 ```java
 public interface MeasurementClockAdministration {
@@ -829,14 +829,14 @@ public record RoundQueue(String round, long waiting, long deferred, RoundSummary
 협력은 아래와 같다. 그림이 있는 과정의 호출 순서는 그림에 있다.
 
 - **이벤트 발행 재처리** — 작업 역할의 반복 작업 `EventResubmissionJob` 이 `EventResubmissionService` 를 부른다. 서비스는 미완료 발행 가운데 `EventResubmissionPolicy` 가 고른 실패 발행을 재제출하고, 상한에 이른 실패 발행과 읽을 수 없는 실패 발행을 알린다(platform-R1 · R4, 그림 "이벤트 발행 재처리")
-- **남겨진 발행의 운영자 처리** — `admin` 의 운영자 API 가 `EventPublicationAdministrationService` 를 부른다. 서비스는 `RegistryRows` 로 레지스트리 행을 읽어 같은 정책으로 남겨진 발행을 가르고, 다시 처리는 Spring Modulith 의 재제출 경로로, 폐기는 `RegistryRows` 의 조건부 삭제로 한다(platform-R14 ~ R16, 그림 "남겨진 발행의 다시 처리" · "남겨진 발행의 폐기")
+- **남겨진 발행의 운영자 처리** — 공개 운영 API 호출을 `EventPublicationAdministrationService` 가 받는다. 서비스는 `RegistryRows` 로 레지스트리 행을 읽어 같은 정책으로 남겨진 발행을 가르고, 다시 처리는 Spring Modulith 의 재제출 경로로, 폐기는 `RegistryRows` 의 조건부 삭제로 한다(platform-R14 ~ R16, 그림 "남겨진 발행의 다시 처리" · "남겨진 발행의 폐기")
 - **재처리 설정** — `EventResubmissionConfiguration` 이 설정 값(`EventResubmissionProperties`)으로 정책을 만든다. 조건을 어기면 기동이 실패한다(platform-R3)
 - **역할 검사** — `RoleConfiguration` 이 켜진 profile 로 `ActiveRoles` 를 만든다. 역할이 하나도 없으면 기동하지 않는다(platform-R8)
 - **DB 확장 요건 검사** — `VectorExtensionConfiguration` 이 `DatabaseExtensions` 로 설치된 pgvector 확장의 버전을 읽어 `VectorExtension` 으로 판정한다. 어기면 기동하지 않는다(platform-R19)
-- **문제 응답** — `account` 의 보안 진입점과 이 모듈의 `ProblemResponseAdvice` 는 `ProblemResponses` 로 문제 응답을 쓴다(platform-R12)
+- **문제 응답** — 이 모듈의 `ProblemResponseAdvice` 는 `ProblemResponses` 로 문제 응답을 쓴다. 보안 거부의 문제 응답도 같은 정본으로 쓴다(platform-R12)
 - **앱 시계의 기동** — `ClockConfiguration` 이 profile 과 `MeasurementClockRows` 의 시계 행을 `ClockStart` 로 판정해 `SystemClock` 이나 `MeasurementClock` 하나를 `AppClock` bean 으로 만든다. 두 구현의 경과 판정은 `ClockJumps` 에 맡긴다(platform-R26 · R27, 그림 "앱 시계의 기동")
 - **반복 회차** — 각 모듈의 회차(`run()`)가 `RoundRunner` 에 회차 이름과 뭉치 하나(지금까지의 회차 본문)를 넘긴다. `RoundRunService` 가 뭉치를 부르고 `RoundRules.endAfter` 가 끝내라 할 때까지 되풀이한 뒤 `RoundRunRepository` 에 회차 기록 한 행을 쓴다. 작업 역할의 반복 작업 `ForgetRoundRunsJob` 이 `RoundRunCleanup` 으로 보존 기간이 지난 기록을 지운다(platform-R130 ~ R133)
-- **측정용 시계의 넘기기** — `admin` 의 운영자 API 가 `MeasurementClockAdministrationService` 를 부른다. 서비스는 측정용 시계 bean 이 있을 때만 그 시계로 상태를 내고 넘긴다. 넘긴 구간은 시계가 `MeasurementClockRows` 에 먼저 쓴다(platform-R29, 그림 "측정용 시계의 넘기기")
+- **측정용 시계의 넘기기** — 공개 운영 API 호출을 `MeasurementClockAdministrationService` 가 받는다. 서비스는 측정용 시계 bean 이 있을 때만 그 시계로 상태를 내고 넘긴다. 넘긴 구간은 시계가 `MeasurementClockRows` 에 먼저 쓴다(platform-R29, 그림 "측정용 시계의 넘기기")
 - **실제 시간 요구** — 실제 시간의 외부 요청을 하는 길이 `AppClock.requireRealTime()` 을 부른다. 화면용 API 에서 나온 `RealTimeRequiredException` 은 `ProblemResponseAdvice` 가 409 로 낸다(platform-R30)
 - **협력하지 않는 타입** — YAML 원문 읽기 · `CodePoints` · `ProbabilityRange` · `DayRange` 는 다른 구성 요소와 협력하지 않는다. 다른 모듈이 `YamlTextReader` 로 읽은 트리를 `StrictYamlBinding` 으로 바인딩한다
 
@@ -885,7 +885,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    participant A as admin 운영자 API
+    participant A as 운영 API 호출
     participant S as EventPublicationAdministrationService
     participant R as RegistryRows
     participant M as IncompleteEventPublications
@@ -916,7 +916,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    participant A as admin 운영자 API
+    participant A as 운영 API 호출
     participant S as EventPublicationAdministrationService
     participant R as RegistryRows
     participant P as EventResubmissionPolicy
@@ -981,7 +981,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    participant A as admin 운영자 API
+    participant A as 운영 API 호출
     participant S as MeasurementClockAdministrationService
     participant C as MeasurementClock
     participant R as MeasurementClockRows
@@ -1039,12 +1039,12 @@ stateDiagram-v2
 | 진입점 | 구성 요소 | 계기 | 내용 |
 |---|---|---|---|
 | 이벤트 발행 재처리, 반복 작업 ID `event-publication-resubmission` | `EventResubmissionJob` | 재제출 주기(§7, 기본 5분)마다 | 미완료 발행에서 다시 처리할 것을 재제출하고, 상한에 이른 것과 이벤트를 읽을 수 없는 것을 알린다(platform-R1 · R4). 여러 인스턴스가 함께 돌아도 같은 발행은 한 곳에서만 재제출된다(platform-R40). 재시도하지 않는다. 실패하면 다음 회차가 재시도다 |
-| 남겨진 발행의 운영 기능 | `EventPublicationAdministrationService` | 공개 운영 API 호출(`admin` 의 운영자 요청, 화면 역할) | 목록 · 다시 처리 · 폐기(platform-R14 ~ R16). 트랜잭션을 열지 않는다(platform-R51) |
+| 남겨진 발행의 운영 기능 | `EventPublicationAdministrationService` | 공개 운영 API 호출(화면 역할) | 목록 · 다시 처리 · 폐기(platform-R14 ~ R16). 트랜잭션을 열지 않는다(platform-R51) |
 | 재처리 설정 검사 | `EventResubmissionConfiguration` | 기동 | 재제출 주기와 멈춤 기준의 조건을 확인한다(platform-R3) |
 | 역할 검사 | `RoleConfiguration` | 기동 | 켜진 profile 로 역할을 정하고, 하나도 없으면 기동하지 않는다(platform-R8) |
 | DB 확장 요건 검사 | `VectorExtensionConfiguration` | 기동(마이그레이션 뒤) | 설치된 pgvector 확장의 버전을 읽어, 요건을 어기면 기동하지 않는다(platform-R19) |
 | 앱 시계 | `ClockConfiguration` | 기동(마이그레이션 뒤) | profile 과 시계 행으로 앱 시계 하나를 만든다(platform-R26 · R27, 그림 "앱 시계의 기동") |
-| 측정용 시계의 운영 기능 | `MeasurementClockAdministrationService` | 공개 운영 API 호출(`admin` 의 운영자 요청, 화면 역할) | 상태 · 앞으로 넘기기(platform-R29). 측정용 시계가 아니면 `Off` 다. 넘기기는 하나씩 한다(platform-R127) |
+| 측정용 시계의 운영 기능 | `MeasurementClockAdministrationService` | 공개 운영 API 호출(화면 역할) | 상태 · 앞으로 넘기기(platform-R29). 측정용 시계가 아니면 `Off` 다. 넘기기는 하나씩 한다(platform-R127) |
 | 반복 회차 | `RoundRunService` | 각 모듈 회차의 `run()`(작업 역할), 처리 현황 조회(화면 역할) | 뭉치를 끝 조건까지 되풀이하고 회차 기록을 남긴다 · 최근 합을 낸다(platform-R130 ~ R132) |
 | 회차 기록 지우기, 반복 작업 ID `forget-round-runs` | `ForgetRoundRunsJob` | 하루마다 | `RoundRunCleanup` 으로 끝난 지 2일이 지난 회차 기록을 지운다(platform-R133). 재시도하지 않는다 |
 | 작업 역할의 스케줄링 | `WorkerSchedulingConfiguration` | 기동(작업 역할) | Spring 스케줄링을 켠다. Spring Modulith 의 멈춤 감시(platform-R36)가 이것으로 돈다(platform-R9) |
@@ -1296,7 +1296,7 @@ stateDiagram-v2
   - `before(at, d)` 는 at 까지의 경과가 d 이상인 가장 늦은 시각이다. 넘긴 기록이 없으면 `at − d` 다
   - `after(from, d)` 는 from 부터의 경과가 d 가 되는 가장 이른 시각이다. 지금까지의 넘긴 기록으로 계산한다
   - `expiredBy(term)` 은 `before(term) + term` 이다. 길이 `term` 의 임대가 지났는지 가르는 만료 시각의 상한이고, 점유 시각 c 에 쓴 만료 c + `term` 이 이 값 이하면 지났다. 넘긴 기록이 없으면 지금이다
-- **platform-R80** — 진행 중 작업의 멈춤과 걸린 시간을 재는 모듈은 이 경과로 잰다. 그 규칙은 각 모듈 Spec 에 있다(digest-R32 · event-R6 · event-R16 · storyline-R3 · storyline-R31 · tag-R19 · tag-R31 · tag-R32 · llm-R19, 수집은 source-R58)
+- **platform-R80** — 진행 중 작업의 멈춤과 걸린 시간을 재는 모듈은 이 경과로 잰다. 그 규칙은 각 모듈 Spec 에 있다
 - **platform-R81** — 측정용 시계는 운영자가 앞으로만 넘긴다(`MeasurementClockAdministration.advance`).
   - 넘길 길이와 도착 시각 가운데 정확히 하나를 받는다. 둘 다 받거나 둘 다 없으면 거부한다
   - 길이는 0 보다 길고 도착 시각은 지금보다 뒤여야 한다. 이 판정은 넘기는 순간의 지금으로 한다
@@ -1369,7 +1369,7 @@ stateDiagram-v2
 - **platform-R95** — `@PublicApi` 는 화면용 API 처리기(클래스나 메서드)에 달아 세션 없이 연다는 표시다. 공개인 이유(`reason`)를 비울 수 없다
 - **platform-R96** — `@AllowedBeforePasswordChange` 는 세션을 요구하는 처리기에 달아 비밀번호를 바꿔야 하는 세션 사용자에게도 연다는 표시다. 이유(`reason`)를 비울 수 없고, 공개 처리기에는 달지 않는다
 - **platform-R97** — `@AllowedWithoutLlmKey` 는 세션을 요구하는 처리기에 달아 LLM 키가 없는 세션 사용자에게도 연다는 표시다. 이유(`reason`)를 비울 수 없고, 공개 처리기에는 달지 않는다
-- **platform-R98** — 세 표시의 판정 정본은 `PublicApis` 다. 메서드나 그 클래스에 표시가 있으면 그 처리기는 그 표시를 가진 것이다. 판정을 읽는 쪽은 `account` 의 세션 체인 인가([account Spec](account.md#화면용-api-의-공개와-세션-사용자) account-R5) · 명세 설정(platform-R89) · 사용자 격리 등록 가드(account-R6)다
+- **platform-R98** — 세 표시의 판정 정본은 `PublicApis` 다. 메서드나 그 클래스에 표시가 있으면 그 처리기는 그 표시를 가진 것이다. 표시를 읽는 쪽은 모두 이 판정을 쓴다. 이 모듈에서는 명세 설정(platform-R89)이다
 
 ### 요청 방어 표시
 
@@ -1383,7 +1383,7 @@ stateDiagram-v2
 - **platform-R99** — `@RequestLimited` 는 요청 제한을 거는 화면용 API 처리기 메서드에, `@HumanChecked` 는 봇 차단을 거는 메서드에 단다. 둘 다 메서드에만 달리고(`@Target(METHOD)`) 같은 클래스의 다른 처리기에 번지지 않는다. 값은 지키는 동작(`GuardedAction`)이다
 - **platform-R100** — `@HumanChecked` 는 같은 메서드에 같은 동작의 `@RequestLimited` 와 함께 단다. 봇 차단 검증(외부 요청)은 요청 제한 뒤에 돈다
 - **platform-R101** — 사용자로 세는 동작(지금 `LLM_KEY_CHECK` · `FEEDBACK`)의 표시는 세션을 요구하는 처리기에만 단다
-- **platform-R102** — 판정 정본은 `HandlerGuards` 다. 판정을 읽는 쪽은 `account` 의 요청 방어([account Spec](account.md#요청-방어) account-R32 · R33) · 명세 설정(platform-R89) · 등록 가드다. 동작마다의 한도 · 세는 축은 `account` 가 정한다(account-R30)
+- **platform-R102** — 판정 정본은 `HandlerGuards` 다. 표시를 읽는 쪽은 모두 이 판정을 쓴다. 이 모듈에서는 명세 설정(platform-R89)이다. 동작마다의 한도 · 세는 축은 `account` 가 정한다(account-R30)
 
 ### 오류 응답 형식
 
