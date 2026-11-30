@@ -183,7 +183,7 @@ public enum InterestShift { ENTERED, LEFT, NONE }
 
 ### ReportRequests · ReportRegenerationOutcome
 
-리포트 다시 만들기. 실패한 리포트 하나를 같은 행으로 다시 생성을 기다리게 하고 생성 작업을 등록한다(report-R32). 구현은 `application` 의 `ReportRequestsService` 다. 화면용 처리기는 `reader` 가 세션 사용자로 부른다([reader Spec](reader.md#변화-리포트) reader-R16).
+리포트 다시 만들기. 실패한 리포트 하나를 같은 행으로 다시 생성을 기다리게 하고 생성 작업을 등록한다(report-R32). 구현은 `application` 의 `ReportRequestsService` 다. 화면용 처리기는 `reader` 가 낸다([reader Spec](reader.md#변화-리포트) reader-R16).
 
 ```java
 public interface ReportRequests {
@@ -502,8 +502,8 @@ sequenceDiagram
 
 ### 들어오는 쪽
 
-- 공개 조회 `ReportDirectory`(report-R11 · R12 · R25 · R26) — `reader` 의 변화 리포트 처리기가 세션 사용자로 부르고([reader Spec](reader.md#변화-리포트) reader-R15 · R16), 재료 조립이 직전 리포트 글을 읽을 때 부른다(report-R109)
-- 공개 API `ReportRequests`(report-R32) — `reader` 의 다시 만들기 처리기가 세션 사용자로 부른다. 생성 조건의 값 `ReportConditions.current`(report-R149)는 `reader` 의 조건 처리기가 부른다
+- 공개 조회 `ReportDirectory`(report-R11 · R12 · R25 · R26) — 화면용 처리기가 세션 사용자로 부르고([reader Spec](reader.md#변화-리포트) reader-R15 · R16), 재료 조립이 직전 리포트 글을 읽을 때 부른다(report-R109)
+- 공개 API `ReportRequests`(report-R32) — 화면용 처리기가 세션 사용자로 부른다. 생성 조건의 값 `ReportConditions.current`(report-R149)도 화면용 처리기가 부른다
 - 반복 작업 둘과 생성 작업 — 모두 작업 역할(`@WorkerRole`)이고 재시도하지 않는다. JobRunr 가 다른 패키지에서 반사로 부르므로 클래스가 public 이다
 
   | 작업 | ID · 주기 | 부르는 것 |

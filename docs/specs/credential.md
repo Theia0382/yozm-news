@@ -72,8 +72,8 @@ public interface LlmKeys {
 
 - 계약
   - `present` 는 그 사용자에게 키가 있는지다(credential-R46)
-  - `providers` 는 그 사용자의 저장한 키가 있는 공급자다(credential-R46). `user` 의 모델 고르기가 쓴다
-  - `usable` 은 그 사용자의 쓸 수 있는 키의 공급자다(credential-R47). `user` 의 쓸 모델 판정이 쓴다([ADR-0178](../adr/0178-the-llm-model-to-use-is-decided-at-query-time-from-the-chosen-model-the-allowed-list-and-key-status.md))
+  - `providers` 는 그 사용자의 저장한 키가 있는 공급자다(credential-R46)
+  - `usable` 은 그 사용자의 쓸 수 있는 키의 공급자다(credential-R47, [ADR-0178](../adr/0178-the-llm-model-to-use-is-decided-at-query-time-from-the-chosen-model-the-allowed-list-and-key-status.md))
   - 집합은 공급자 선언 순으로 돈다(`EnumSet`). 키가 없으면 빈 집합이다
   - 부르는 쪽의 트랜잭션이 있으면 거기에 들고, 없으면 조회 하나로 끝난다
 

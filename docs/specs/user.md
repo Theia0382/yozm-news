@@ -21,30 +21,30 @@
   - 고른 모델과 쓸 모델을 정한다
 - **사용자 스토리라인** — 사용자가 관심 신호(좋아요 · 싫어요 · 스토리라인 구독)를 준 스토리라인을 사용자마다 저장한다. 씨앗(신호를 받은 스토리라인의 꼭대기)에서 `storyline` 의 이어짐을 앞에서 뒤로 따라 닿는 끝(헤드)마다 사용자 스토리라인 하나로 추적한다. 갈라지기 전 꼭대기는 사용자 스토리라인 여럿에 든다. 공용 관계의 변화(합침 · 지움 · 관계가 생기고 사라짐)를 따른다
   - 저장은 스토리라인 구독의 처리기 · `StorylinesRetired` 리스너 · 정리 작업이 한다
-  - 다이제스트의 관심도가 읽는 공개 조회(`UserStorylineDirectory`)는 쓰지 않고 같은 규칙의 결과를 낸다
+  - 공개 조회(`UserStorylineDirectory`)는 쓰지 않고 같은 규칙의 결과를 낸다
 - **사용자 스토리라인의 정리** — 관심 스토리라인인 사용자 스토리라인마다 그 사용자의 LLM 키로 제목 · 흐름 요약 · 최근 전개를 만들어 그 사용자에게만 저장한다(user-R68 ~ R73)
   - 다이제스트가 끝나면(`digest` 가 내는 `DigestCompleted`) 정리 작업을 등록한다. 이벤트 타입은 이 모듈이 선언한다
   - 작업은 사용자 스토리라인을 맞춘 뒤 스토리라인 판정으로 만들 것 · 고칠 것 · 지울 것을 정해 바뀐 사용자 스토리라인만 부른다. 스토리라인 판정은 이 모듈이 선언하고 `digest` 가 구현하는 공급 인터페이스 `StorylineStandingNow` 가 낸다
   - 생성 호출은 `llm` 의 관문으로 하고(포트 `StorylineSummarizer`), 호출마다 시도 기록(호출 수 · 토큰 합 · 연속 실패)을 남긴다
   - 지운 기사를 넣은 정리는 지운다
-  - 독자 화면이 읽는 공개 조회(`UserStorylineSummaries`)는 저장한 정리만 낸다
-- **스토리라인 구독(화면 이름 "흐름 추적")** — 사용자 스토리라인을 추적하는 현재 상태와 추가 전용 이력을 갖는다. 사용자가 누른 스토리라인은 그 사용자 스토리라인의 추적 씨앗으로 남는다. 다이제스트 · 관심도 · 관심사 히스토리 · 변화 리포트가 읽는 공개 조회(`StorylineSubscriptionDirectory`)를 낸다. 처리기가 하는 일은 아래다
+  - 공개 조회(`UserStorylineSummaries`)는 저장한 정리만 낸다
+- **스토리라인 구독(화면 이름 "흐름 추적")** — 사용자 스토리라인을 추적하는 현재 상태와 추가 전용 이력을 갖는다. 사용자가 누른 스토리라인은 그 사용자 스토리라인의 추적 씨앗으로 남는다. 공개 조회(`StorylineSubscriptionDirectory`)를 낸다. 처리기가 하는 일은 아래다
   - 추적 · 해제
   - 추적 중인 사용자 스토리라인 목록(사용자 스토리라인마다 한 줄 · 상한 100)
   - 추적 상태
   - 추적 이력(사용자가 직접 한 추적 · 해제)
 - **구독 제안 거절** — 구독 제안을 거절한 주제 중분류를 사용자마다 현재 상태 한 벌로 저장한다(처리기). 행은 기록 당시 태그 체계 버전 · 거절 때 관심 · 시각을 함께 갖는다. 활성 키로 풀어 내는 공개 조회(`TopicSuggestionDeclines`)를 낸다. 거절 때 관심은 이 모듈이 선언하고 `digest` 가 구현하는 공급 인터페이스(`TopicInterestNow`)로 묻는다. 제안의 판정은 하지 않는다(user-R64 · R65)
-- **다이제스트가 읽는 관심 설정** — 다이제스트 후보 선별 · 구독 제안이 읽는 공개 조회(`DigestInterestsDirectory`)를 낸다. 활성 키로 푼 관심 설정이고, 쓰지 않는다(user-R57)
-- **주제 구독 이력 조회** — 다이제스트의 관심도 · 관심사 히스토리가 읽는 공개 조회(`TopicSubscriptionHistory`)를 낸다. 기간의 선호 이력 가운데 주제 행을 기록 당시 버전으로 펼치고 활성 중분류로 풀어 원인과 함께 낸다. 쓰지 않는다(user-R58)
+- **다이제스트가 읽는 관심 설정** — 공개 조회(`DigestInterestsDirectory`)를 낸다. 활성 키로 푼 관심 설정이고, 쓰지 않는다(user-R57)
+- **주제 구독 이력 조회** — 공개 조회(`TopicSubscriptionHistory`)를 낸다. 기간의 선호 이력 가운데 주제 행을 기록 당시 버전으로 펼치고 활성 중분류로 풀어 원인과 함께 낸다. 쓰지 않는다(user-R58)
 - **사용자 시간대 · 일정 조회** — 쓰지 않는 공개 조회 둘을 낸다(user-R60)
-  - `UserTimezones`: 관심 설정의 시간대. 다이제스트의 수동 생성이 오늘의 경계를 정할 때, 관심사 히스토리가 기간을 자를 때, 변화 리포트 조회가 시작 전 리포트의 기간 날짜를 적을 때 읽는다
-  - `UserDigestSchedules`: 사용자 하나의 일정(시간대 · 생성 시각). 다이제스트의 수동 생성 상태가 오늘의 경계와 오늘 일정 생성 시각을 정할 때 읽는다
+  - `UserTimezones`: 관심 설정의 시간대
+  - `UserDigestSchedules`: 사용자 하나의 일정(시간대 · 생성 시각)
 - **다이제스트 일정과 쓸 모델** — 쓰지 않는 공개 조회 둘을 낸다(user-R61)
-  - `DigestScheduleDirectory`: 다이제스트의 일정 회차가 읽는 일정 목록(쓰는 계정의 시간대 · 생성 시각)
-  - `DigestModelDirectory`: 일정 · 생성 작업 · 수동 생성 · 수동 생성 상태가 읽는 쓸 모델(`ModelChoice`)
-- **리포트 일정과 쓸 모델** — 쓰지 않는 공개 조회 둘을 낸다(user-R76). 리포트의 재료는 시간대 · 태그 체계 버전을 `DigestInterestsDirectory` 로 읽는다
-  - `ReportScheduleDirectory`: 변화 리포트의 일정 회차가 읽는 일정 목록
-  - `ReportModelDirectory`: 일정 회차 · 생성 작업 · 다시 만들기가 읽는 쓸 모델과 추론 강도(`ModelChoice`)
+  - `DigestScheduleDirectory`: 일정 목록(쓰는 계정의 시간대 · 생성 시각)
+  - `DigestModelDirectory`: 쓸 모델(`ModelChoice`)
+- **리포트 일정과 쓸 모델** — 쓰지 않는 공개 조회 둘을 낸다(user-R76)
+  - `ReportScheduleDirectory`: 일정 목록
+  - `ReportModelDirectory`: 쓸 모델과 추론 강도(`ModelChoice`)
 
 하지 않는 것:
 
@@ -85,8 +85,8 @@
 | 구독 제안 거절 | 사용자가 구독 제안을 거절한 주제 중분류. 기록 당시 버전의 키 · 거절 때 관심 · 시각을 갖는다. 관심 신호가 아니다(user-R64) |
 | 스토리라인 구독 | 사용자 스토리라인을 추적하는 상태. 사용자 스토리라인 ID 와 추적하기 시작한 시각을 갖는다(user-R52) |
 | 정리 | 사용자 스토리라인 하나를 그 사용자의 LLM 키로 간추린 글. 사용자 스토리라인 전체의 제목 · 흐름 요약 · 최근 전개와 추적 대상 꼭대기마다의 같은 세 글이다. 정리가 있는 사용자 스토리라인만 독자 화면에 보인다(user-R68 · R73) |
-| 다이제스트가 읽는 관심 설정 | 다이제스트 후보 선별 · 구독 제안이 읽는, 활성 키로 푼 관심 설정(user-R57) |
-| 주제 구독 이력 조회 | 다이제스트의 관심도가 읽는 기간의 주제 구독 변경. 선호 이력의 주제 행을 기록 당시 버전으로 펼쳐 활성 중분류로 풀고 원인과 함께 낸다(user-R58) |
+| 다이제스트가 읽는 관심 설정 | 활성 키로 푼 관심 설정을 쓰지 않고 내는 공개 조회(user-R57) |
+| 주제 구독 이력 조회 | 기간의 주제 구독 변경. 선호 이력의 주제 행을 기록 당시 버전으로 펼쳐 활성 중분류로 풀고 원인과 함께 낸다(user-R58) |
 | 씨앗 | 사용자 스토리라인을 만드는 꼭대기 — 관심 창 안에 반응을 받은 사건의 꼭대기, 창 안에 사용자가 추적 · 해제한 스토리라인의 꼭대기, 추적 씨앗의 꼭대기(user-R115) |
 | 추적 대상 | 사용자 스토리라인이 따라가는 꼭대기들 — 헤드와, 씨앗 가운데 그 헤드에 닿는 것과, 그 씨앗에서 헤드까지 이어짐을 앞에서 뒤로 따라 닿는 꼭대기(user-R116) |
 | 맞추기 | 저장한 사용자 스토리라인을 지금의 신호 · 관계로 낸 묶음에 잇는 것. 잇기 · 만들기 · 합치기 · 지우기를 한다(user-R107 · R117) |
@@ -113,7 +113,7 @@
 | | `DigestScheduleDirectory`(`DigestScheduleEntry`) · `DigestModelDirectory` |
 | | `ReportScheduleDirectory`(`ReportScheduleEntry`) · `ReportModelDirectory`(`ReportModel`) |
 | | `TopicSuggestionDeclines`(`TopicSuggestionDeclineList` · `TopicSuggestionDecline`) |
-| 독자 화면이 읽는 공개 조회 | `UserStorylineSummaries`(`UserStorylineSummaryView` · `TopSummary` · `SummaryUsage` · `UserStorylineSummaryRef`) |
+| 정리 조회 | `UserStorylineSummaries`(`UserStorylineSummaryView` · `TopSummary` · `SummaryUsage` · `UserStorylineSummaryRef`) |
 | 다른 모듈이 구현하는 공급 인터페이스(셋 다 `digest` 가 구현) | `TopicInterestNow` · `InterestSignalWindow` · `StorylineStandingNow`(`StorylineStanding`) |
 | 받는 쪽으로 선언한 이벤트 | `DigestFailed` · `DigestCompleted` · `ReportFailed`(`ReportFailedKind`) |
 | 두 실패 이벤트가 함께 쓰는 실패 원인 | `GenerationFailureCause` |
@@ -149,7 +149,7 @@ HTTP 엔드포인트:
 
 ### StorylineSubscriptionDirectory
 
-스토리라인 구독 조회 — 다이제스트 · 관심도 · 관심사 히스토리 · 변화 리포트가 읽는다. 구현은 `application` 의 `StorylineSubscriptionDirectoryService` 다.
+스토리라인 구독의 소비자 조회다. 사용자의 지금 추적 씨앗과 기간의 구독 변경 이력을 낸다. 구현은 `application` 의 `StorylineSubscriptionDirectoryService` 다.
 
 ```java
 public interface StorylineSubscriptionDirectory {
@@ -182,7 +182,7 @@ public enum StorylineSubscriptionCause { USER, STORYLINE_MERGED, STORYLINE_REMOV
 
 ### UserStorylineDirectory
 
-사용자 스토리라인 조회 — 다이제스트의 관심도(후보 선별 · 관심사 히스토리 · 구독 제안)와 변화 리포트의 재료 조립이 읽는다. 구현은 `application` 의 `UserStorylineDirectoryService` 다.
+사용자 스토리라인의 소비자 조회다. 사용자의 사용자 스토리라인을 저장 행과 기간의 신호 · 지금 관계로 맞춰 낸다. 구현은 `application` 의 `UserStorylineDirectoryService` 다.
 
 ```java
 public interface UserStorylineDirectory {
@@ -228,7 +228,7 @@ public interface InterestSignalWindow {
 
 ### DigestInterestsDirectory
 
-다이제스트가 읽는 관심 설정 — 다이제스트 후보 선별과 변화 리포트의 재료 조립(시간대 · 태그 체계 버전)이 읽는다. 구현은 `application` 의 `DigestInterestsDirectoryService` 다.
+다이제스트가 읽는 관심 설정 — 활성 키로 푼 관심 설정을 낸다. 구현은 `application` 의 `DigestInterestsDirectoryService` 다.
 
 ```java
 public interface DigestInterestsDirectory {
@@ -265,7 +265,7 @@ public enum SummaryLength { SHORT, NORMAL, DETAILED }
 
 ### TopicSuggestionDeclines
 
-구독 제안 거절 조회 — 다이제스트의 구독 제안이 다시 내지 않을 주제를 고를 때 읽는다. 구현은 `application` 의 `TopicSuggestionDeclinesService` 다.
+구독 제안 거절 조회 — 거절한 주제 중분류를 활성 키로 풀어 낸다. 구현은 `application` 의 `TopicSuggestionDeclinesService` 다.
 
 ```java
 public interface TopicSuggestionDeclines {
@@ -309,7 +309,7 @@ public interface TopicInterestNow {
 
 ### TopicSubscriptionHistory
 
-주제 구독 이력 조회 — 다이제스트의 관심도 · 관심사 히스토리가 읽는다. 구현은 `application` 의 `TopicSubscriptionHistoryService` 다.
+주제 구독 이력의 소비자 조회다. 기간의 주제 구독 변경을 기록 당시 버전으로 펼치고 활성 중분류로 풀어 원인과 함께 낸다. 구현은 `application` 의 `TopicSubscriptionHistoryService` 다.
 
 ```java
 public interface TopicSubscriptionHistory {
@@ -343,7 +343,7 @@ public enum TopicSubscriptionCause { USER, ONBOARDING, TAG_SET_CHANGE }
 
 ### UserTimezones
 
-사용자 시간대 조회 — 관심 설정의 시간대. 다이제스트의 수동 생성이 사용자 시간대의 오늘을 정할 때, 관심사 히스토리가 기간을 자를 때, 변화 리포트 조회가 시작 전 리포트의 기간 날짜를 적을 때([report Spec](report.md#리포트-조회) report-R26) 읽는다. 구현은 `application` 의 `UserTimezonesService` 다 — 같은 클래스가 [`UserDigestSchedules`](#userdigestschedules) 를 함께 구현하고, 시간대는 그 일정의 시간대다.
+사용자 시간대 조회 — 관심 설정의 시간대. 구현은 `application` 의 `UserTimezonesService` 다 — 같은 클래스가 [`UserDigestSchedules`](#userdigestschedules) 를 함께 구현하고, 시간대는 그 일정의 시간대다.
 
 ```java
 public interface UserTimezones {
@@ -363,7 +363,7 @@ public interface UserTimezones {
 
 ### UserDigestSchedules
 
-사용자 하나의 다이제스트 일정 조회 — 관심 설정의 시간대 · 생성 시각. 다이제스트의 수동 생성 상태가 사용자 시간대의 오늘과 오늘 일정 생성 시각을 정할 때 읽는다. 구현은 `application` 의 `UserTimezonesService` 다.
+사용자 하나의 다이제스트 일정 조회 — 관심 설정의 시간대 · 생성 시각. 구현은 `application` 의 `UserTimezonesService` 다.
 
 ```java
 public interface UserDigestSchedules {
@@ -383,7 +383,7 @@ public interface UserDigestSchedules {
 
 ### DigestScheduleDirectory
 
-다이제스트 일정 목록 — 다이제스트의 일정 회차가 생성 시각이 된 사용자를 고르려고 읽는다. 구현은 `application` 의 `DigestScheduleDirectoryService` 다.
+다이제스트 일정 목록 — 쓰는 계정마다의 시간대 · 생성 시각. 구현은 `application` 의 `DigestScheduleDirectoryService` 다.
 
 ```java
 public interface DigestScheduleDirectory {
@@ -407,7 +407,7 @@ public record DigestScheduleEntry(UserId user, ZoneId timezone, LocalTime time) 
 
 ### DigestModelDirectory
 
-다이제스트를 만들 때 쓸 모델 — 다이제스트의 일정 회차 · 생성 작업 · 수동 생성 · 수동 생성 상태가 읽는다. 구현은 `application` 의 `DigestModelDirectoryService` 다.
+다이제스트를 만들 때 쓸 모델이다. 구현은 `application` 의 `DigestModelDirectoryService` 다.
 
 ```java
 public interface DigestModelDirectory {
@@ -427,7 +427,7 @@ public interface DigestModelDirectory {
 
 ### ReportScheduleDirectory
 
-리포트 일정 목록 — 변화 리포트의 일정 회차가 리포트 시점이 된 사용자를 고르려고 읽는다([report Spec](report.md#일정) report-R27). 구현은 `application` 의 `ReportScheduleDirectoryService` 다.
+리포트 일정 목록 — 쓰는 계정마다의 리포트 일정. 구현은 `application` 의 `ReportScheduleDirectoryService` 다.
 
 ```java
 public interface ReportScheduleDirectory {
@@ -455,7 +455,7 @@ public record ReportScheduleEntry(UserId user, ZoneId timezone, LocalTime time, 
 
 ### ReportModelDirectory
 
-변화 리포트를 만들 때 쓸 모델과 추론 강도 — 리포트의 일정 회차 · 생성 작업 · 다시 만들기가 읽는다. 구현은 `application` 의 `ReportModelDirectoryService` 다.
+변화 리포트를 만들 때 쓸 모델과 추론 강도다. 구현은 `application` 의 `ReportModelDirectoryService` 다.
 
 ```java
 public interface ReportModelDirectory {
@@ -541,7 +541,7 @@ public enum ReportFailedKind { WEEK, MONTH }
 | `reportId` | 실패한 리포트(1 이상) — 다시 만든 리포트가 또 실패하면 같은 ID 에 실패 시각이 다르다 |
 | `kind` | 리포트의 종류 — 주간 · 월간. 받는 쪽인 이 모듈이 선언한다 |
 | `firstDay` · `lastDay` | 기간 첫날 · 마지막 날 — 리포트 행의 시간대로 적은 날짜. 마지막 날이 첫날보다 앞이면 `IllegalArgumentException` |
-| `cause` | 실패 원인(`GenerationFailureCause`). 다이제스트와 함께 쓴다. 실패 코드를 실패 원인으로 옮기는 정본은 `report` 에 있다([report Spec](report.md#끝내기와-실패-알림)) |
+| `cause` | 실패 원인(`GenerationFailureCause`). 실패 코드를 실패 원인으로 옮기는 정본은 `report` 에 있다([report Spec](report.md#끝내기와-실패-알림)) |
 | `failedAt` | 실패로 끝낸 시각 |
 
 - 계약
@@ -575,7 +575,7 @@ public record StorylineStanding(Set<StorylineId> followed, Set<StorylineId> kept
 
 ### UserStorylineSummaries
 
-사용자 스토리라인의 정리 조회 — 독자 화면(`reader`)이 정리된 사용자 스토리라인을 엮을 때, 변화 리포트의 재료 조립이 사용자 스토리라인의 글을 실을 때 읽는다. 구현은 `application` 의 `UserStorylineSummariesService` 다.
+사용자 스토리라인의 정리 조회 — 저장한 정리를 낸다. 구현은 `application` 의 `UserStorylineSummariesService` 다.
 
 ```java
 public interface UserStorylineSummaries {
@@ -924,7 +924,7 @@ sequenceDiagram
 | 끝난 다이제스트 | `DigestCompletedListener` → `SummaryJobQueue.enqueue` | `digest` 가 내는 `DigestCompleted` | 그 사용자의 정리 작업을 등록한다(user-R127) | 다시 처리해도 작업은 하나다 |
 | 정리 작업 | `SummarizeStorylinesJob` → `StorylineSummaryRun.run` | 작업(JobRunr) | 사용자 하나의 정리 실행(user-R128) | 작업 역할 · 재시도 없음. 트랜잭션 밖에서 부른다 |
 | 지운 기사 | `SummaryArticleRemovalListener` → `SummaryArticleRemoval` | `article` 의 `ArticlesRemoved` | 지운 기사를 넣은 정리를 지운다(user-R72) | 새 트랜잭션 |
-| 정리 조회 | `UserStorylineSummariesService` | 세션 사용자의 화면 경로(`reader`) | §3 `UserStorylineSummaries` 의 구현(user-R73) | 읽기 전용 트랜잭션 |
+| 정리 조회 | `UserStorylineSummariesService` | 세션 사용자의 화면 경로 | §3 `UserStorylineSummaries` 의 구현(user-R73) | 읽기 전용 트랜잭션 |
 | 스토리라인 구독 조회 | `StorylineSubscriptionDirectoryService` | 다른 모듈의 백그라운드 작업 · 세션 사용자의 화면 경로 | §3 `StorylineSubscriptionDirectory` 의 구현(user-R55) | 읽기 전용 트랜잭션 |
 | 사용자 스토리라인 조회 | `UserStorylineDirectoryService` | 다른 모듈의 백그라운드 작업 · 세션 사용자의 화면 경로 | §3 `UserStorylineDirectory` 의 구현(user-R66) | 읽기 전용 트랜잭션 |
 | 구독 제안 거절 | `InterestController` → `TopicSuggestionDeclining` | `POST /api/interests/declined-suggestions` | user-R64 | 트랜잭션 없음. 거절 때 관심을 트랜잭션 밖에서 묻고 쓰기는 한 문장이다 |
@@ -1411,7 +1411,7 @@ public interface SummaryJobQueue {
     - 분량: 최대 후보 수(단계의 값 또는 직접 입력한 수)와 큰 슬롯 수
     - 요약 길이 · 추론 강도
   - 계정 상태는 보지 않는다
-  - 사용자를 인자로 받는 조회다 — 다이제스트 후보 선별(백그라운드 작업)과 구독 제안(세션 사용자의 화면 경로, [ADR-0248](../adr/0248-the-digest-interests-and-topic-suggestion-queries-may-be-called-on-screen-paths-with-the-session-user.md))이 부른다
+  - 사용자를 인자로 받는 조회다 — 백그라운드 작업과 세션 사용자의 화면 경로([ADR-0248](../adr/0248-the-digest-interests-and-topic-suggestion-queries-may-be-called-on-screen-paths-with-the-session-user.md))에서 부른다
 
 ### 주제 구독 이력 조회
 
