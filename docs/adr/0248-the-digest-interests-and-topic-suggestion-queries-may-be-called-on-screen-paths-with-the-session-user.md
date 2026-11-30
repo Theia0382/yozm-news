@@ -1,6 +1,6 @@
 # ADR-0248: 다이제스트가 읽는 관심 설정과 구독 제안의 조회는 화면 경로에서 세션 사용자로 부를 수 있다
 
-- 상태: 승인
+- 상태: 승인. 부분 대체 — 구독 제안의 모듈과 지금 관심 공급([ADR-0366](0366-interest-is-computed-by-user-and-digest-answers-exposures-through-an-interface-declared-by-user.md))
 - 날짜: 2026-11-19
 - 근거: [이슈 #188](https://github.com/Theia0382/yozm-news/issues/188) — 제안 조회가 화면 요청 안에서 지금 주제 구독을 읽어야 함을 확인하고 정함. 구현 커밋 `3ecb800` · `bdf6bb1` · `ac24312`
 - 관련: [ADR-0228](0228-consumer-queries-scoped-by-a-user-argument-may-be-called-on-screen-paths-with-the-session-user.md)(부분 대체 — 결정 절의 대상 목록과 결과 절의 "다이제스트가 읽는 관심 설정(`DigestInterestsDirectory`)은 … '백그라운드 작업 전용' 그대로다"), [ADR-0247](0247-topic-suggestion-declines-are-kept-by-user-with-the-recorded-version-and-digest-answers-the-interest-at-decline-through-an-interface-declared-by-user.md)(거절의 조회 · 공급 인터페이스)
@@ -14,6 +14,7 @@
 ## 결정
 
 - **다이제스트가 읽는 관심 설정(`DigestInterestsDirectory`)은 사용자를 인자로 받는 조회로 화면 경로에서 세션 사용자로 부를 수 있다.** 쓰지 않는 것은 그대로다.
+> 부분 대체(구독 제안의 모듈과 지금 관심 공급) — [ADR-0366](0366-interest-is-computed-by-user-and-digest-answers-exposures-through-an-interface-declared-by-user.md). 지금 상태: [user Spec "구독 제안"](../specs/user.md#구독-제안) user-R155
 - **구독 제안이 새로 연 조회도 같다** — 구독 제안(`digest` 의 `TopicSuggestions`), 거절 조회(`user` 의 `TopicSuggestionDeclines`), 지금 관심 공급(`user` 가 선언하고 `digest` 가 구현하는 `TopicInterestNow` — 거절 처리기가 부른다).
 - 후보 선별(`CandidateSelection`)은 그대로 백그라운드 작업 전용이다.
 

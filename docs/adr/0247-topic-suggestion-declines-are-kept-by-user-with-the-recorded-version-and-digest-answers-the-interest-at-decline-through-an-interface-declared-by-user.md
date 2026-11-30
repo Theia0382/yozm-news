@@ -1,6 +1,6 @@
 # ADR-0247: 구독 제안의 거절은 `user` 가 기록 당시 버전과 함께 갖고, 거절 때 관심은 `user` 가 선언한 공급 인터페이스로 `digest` 가 답한다
 
-- 상태: 승인. 부분 대체 — 계정과 함께 지움([ADR-0308](0308-account-authentication-and-security-live-in-the-account-module-while-interests-and-notices-stay-in-user.md))
+- 상태: 승인. 부분 대체 — 거절 때 관심을 `digest` 가 답하는 것([ADR-0366](0366-interest-is-computed-by-user-and-digest-answers-exposures-through-an-interface-declared-by-user.md)) · 계정과 함께 지움([ADR-0308](0308-account-authentication-and-security-live-in-the-account-module-while-interests-and-notices-stay-in-user.md))
 - 날짜: 2026-11-19
 - 근거: [이슈 #188](https://github.com/Theia0382/yozm-news/issues/188) — 기점 `91ba014` 의 모듈 의존(`digest` → `user`)과 태그 선호 · 주제 구독 이력의 키 처리를 대조하고 정함. 구현 커밋 `3ecb800` · `bdf6bb1`
 - 관련: [ADR-0192](0192-reader-screens-are-composed-by-the-reader-module-over-module-public-queries.md)(사용자가 정해 두는 것의 화면은 그 데이터를 가진 모듈이 연다), [ADR-0196](0196-feedback-is-accepted-only-on-articles-cited-by-the-users-digest-and-digest-answers-through-an-interface-declared-by-feedback.md) · [ADR-0157](0157-credential-depends-on-llm-and-stored-keys-reach-llm-through-a-supply-interface-that-llm-declares-and-credential-implements.md)(공급 인터페이스의 꼴), [ADR-0246](0246-a-declined-topic-suggestion-returns-only-after-a-period-and-a-higher-interest-and-a-decline-is-not-an-interest-signal.md)(거절 때 관심을 쓰는 규칙)
@@ -15,6 +15,7 @@
 ## 결정
 
 - **거절 기록은 `user` 가 갖는다.** 처리기는 관심 설정 처리기 옆에 서고, 다른 모듈은 사용자 범위 소비자 조회로 읽는다.
+> 부분 대체 — [ADR-0366](0366-interest-is-computed-by-user-and-digest-answers-exposures-through-an-interface-declared-by-user.md). 지금 상태: [user Spec "구독 제안"](../specs/user.md#구독-제안) user-R156
 - **거절 때 관심은 `user` 가 선언한 공급 인터페이스를 `digest` 가 구현해 답한다.** `user` 는 관심을 계산하지 않고 `digest` 의 타입을 쓰지 않는다. 화면이 보낸 값은 쓰지 않는다.
 - **거절 행은 기록 당시 태그 체계 버전과 함께 적고, 기본 키에 버전을 넣는다.** 읽을 때 계보로 활성 키로 풀고, 같은 활성 키에 닿는 행이 여럿이면 거절 시각이 늦은 것 하나(같으면 관심이 큰 것)를 쓴다. 활성 전환 따라가기로 고쳐 쓰지 않는다.
 - 지금 상태는 [user Spec "구독 제안 거절"](../specs/user.md#구독-제안-거절) user-R64 · R65 와 [user Spec "구독 제안"](../specs/user.md#구독-제안) digest-R43 이다.
