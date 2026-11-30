@@ -74,33 +74,6 @@ describe("DigestHomePage", () => {
     ).toHaveAttribute("href", "/digests");
   });
 
-  it("구독 제안이 있으면 다이제스트와 함께 권한다", async () => {
-    renderHome(home(), {
-      "GET /api/topic-suggestions": () =>
-        json({
-          tagSetId: 1,
-          topics: [
-            {
-              key: "politics.legislature",
-              name: "국회·정당·선거",
-              categoryName: "정치",
-            },
-          ],
-        }),
-    });
-
-    expect(
-      await screen.findByRole("heading", { name: "구독해 볼 만한 주제" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("정치 · 국회·정당·선거")).toBeInTheDocument();
-    expect(
-      await screen.findByRole("heading", {
-        level: 2,
-        name: "2026. 11. 18. 다이제스트",
-      }),
-    ).toBeInTheDocument();
-  });
-
   it("다이제스트가 하나도 없으면 그렇게 알린다", async () => {
     renderHome(home({ day: null }));
 
@@ -109,28 +82,43 @@ describe("DigestHomePage", () => {
     ).toBeInTheDocument();
   });
 
-  it("구독한 주제가 없으면 관심 설정으로 안내한다", async () => {
-    renderHome(home(), {}, []);
+  it("구독 주제 안내와 구독 제안은 홈에 있고 다이제스트 홈은 읽지도 그리지도 않는다", async () => {
+    const { server } = renderHome(
+      home(),
+      {
+        "GET /api/topic-suggestions": () =>
+          json({
+            tagSetId: 1,
+            topics: [
+              {
+                key: "politics.legislature",
+                name: "국회·정당·선거",
+                categoryName: "정치",
+              },
+            ],
+          }),
+      },
+      [],
+    );
 
     expect(
-      await screen.findByText(
-        /구독한 주제가 없어 다이제스트에 구독 기사가 들어가지 않습니다/,
-      ),
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "2026. 11. 18. 다이제스트",
+      }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("link", { name: "관심 설정으로 가기" }),
-    ).toHaveAttribute("href", "/interests");
-  });
-
-  it("구독한 주제가 있으면 관심 설정으로 안내하지 않는다", async () => {
-    const { server } = renderHome(home());
-
-    await screen.findByRole("link", { name: "기사 1" });
-    await expect
-      .poll(() => server.requests.some((r) => r.path === "/api/interests/tags"))
-      .toBe(true);
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(
+      server.requests.some(
+        (r) =>
+          r.path === "/api/interests/tags" ||
+          r.path === "/api/topic-suggestions",
+      ),
+    ).toBe(false);
     expect(screen.queryByText(/구독한 주제가 없어/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "구독해 볼 만한 주제" }),
+    ).not.toBeInTheDocument();
   });
 
   it("오늘 다이제스트가 아직 없으면 서버가 낸 오늘 일정 생성 시각을 알린다 — 브라우저 시계와 견주지 않는다", async () => {
@@ -269,7 +257,7 @@ describe("DigestHomePage", () => {
         ),
       ).toHaveLength(1),
     );
-    // 요청 뒤 홈을 다시 읽는다
+    // 요청 뒤 다이제스트 홈을 다시 읽는다
     await waitFor(() => expect(latestRequests(server)).toBe(2));
   });
 
@@ -321,7 +309,7 @@ describe("DigestHomePage", () => {
     expect(dialog).not.toHaveTextContent("일정 생성은 하지 않습니다");
   });
 
-  it("홈에 보이는 날짜가 아닌 다이제스트를 만드는 중이면 꺼진 버튼의 까닭을 알린다", async () => {
+  it("다이제스트 홈에 보이는 날짜가 아닌 다이제스트를 만드는 중이면 꺼진 버튼의 까닭을 알린다", async () => {
     renderHome(
       home({
         day: day({ latest: attempt({ status: "READY" }) }),
@@ -417,7 +405,7 @@ describe("DigestHomePage", () => {
 });
 
 describe("DigestHomePage 의 좋아요 · 싫어요", () => {
-  it("홈의 다이제스트에서도 누르고, 보내는 다이제스트 ID 는 가장 최근 시도가 아니라 보이는 다이제스트다", async () => {
+  it("다이제스트 홈의 다이제스트에서도 누르고, 보내는 다이제스트 ID 는 가장 최근 시도가 아니라 보이는 다이제스트다", async () => {
     // 같은 기간으로 다시 만든 시도(12)에 기사가 없어 앞서 만든 다이제스트(11)를 보이고 있다
     const regeneratedEmpty = home({
       day: day({

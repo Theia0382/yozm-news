@@ -5,6 +5,7 @@ import {
   DIGEST_HOME_TITLE,
   DIGESTS_PATH,
 } from "@/features/digests/digestTexts";
+import { HOME_PATH, HOME_TITLE } from "@/features/home/homeTexts";
 import {
   INTEREST_HISTORY_PATH,
   INTEREST_HISTORY_TITLE,
@@ -40,9 +41,9 @@ const OPEN_WITHOUT_KEY: readonly string[] = [
 ];
 
 /**
- * 로그인한 사용자만 보는 화면의 틀 — 로그인하지 않았으면 로그인 화면으로 보내고(돌아올 주소를 next 로), 로그인했으면 머리줄에 알림 링크 ·
- * 오늘 다이제스트 · 지난 다이제스트 · 스토리라인 · 관심사 히스토리 · 관심 설정 · LLM 키 · 설정 링크(운영자면 운영자 화면 링크도) · 이름 ·
- * 로그아웃을 둔다. 첫 로그인의 비밀번호 변경이 남았으면 어느 주소든 비밀번호 변경 화면으로 보내고, 머리줄에는 이름 · 로그아웃만
+ * 로그인한 사용자만 보는 화면의 틀 — 로그인하지 않았으면 로그인 화면으로 보내고(돌아올 주소를 next 로), 로그인했으면 머리줄에 알림 · 홈 ·
+ * 오늘 다이제스트 · 지난 다이제스트 · 사건 흐름 · 관심사 히스토리 · 변화 리포트 · 관심 설정 · LLM 키 · 설정 링크(운영자면 운영자 화면 링크도) ·
+ * 이름 · 로그아웃을 둔다. 첫 로그인의 비밀번호 변경이 남았으면 어느 주소든 비밀번호 변경 화면으로 보내고, 머리줄에는 이름 · 로그아웃만
  * 둔다 — 알림 · 설정은 그 상태에서 서버가 거부하는 경로다
  * (docs/specs/account.md §4). 그 다음으로, LLM 키가 없으면 키 · 설정 · 비밀번호 변경 · 알림 · 관심 설정 화면 밖의 주소를 키 화면으로
  * 보낸다 — 그 밖의 화면이 쓰는 경로는 키가 없으면 서버가 거부한다.
@@ -97,6 +98,9 @@ export function RequireSignIn() {
         {!mustChange && (
           <>
             <NoticesLink />
+            <Link to={HOME_PATH} className="underline">
+              {HOME_TITLE}
+            </Link>
             <Link to={DIGEST_HOME_PATH} className="underline">
               {DIGEST_HOME_TITLE}
             </Link>

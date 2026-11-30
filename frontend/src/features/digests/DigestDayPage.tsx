@@ -19,7 +19,7 @@ import { NARROW_WIDTH, PAGE_FRAME } from "@/shared/ui/widths";
 /** 경로의 날짜 꼴 — YYYY-MM-DD 가 아니면 서버에 묻지 않는다 */
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** 날짜 하나의 다이제스트 — 이전 · 다음 날짜로 옮겨 간다(docs/specs/reader.md reader-R9 · ADR-0237). 수동 생성 버튼은 홈에만 있다 */
+/** 날짜 하나의 다이제스트 — 이전 · 다음 날짜로 옮겨 간다(docs/specs/reader.md reader-R9 · ADR-0237). 수동 생성 버튼은 다이제스트 홈에만 있다 */
 export function DigestDayPage() {
   const date = useParams().date ?? "";
   return (

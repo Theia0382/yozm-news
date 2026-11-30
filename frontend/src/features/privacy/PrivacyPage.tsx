@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { useHumanCheck } from "@/features/humanCheck/humanCheckQueries";
+import { HOME_PATH } from "@/features/home/homeTexts";
 import { ExternalTransferNotice } from "@/features/privacy/ExternalTransferNotice";
 import {
   COLLECTED_ITEMS,
@@ -44,7 +45,7 @@ export function PrivacyPage() {
         </section>
       )}
       <p className="text-sm">
-        <Link to="/" className="underline">
+        <Link to={HOME_PATH} className="underline">
           요즘뉴스로 돌아가기
         </Link>
       </p>

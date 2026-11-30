@@ -525,7 +525,7 @@ describe("DigestDayPage", () => {
     );
 
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "다이제스트를 만드는 중입니다. 다 만들면 이 화면에 나타납니다.",
+      "다이제스트를 만드는 중입니다. 다 만들면 볼 수 있습니다.",
     );
     expect(screen.queryByText(/토큰/)).not.toBeInTheDocument();
   });
@@ -617,7 +617,7 @@ describe("DigestDayPage", () => {
       "다시 만들지 못해 앞서 만든 다이제스트를 보여 줍니다.",
     );
     expect(alert).toHaveTextContent("모델이 다이제스트 작성을 거절했습니다.");
-    // 날짜 화면에는 다시 만들기 버튼이 없다 — 할 일은 홈(오늘 다이제스트)을 가리킨다
+    // 날짜 화면에는 다시 만들기 버튼이 없다 — 할 일은 다이제스트 홈(오늘 다이제스트)을 가리킨다
     expect(alert).toHaveTextContent(
       "오늘 다이제스트에서 다시 만들거나 관심 설정에서 다른 모델을 골라 보세요.",
     );

@@ -82,6 +82,9 @@ describe("UserStorylinePage", () => {
     ).toBeInTheDocument();
     expect(written).toHaveTextContent("정부가 확대 규모를 내놓았다.");
     expect(written).toHaveTextContent("최근 전개 대학별 배정이 나왔다.");
+    expect(within(written!).getByText("최근 전개")).toHaveClass(
+      "text-muted-foreground",
+    );
     expect(
       within(written!).getByRole("link", { name: "사건 타임라인 보기" }),
     ).toHaveAttribute("href", "/storylines/103");

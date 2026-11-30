@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   DigestRequestError,
+  hasNoContent,
+  isOverview,
+  overviewOf,
   retryUnlessKeyRequired,
 } from "@/features/digests/digestQueries";
+import { SECTIONS, shown } from "@/features/digests/digestTestKit";
 import { TopicSuggestionRequestError } from "@/features/digests/topicSuggestionQueries";
 
 describe("retryUnlessKeyRequired", () => {
@@ -23,5 +27,25 @@ describe("retryUnlessKeyRequired", () => {
     expect(retryUnlessKeyRequired(0, new TypeError("Failed to fetch"))).toBe(
       true,
     );
+  });
+});
+
+describe("개요 · 내용 없음 판별", () => {
+  it("개요 섹션만 개요다", () => {
+    expect(SECTIONS.map(isOverview)).toEqual([true, false, false]);
+  });
+
+  it("개요 섹션의 본문을 낸다", () => {
+    expect(overviewOf(shown())).toBe("오늘의 흐름 <b>굵게</b>");
+  });
+
+  it("개요 섹션이 없으면 개요가 없다", () => {
+    expect(overviewOf(shown({ sections: SECTIONS.slice(1) }))).toBeNull();
+    expect(overviewOf(shown({ sections: [] }))).toBeNull();
+  });
+
+  it("섹션이 비면 보일 내용이 없다", () => {
+    expect(hasNoContent(shown({ sections: [] }))).toBe(true);
+    expect(hasNoContent(shown({ sections: SECTIONS.slice(1) }))).toBe(false);
   });
 });
