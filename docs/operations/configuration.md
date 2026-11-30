@@ -210,7 +210,7 @@ Jev 비용:
 | `YOZMNEWS_STORYLINE_RELATION_MERGE_PROBABILITY` | 아니오 | `app` → `yozmnews.storyline-relation.merge-probability` | `0.75` | 합치기 확률 기준 — Jev 가 두 흐름을 같은 사안의 조각이라고 답한 확률이 이 이상이면 둘을 하나로 합친다. 확률 기준 이상이어야 한다. 기본 0.65(확률 기준을 그보다 높게 정했으면 확률 기준) |
 | `YOZMNEWS_STORYLINE_RELATION_WINDOW` | 아니오 | `app` → `yozmnews.storyline-relation.window` | `21d` | 시간 창 — 점수로 후보를 찾을 때 흐름의 첫 · 마지막 기사 시각에서 이만큼 떨어진 흐름까지 본다. 기본 14일(측정 전) |
 
-- 합치기 확률 기준을 뺀 다섯 기준의 기본값은 흐름 쌍을 직접 판정한 세트로 고른 값이다([흐름 평가하기](storyline-evaluation.md#관계를-쌍-판정으로-재기)). 정한 근거와 재지 않은 것은 [ADR-0132](../adr/0132-storyline-relations-are-judged-by-jev-on-candidate-pairs-and-linked-only-above-a-probability-threshold.md)에 있다. 값의 뜻과 규칙은 [storyline Spec §5](../specs/storyline.md#스토리라인-사이-관계)에 있다
+- 합치기 확률 기준을 뺀 다섯 기준의 기본값은 흐름 쌍을 직접 판정한 세트로 고른 값이다([흐름 품질 재기](storyline-quality.md#관계를-쌍-판정으로-재기)). 정한 근거와 재지 않은 것은 [ADR-0132](../adr/0132-storyline-relations-are-judged-by-jev-on-candidate-pairs-and-linked-only-above-a-probability-threshold.md)에 있다. 값의 뜻과 규칙은 [storyline Spec §5](../specs/storyline.md#스토리라인-사이-관계)에 있다
 - 확률 기준 · 후보 점수 기준은 0 보다 크고 1 이하, 합치기 확률 기준은 확률 기준 이상 1 이하, 한 사안 기준은 0 이상 1 이하, 사건 수 하한은 2 이상, 시간 창은 0 보다 큰 초 단위여야 한다. 어기면 앱이 뜨지 않는다. 값을 비운 줄은 앱의 기본값이 되지 않으므로 쓰지 않을 때는 주석으로 둔다
 
 합치기:
@@ -274,7 +274,7 @@ Jev 비용:
 
 | 변수 | 필수 | 쓰는 곳 | 값 예시 | 바꾸는 것 |
 |---|---|---|---|---|
-| `YOZMNEWS_ADMIN_TOKEN` | 아니오 | `app` → `yozmnews.admin.token` | `openssl rand -hex 32` 의 출력(64자) | 스크립트 · 도구(평가 도구 · 태그 체계 curl · `deploy/smoke.sh`)가 운영자 API 를 `Authorization: Bearer` 로 부를 때 쓰는 운영자 토큰 — [비밀 값](#비밀-값) · [account Spec §7](../specs/account.md#7-설정) |
+| `YOZMNEWS_ADMIN_TOKEN` | 아니오 | `app` → `yozmnews.admin.token` | `openssl rand -hex 32` 의 출력(64자) | 스크립트 · 도구(군집 품질 도구 · 태그 체계 curl · `deploy/smoke.sh`)가 운영자 API 를 `Authorization: Bearer` 로 부를 때 쓰는 운영자 토큰 — [비밀 값](#비밀-값) · [account Spec §7](../specs/account.md#7-설정) |
 
 - 운영자 화면(`/admin`)은 이 토큰이 아니라 운영자 계정으로 로그인해 연다. 첫 운영자는 [계정과 고지](#계정과-고지)에 있다. 줄이 없거나 값이 비면 Bearer 로 부르는 길이 없을 뿐 운영자 화면 · 운영자 API 는 계정 세션으로 쓴다
 - 값은 32 ~ 512자이고 영문 대소문자 · 숫자 · `-` `.` `_` `~` `+` `/` 와 끝의 `=` 만 쓴다. 어기면 앱이 뜨지 않는다. 틀린 토큰의 요청을 따로 제한하지 않으므로, 사람이 지은 문자열이 아니라 위 명령 같은 무작위 값을 쓴다

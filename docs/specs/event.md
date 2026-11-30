@@ -25,7 +25,7 @@
 - 임베더를 갖지 않는다. 임베딩은 `evaluation` 의 공개 API 를 부르고, 이 모듈은 벡터와 모델 버전을 저장 · 비교하는 일만 한다([ADR-0114](../adr/0114-article-embedding-is-a-gateway-operation-of-evaluation-taking-callers-texts-checking-results-and-recording-nothing.md))
 - 기사 내용을 갖지 않는다. 제목 · 요약문은 `article` 의 공개 조회로 읽고, 표현 행에는 벡터와 핵심 말만 남긴다
 
-사건 기준 · 저장 기준 · 닫는 기간 · 최대 기간의 기본값과 그 기본값을 정한 이유는 §7 에 있다. 기본 임베딩 모델은 [ADR-0091](../adr/0091-local-embedding-model-is-multilingual-e5-small-int8-fetched-at-build-into-the-image-with-onnx-telemetry-off.md)이 정한다. 묶기 품질은 수집한 기사 표본에 사건 라벨을 붙인 평가 세트로 잰다. 증거로서의 자격은 [테스트 전략](../qa/test-strategy.md) ⑪ 에, 표본의 실제 기사 텍스트를 공개 저장소에 두지 않는 규칙은 [security.md](../security.md)에 있다.
+사건 기준 · 저장 기준 · 닫는 기간 · 최대 기간의 기본값과 그 기본값을 정한 이유는 §7 에 있다. 기본 임베딩 모델은 [ADR-0091](../adr/0091-local-embedding-model-is-multilingual-e5-small-int8-fetched-at-build-into-the-image-with-onnx-telemetry-off.md)이 정한다. 묶기 품질은 수집한 기사 표본에 사건 라벨을 붙인 라벨 세트로 잰다. 증거로서의 자격은 [테스트 전략](../qa/test-strategy.md) ⑪ 에, 표본의 실제 기사 텍스트를 공개 저장소에 두지 않는 규칙은 [security.md](../security.md)에 있다.
 
 다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 

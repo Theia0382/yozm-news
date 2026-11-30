@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.LongStream;
 
@@ -27,17 +28,17 @@ import net.yozmnews.storyline.BigStorylineAdministration;
 import net.yozmnews.storyline.BigStorylineCriteria;
 import net.yozmnews.storyline.BigStorylineCriteriaRows;
 import net.yozmnews.storyline.EventStoryline;
+import net.yozmnews.storyline.NearTops;
 import net.yozmnews.storyline.StorylineCursor;
 import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineEvent;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.storyline.StorylinePage;
-import net.yozmnews.storyline.StorylineRelationKind;
-import net.yozmnews.storyline.StorylineRelationView;
 import net.yozmnews.storyline.StorylineRows;
 import net.yozmnews.storyline.StorylineState;
 import net.yozmnews.storyline.StorylineSummary;
 import net.yozmnews.storyline.StorylineView;
+import net.yozmnews.storyline.TopLinks;
 import net.yozmnews.storyline.UnlinkedEvents;
 import net.yozmnews.storyline.domain.big.BigStorylineCriteriaRepository;
 import net.yozmnews.storyline.domain.relation.Relation;
@@ -66,7 +67,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 큰 판정 기준은 인스턴스에 한 행이라 시작과 끝에 비우고 처음 값을 다시 적재한다. 사건 · 스토리라인 행과 이 시험이 넣은 평가 행도 시작과 끝에
  * 지운다. 상태는 고정 시계로 본다.
  * <p>
- * 지키는 규칙: storyline-R16 · storyline-R19 ~ R25 · storyline-R33 · storyline-R37 · storyline-R38
+ * 지키는 규칙: storyline-R16 · storyline-R19 ~ R25 · storyline-R33 · storyline-R37 · storyline-R38 · storyline-R145
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -457,6 +458,96 @@ class StorylineQueryFlowTests {
 	}
 
 	@Test
+	void topLinksAreOneStepFromTheTopOfEachStorylineWithItsTreeSize() {
+		// wide ⊃ narrow ⊃ deep, wide ⊃ inner, narrow → quiet, quiet → ended, narrow → inner(한 나무 안)
+		long inner = storyline("2026-11-05T11:00:00Z", "2026-11-05T11:00:00Z", this.eventC);
+		long deep = storyline("2026-11-05T12:00:00Z", "2026-11-05T12:00:00Z", this.eventC);
+		contains(this.wide, this.narrow);
+		contains(this.wide, inner);
+		contains(this.narrow, deep);
+		follows(this.narrow, this.quiet);
+		follows(this.quiet, this.ended);
+		follows(this.narrow, inner);
+		long merged = storyline("2026-11-05T10:00:00Z", "2026-11-05T10:00:00Z", this.eventC);
+		this.jdbc.sql("update storylines set merged_into = :into, merged_at = now() where id = :id")
+			.param("into", this.narrow)
+			.param("id", merged)
+			.update();
+
+		Map<StorylineId, TopLinks> links = this.directory
+			.topLinksOf(List.of(new StorylineId(this.wide), new StorylineId(this.narrow), new StorylineId(merged),
+					new StorylineId(this.quiet), new StorylineId(999_999_999L), new StorylineId(this.wide)));
+
+		// 없는 스토리라인은 빠지고, 하위 · 합쳐진 스토리라인은 받은 ID 를 키로 그 꼭대기(wide)의 고리를 낸다
+		assertThat(links).containsOnlyKeys(new StorylineId(this.wide), new StorylineId(this.narrow),
+				new StorylineId(merged), new StorylineId(this.quiet));
+		// 하위 narrow 에서 나간 이어짐은 꼭대기 wide 의 고리로 올라오고, 한 나무 안의 narrow → inner 는 버린다. 한 걸음이라 ended 는 없다.
+		// 하위 수는 손자까지 센다 — narrow · inner · deep
+		TopLinks wideLinks = new TopLinks(new StorylineId(this.wide), Set.of(new StorylineId(this.quiet)), 3);
+		assertThat(links.get(new StorylineId(this.wide))).isEqualTo(wideLinks);
+		assertThat(links.get(new StorylineId(this.narrow))).isEqualTo(wideLinks);
+		assertThat(links.get(new StorylineId(merged))).isEqualTo(wideLinks);
+		// 대조 — 하위가 없는 꼭대기는 0, 그 꼭대기의 한 걸음 뒤
+		assertThat(links.get(new StorylineId(this.quiet)))
+			.isEqualTo(new TopLinks(new StorylineId(this.quiet), Set.of(new StorylineId(this.ended)), 0));
+
+		assertThat(this.directory.topLinksOf(List.of())).isEmpty();
+	}
+
+	@Test
+	void nearTopsWalkFromTheTopPastNonStopsAndStopAtStopsGivenAsAnyIdOfTheirTrees() {
+		// pre → wide ⊃ narrow, narrow → mid → quiet ⊃ quietChild, quiet → ended. merged 는 pre 에 합쳐졌다
+		long pre = storyline("2026-11-05T09:00:00Z", "2026-11-05T09:00:00Z", this.eventC);
+		long mid = storyline("2026-11-05T11:00:00Z", "2026-11-05T11:00:00Z", this.eventC);
+		long quietChild = storyline("2026-11-05T12:00:00Z", "2026-11-05T12:00:00Z", this.eventC);
+		long merged = storyline("2026-11-05T10:00:00Z", "2026-11-05T10:00:00Z", this.eventC);
+		this.jdbc.sql("update storylines set merged_into = :into, merged_at = now() where id = :id")
+			.param("into", pre)
+			.param("id", merged)
+			.update();
+		follows(pre, this.wide);
+		contains(this.wide, this.narrow);
+		follows(this.narrow, mid);
+		follows(mid, this.quiet);
+		contains(this.quiet, quietChild);
+		follows(this.quiet, this.ended);
+
+		// 멈출 스토리라인은 하위(quietChild → quiet) · 합쳐진 옛 ID(merged → pre) · quiet 너머의 ended · 없는 ID 로 준다
+		Optional<NearTops> near = this.directory.nearTopsOf(new StorylineId(this.narrow),
+				List.of(new StorylineId(quietChild), new StorylineId(merged), new StorylineId(this.ended),
+						new StorylineId(999_999_999L)));
+
+		// 하위 narrow 를 물으면 꼭대기 wide 에서 걷는다. 뒤로는 멈출 꼭대기가 아닌 mid 를 건너 quiet 에서 멈추고, 그 너머의 멈출 꼭대기
+		// ended 는 없다. 앞으로는 pre 에서 멈춘다. 없는 멈출 ID 는 무시한다
+		NearTops expected = new NearTops(new StorylineId(this.wide), Set.of(new StorylineId(pre)),
+				Set.of(new StorylineId(this.quiet)));
+		assertThat(near).contains(expected);
+		// 대조 — 멈출 스토리라인을 꼭대기 ID 로 주어도 같다
+		assertThat(this.directory.nearTopsOf(new StorylineId(this.narrow),
+				List.of(new StorylineId(this.quiet), new StorylineId(pre), new StorylineId(this.ended))))
+			.contains(expected);
+		// 멈출 꼭대기가 없으면 앞 · 뒤 모두 비고, 물은 스토리라인이 없으면 빈 값이다
+		assertThat(this.directory.nearTopsOf(new StorylineId(this.narrow), List.of()))
+			.contains(new NearTops(new StorylineId(this.wide), Set.of(), Set.of()));
+		assertThat(this.directory.nearTopsOf(new StorylineId(999_999_999L), List.of(new StorylineId(pre)))).isEmpty();
+	}
+
+	@Test
+	void theTopLinksQueryRefusesMoreStorylinesThanItsLimit() {
+		List<StorylineId> tooMany = LongStream.rangeClosed(1, StorylineDirectory.MAX_TOP_STORYLINES + 1)
+			.mapToObj(StorylineId::new)
+			.toList();
+		List<StorylineId> atLimit = tooMany.subList(0, StorylineDirectory.MAX_TOP_STORYLINES);
+
+		assertThatIllegalArgumentException().isThrownBy(() -> this.directory.topLinksOf(tooMany));
+		assertThat(this.directory.topLinksOf(atLimit)).isNotNull();
+		// 상한은 서로 다른 스토리라인 수다 — 같은 스토리라인을 한 번 더 넣어도 받는다
+		List<StorylineId> repeated = new ArrayList<>(atLimit);
+		repeated.add(atLimit.getFirst());
+		assertThat(this.directory.topLinksOf(repeated)).isNotNull();
+	}
+
+	@Test
 	void theContinuationsQueryRefusesMoreStorylinesThanItsLimit() {
 		List<StorylineId> tooMany = LongStream.rangeClosed(1, StorylineDirectory.MAX_TOP_STORYLINES + 1)
 			.mapToObj(StorylineId::new)
@@ -670,30 +761,6 @@ class StorylineQueryFlowTests {
 		assertThat(view.firstArticleAt()).isEqualTo(Instant.parse("2026-11-02T00:00:00Z"));
 		assertThat(view.lastArticleAt()).isEqualTo(Instant.parse("2026-11-02T06:00:00Z"));
 		assertThat(this.directory.events(new StorylineId(parent))).isEmpty();
-	}
-
-	@Test
-	void theRelationsOfAStorylineAreReadWithContainmentFirst() {
-		contains(this.wide, this.narrow);
-		long criteriaId = this.relations.registerCriteria(RELATION_CRITERIA, NOW);
-		this.relations.link(new Relation(this.ended, this.wide, RelationKind.FOLLOWS), 0.8, 2, criteriaId,
-				NOW.plusSeconds(60));
-		long merged = storyline("2026-11-02T00:00:00Z", "2026-11-02T00:00:00Z", this.eventA);
-		this.jdbc.sql("update storylines set merged_into = :into, merged_at = now() where id = :id")
-			.param("into", this.wide)
-			.param("id", merged)
-			.update();
-		StorylineRelationView contains = new StorylineRelationView(StorylineRelationKind.CONTAINS,
-				new StorylineId(this.wide), new StorylineId(this.narrow), NOW);
-		StorylineRelationView follows = new StorylineRelationView(StorylineRelationKind.FOLLOWS,
-				new StorylineId(this.ended), new StorylineId(this.wide), NOW.plusSeconds(60));
-
-		assertThat(this.directory.relationsOf(new StorylineId(this.wide))).containsExactly(contains, follows);
-		assertThat(this.directory.relationsOf(new StorylineId(this.narrow))).containsExactly(contains);
-		// 합쳐진 스토리라인은 남는 쪽의 관계다
-		assertThat(this.directory.relationsOf(new StorylineId(merged))).containsExactly(contains, follows);
-		assertThat(this.directory.relationsOf(new StorylineId(this.spanning))).isEmpty();
-		assertThat(this.directory.relationsOf(new StorylineId(999_999_999L))).isEmpty();
 	}
 
 	@Test

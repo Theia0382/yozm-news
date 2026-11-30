@@ -8,7 +8,10 @@ import {
 } from "@/features/admin/adminClient";
 import { useAdminClient } from "@/features/admin/adminSession";
 import { ArticleTitle } from "@/features/admin/ArticleTitle";
-import { storylineStateLabels } from "@/shared/lib/storylineState";
+import {
+  storylineIdName,
+  storylineStateLabels,
+} from "@/shared/lib/storylineState";
 import { formatProbability } from "@/features/admin/metrics";
 import { PeriodFields } from "@/features/admin/PeriodFields";
 import { browserZone, defaultFirst, today } from "@/features/admin/periods";
@@ -160,14 +163,14 @@ function StorylinesTable({ rows }: { rows: Row[] }) {
             <tr key={row.id} className="align-top">
               <td>
                 <Link to={storylinePath(row.id)} className="underline">
-                  흐름 {row.id}
+                  {storylineIdName(row.id)}
                 </Link>
               </td>
               <td>{storylineStateLabels[row.state]}</td>
               <td>
                 {row.parentId !== null && (
                   <Link to={storylinePath(row.parentId)} className="underline">
-                    흐름 {row.parentId}
+                    {storylineIdName(row.parentId)}
                   </Link>
                 )}
               </td>

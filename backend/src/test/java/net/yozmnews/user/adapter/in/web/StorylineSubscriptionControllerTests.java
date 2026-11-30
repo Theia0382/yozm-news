@@ -80,6 +80,7 @@ class StorylineSubscriptionControllerTests {
 	@AfterEach
 	void reset() {
 		UserTables.deleteAll(this.jdbc);
+		this.jdbc.sql("delete from digests").update();
 		StorylineRows.clear(this.jdbc);
 	}
 
@@ -282,13 +283,18 @@ class StorylineSubscriptionControllerTests {
 		return this.jdbc.sql("select max(id) from user_storyline_subscription_events").query(Long.class).single();
 	}
 
+	/**
+	 * 스토리라인 하나 — 세션 사용자가 그 스토리라인으로 묶인 다이제스트 항목을 받은 것으로 둔다. 추적은 그 사용자에게 닿은 흐름만 받는다(user-R145)
+	 */
 	private long storyline() {
-		return this.jdbc.sql("""
+		long storyline = this.jdbc.sql("""
 				insert into storylines (model_version, centroid, article_count, first_article_at, last_article_at,
 				                        representative_event_id, created_at, updated_at)
 				values ('model-a', cast('[1,0]' as halfvec), 1, :at, :at, 1, :at, :at)
 				returning id
 				""").param("at", Instant.now().atOffset(ZoneOffset.UTC)).query(Long.class).single();
+		UserStorylineFixtures.received(this.jdbc, this.user.id(), storyline);
+		return storyline;
 	}
 
 }

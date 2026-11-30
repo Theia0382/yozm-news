@@ -1,11 +1,10 @@
 import { useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { SubscribeButton } from "@/features/storylines/SubscribeButton";
-import { useTrackingView } from "@/features/storylines/subscriptionQueries";
 import {
   type NewsArticle,
   type StorylineRef,
   type TimelineEvent,
+  type TimelineSummary,
   StorylineRequestError,
   useStorylineTimeline,
 } from "@/features/storylines/storylineQueries";
@@ -16,13 +15,17 @@ import {
   NOT_FOUND,
   STORYLINES_PATH,
   STORYLINES_TITLE,
-  UNTITLED,
+  TIMELINE_SUMMARIES_TITLE,
   receivedOn,
   relationHeadings,
   storylinePath,
+  userStorylinePath,
 } from "@/features/storylines/storylineTexts";
 import { formatDateTime } from "@/shared/lib/dateTime";
-import { storylineStateLabels } from "@/shared/lib/storylineState";
+import {
+  storylineIdName,
+  storylineStateLabels,
+} from "@/shared/lib/storylineState";
 import { NARROW_WIDTH, PAGE_FRAME } from "@/shared/ui/widths";
 
 /** 경로의 스토리라인 ID — 1 이상의 정수가 아니면 null */
@@ -31,7 +34,12 @@ function readId(value: string | undefined): number | null {
   return Number.isSafeInteger(id) && id >= 1 ? id : null;
 }
 
-/** 독자 화면의 스토리라인 하나 — 사건 타임라인 · 관계 · 받은 소식(docs/specs/reader.md reader-R3 ~ R5)과 흐름 추적 버튼(docs/specs/user.md user-R52) */
+/**
+ * 독자 화면의 스토리라인 하나 — 꼭대기의 사건 타임라인 · 앞 · 이어진 흐름 · 받은 소식 · 그 꼭대기를 가진 내 흐름의 정리(docs/specs/reader.md
+ * reader-R3 ~ R5 · R23 · R70). 스토리라인은 대표 기사로 부르지 않는다 — 제목은 ID 이고, 내 흐름의 정리로 알아본다. 흐름 추적은
+ * 개인 흐름 화면 · 사건 흐름 탭 · 다이제스트 항목의 버튼이 한다(docs/specs/web.md web-R33). 볼 수 없는 스토리라인은 서버가 없는 것과 같은 404 로
+ * 답한다
+ */
 export function StorylinePage() {
   const id = readId(useParams().id);
   return (
@@ -50,9 +58,8 @@ function Timeline({ id }: { id: number }) {
   const timeline = useStorylineTimeline(id);
   const navigate = useNavigate();
   const shown = timeline.data?.storyline.id;
-  const tracking = useTrackingView(shown === undefined ? [] : [shown]);
 
-  // 합쳐진 스토리라인의 ID 로 왔으면 남는 스토리라인의 주소로 바꾼다
+  // 합쳐졌거나 하위인 스토리라인의 ID 로 왔으면 서버가 낸 꼭대기의 주소로 바꾼다
   useEffect(() => {
     if (shown !== undefined && shown !== id) {
       navigate(storylinePath(shown), { replace: true });
@@ -68,19 +75,13 @@ function Timeline({ id }: { id: number }) {
       timeline.error.status === 404;
     return <p role="alert">{notFound ? NOT_FOUND : LOAD_FAILED}</p>;
   }
-  const { storyline, parent, children, preceding, following, events } =
-    timeline.data;
+  const { storyline, preceding, following, events, summaries } = timeline.data;
   return (
     <>
       <header className="space-y-2">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <h1 className="min-w-0 text-2xl font-bold tracking-tight break-words">
-            {storyline.title?.title ?? UNTITLED}
-          </h1>
-          {/* 응답의 ID — 합쳐진 ID 로 왔어도 남는 스토리라인으로 추적한다 */}
-          <SubscribeButton storylineId={storyline.id} tracking={tracking} />
-        </div>
-        {storyline.title && <ArticleLine article={storyline.title} />}
+        <h1 className="text-2xl font-bold tracking-tight break-words">
+          {storylineIdName(storyline.id)}
+        </h1>
         <p className="text-sm text-muted-foreground tabular-nums">
           {storylineStateLabels[storyline.state]} ·{" "}
           {formatDateTime(storyline.firstArticleAt)} ~{" "}
@@ -88,10 +89,9 @@ function Timeline({ id }: { id: number }) {
           {storyline.eventCount}건 · 기사 {storyline.articleCount}건
         </p>
       </header>
+      <Summaries summaries={summaries} />
       <Relations
-        parent={parent}
         groups={[
-          [relationHeadings.children, children],
           [relationHeadings.preceding, preceding],
           [relationHeadings.following, following],
         ]}
@@ -107,22 +107,54 @@ function Timeline({ id }: { id: number }) {
   );
 }
 
-function Relations({
-  parent,
-  groups,
-}: {
-  parent: StorylineRef | null;
-  groups: [string, StorylineRef[]][];
-}) {
+/** 그 스토리라인이 든 내 정리된 흐름 — 흐름 제목(개인 흐름 화면 링크)과 그 꼭대기의 제목 · 흐름 요약 */
+function Summaries({ summaries }: { summaries: TimelineSummary[] }) {
+  if (summaries.length === 0) {
+    return null;
+  }
+  return (
+    <section
+      aria-label={TIMELINE_SUMMARIES_TITLE}
+      className="space-y-3 rounded-md border border-input p-4"
+    >
+      <h2 className="text-sm font-medium text-muted-foreground">
+        {TIMELINE_SUMMARIES_TITLE}
+      </h2>
+      <ul className="space-y-3">
+        {summaries.map((summary) => (
+          <li key={summary.userStorylineId} className="space-y-1">
+            <Link
+              to={userStorylinePath(summary.userStorylineId)}
+              className="font-semibold break-words underline"
+            >
+              {summary.title}
+            </Link>
+            {summary.topTitle !== null && (
+              <p className="font-medium break-words">{summary.topTitle}</p>
+            )}
+            {summary.topSummary !== null && (
+              <p className="text-sm break-words whitespace-pre-line">
+                {summary.topSummary}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * 앞 · 이어진 흐름 — 서버가 꼭대기 사이 이어짐을 따라 볼 수 없는 꼭대기를 건너 처음 닿는 볼 수 있는 꼭대기만 낸다(docs/specs/reader.md
+ * reader-R23). 모두 링크다
+ */
+function Relations({ groups }: { groups: [string, StorylineRef[]][] }) {
   const shown = groups.filter(([, refs]) => refs.length > 0);
-  if (parent === null && shown.length === 0) {
+  if (shown.length === 0) {
     return null;
   }
   return (
     <nav aria-label="관계" className="space-y-2 text-sm">
-      {parent !== null && (
-        <RelationGroup heading={relationHeadings.parent} refs={[parent]} />
-      )}
       {shown.map(([heading, refs]) => (
         <RelationGroup key={heading} heading={heading} refs={refs} />
       ))}
@@ -143,8 +175,9 @@ function RelationGroup({
       <ul className="list-disc pl-5">
         {refs.map((ref) => (
           <li key={ref.id}>
+            {/* 이름은 그 꼭대기의 정리 제목 — 꼭대기 글이 없으면 ID */}
             <Link to={storylinePath(ref.id)} className="break-words underline">
-              {ref.title ?? UNTITLED}
+              {ref.title ?? storylineIdName(ref.id)}
             </Link>{" "}
             <span className="text-muted-foreground">
               · {storylineStateLabels[ref.state]}

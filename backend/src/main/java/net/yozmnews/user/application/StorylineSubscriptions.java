@@ -17,6 +17,7 @@ import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.storyline.StorylineState;
 import net.yozmnews.storyline.StorylineView;
+import net.yozmnews.user.ReceivedStorylineTops;
 import net.yozmnews.user.StorylineSubscriptionAction;
 import net.yozmnews.user.StorylineSubscriptionCause;
 import net.yozmnews.user.UserStorylineId;
@@ -57,10 +58,12 @@ public class StorylineSubscriptions {
 
 	private final StorylineSummaryRepository summaries;
 
+	private final ReceivedStorylineTops received;
+
 	StorylineSubscriptions(InterestSettingsLock lock, UserStorylineFollowups followups,
 			UserStorylineMaterials materials, UserStorylineRepository userStorylines,
 			StorylineSubscriptionRepository history, StorylineDirectory storylines,
-			StorylineSummaryRepository summaries) {
+			StorylineSummaryRepository summaries, ReceivedStorylineTops received) {
 		this.lock = Objects.requireNonNull(lock, "lock");
 		this.followups = Objects.requireNonNull(followups, "followups");
 		this.materials = Objects.requireNonNull(materials, "materials");
@@ -68,6 +71,7 @@ public class StorylineSubscriptions {
 		this.history = Objects.requireNonNull(history, "history");
 		this.storylines = Objects.requireNonNull(storylines, "storylines");
 		this.summaries = Objects.requireNonNull(summaries, "summaries");
+		this.received = Objects.requireNonNull(received, "received");
 	}
 
 	/**
@@ -123,7 +127,8 @@ public class StorylineSubscriptions {
 	/**
 	 * 추적 — 받은 ID 가 합쳐졌으면 남는 스토리라인을 추적 씨앗으로 삼아 그 꼭대기를 추적 대상으로 가진 사용자 스토리라인 모두를 추적한다(갈라지기
 	 * 전 꼭대기를 누르면 그 뒤 갈래 모두). 그런 사용자 스토리라인이 없으면 만든다. 이미 추적 중인 사용자 스토리라인에는 추적 씨앗만 더한다. 상한은
-	 * 새로 추적 중이 되는 수로 본다 — 이미 모두 추적 중이면 보지 않는다.
+	 * 새로 추적 중이 되는 수로 본다 — 이미 모두 추적 중이면 보지 않는다. 그 사용자에게 닿지 않은 흐름(그 꼭대기를 가진 사용자 스토리라인이 없고
+	 * 받은 다이제스트 항목의 꼭대기도 아닌 것)은 없는 스토리라인과 같은 결과다(user-R145).
 	 */
 	@Transactional
 	public SubscribeOutcome subscribe(UserId user, StorylineId storyline, Instant now) {
@@ -138,6 +143,10 @@ public class StorylineSubscriptions {
 			return new SubscribeOutcome.UnknownStoryline();
 		}
 		List<StoredUserStoryline> holders = holdersOf(top, current);
+		// 닿지 않은 흐름은 없는 스토리라인처럼 — 처리기를 직접 불러 아무 흐름이나 추적 · 정리하지 못하게 한다
+		if (holders.isEmpty() && !this.received.received(user, new StorylineId(top))) {
+			return new SubscribeOutcome.UnknownStoryline();
+		}
 		if (!holders.isEmpty() && holders.stream()
 			.allMatch(holder -> holder.tracked() && holder.trackedSeeds().containsKey(survivor))) {
 			return new SubscribeOutcome.AlreadySubscribed(found.id());

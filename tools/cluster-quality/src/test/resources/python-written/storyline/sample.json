@@ -1,0 +1,15 @@
+{
+  "kind": "storyline",
+  "labelRule": 1,
+  "start": "2026-11-04",
+  "end": "2026-11-05",
+  "zone": "Asia/Seoul",
+  "dump": {
+    "name": "fixed.dump",
+    "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  },
+  "lineage": {
+    "name": "lineage.dump",
+    "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  }
+}

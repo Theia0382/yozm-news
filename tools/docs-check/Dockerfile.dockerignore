@@ -11,7 +11,7 @@
 !backend/
 !deploy/
 !frontend/
-!tools/event-eval/
+!tools/cluster-quality/
 !tools/Dockerfile
 # 저장소가 추적하지 않는 것(.gitignore 의 대상)을 다시 뺀다 — docs/development/infrastructure.md "검사 환경"
 **/.env
@@ -33,6 +33,8 @@
 **/*.swp
 **/.zed
 **/__pycache__
+tools/*/build/
+tools/*/.gradle/
 backend/**/HELP.md
 backend/**/.gradle
 backend/**/build

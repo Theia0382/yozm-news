@@ -193,7 +193,7 @@
   - 주요 뉴스 · 헤드라인 항목마다 머리 · 본문 · 출처 기사 목록을 그린다. 머리는 제목, 선정 이유 배지, 좋아요 / 싫어요 버튼 한 벌이다. 구독 주제(`SUBSCRIBED`)와 개요에는 배지가 없다. 출처 기사 목록은 인용마다 제목 링크 · 출처 · 발행 시각이다
   - 반응 버튼은 항목 키(`eventIds` 의 첫 사건)로 누른다. 그 항목에 누른 값은 보이는 다이제스트 ID 로 `feedback` 의 항목 기록 조회([feedback-R7](feedback.md#화면의-항목-기록-조회))에서 읽는다. 같은 사건이 든 다른 날짜의 항목에 누른 값은 보이지 않는다
   - 개요에는 버튼이 없다. 반응 버튼 한 벌의 접근 이름은 항목 제목을 담는다
-  - 스토리라인이 있는 항목(`storylineId` 가 있는 주요 뉴스 · 헤드라인)의 머리에는 흐름 추적 버튼을 둔다. 사건 흐름 탭 · 개인 흐름 화면 · 타임라인의 버튼과 같은 버튼이고, 누르는 대상은 `storylineId` 다. 추적 상태는 그 다이제스트의 `storylineId` 전부를 `user` 의 추적 상태 조회([user-R67](user.md#사용자-스토리라인))에 한 번 물어 읽는다. 버튼의 접근 이름은 항목 제목을 담는다
+  - 스토리라인이 있는 항목(`storylineId` 가 있는 주요 뉴스 · 헤드라인)의 머리에는 흐름 추적 버튼을 둔다. 사건 흐름 탭 · 개인 흐름 화면의 버튼과 같은 버튼이고, 누르는 대상은 `storylineId` 다. 추적 상태는 그 다이제스트의 `storylineId` 전부를 `user` 의 추적 상태 조회([user-R67](user.md#사용자-스토리라인))에 한 번 물어 읽는다. 버튼의 접근 이름은 항목 제목을 담는다
   - 정리가 있는 항목(`userStorylines` 가 비지 않은 것)은 제목 아래 한 줄에 정리의 제목들을 받은 순서대로 개인 흐름 화면 링크로 둔다. 이 줄은 제목 요소 밖이다
   - 헤드라인 항목은 머리글 하나 아래에 모은다. 사용량 줄의 후보 수는 사건 수다
 - **web-R11** — 구독 제안([reader-R12](reader.md#구독-제안)): 홈은 제안이 있을 때만 카드를 그린다.
@@ -203,7 +203,7 @@
 
 ### 사건 흐름
 
-판단의 이유는 [ADR-0242](../adr/0242-the-storyline-subscription-list-lives-on-the-key-gated-storyline-screen.md) · [ADR-0290](../adr/0290-the-readers-storyline-tab-shows-the-users-summarized-flows-and-the-tracking-list-has-one-row-per-user-storyline.md) · [ADR-0291](../adr/0291-tokens-spent-on-a-summary-are-shown-on-the-personal-flow-screen-as-the-last-summary-and-the-running-total.md) · [ADR-0292](../adr/0292-reader-screens-call-a-storyline-an-event-flow.md)에 있다.
+판단의 이유는 [ADR-0242](../adr/0242-the-storyline-subscription-list-lives-on-the-key-gated-storyline-screen.md) · [ADR-0290](../adr/0290-the-readers-storyline-tab-shows-the-users-summarized-flows-and-the-tracking-list-has-one-row-per-user-storyline.md) · [ADR-0291](../adr/0291-tokens-spent-on-a-summary-are-shown-on-the-personal-flow-screen-as-the-last-summary-and-the-running-total.md) · [ADR-0292](../adr/0292-reader-screens-call-a-storyline-an-event-flow.md) · [ADR-0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md) · [ADR-0357](../adr/0357-the-public-timeline-shows-the-top-text-of-each-summarized-flow-holding-its-top.md) · [ADR-0358](../adr/0358-the-personal-flow-screen-draws-its-tops-with-follows-descendant-counts-and-sibling-branches.md)에 있다.
 
 - **web-R12** — 사건 흐름 탭과 개인 흐름 화면([reader-R13](reader.md#정리된-사용자-스토리라인)):
   - 사건 흐름 탭은 카드마다 아래를 그린다. 카드는 접힌 채로 시작하고, 카드마다 펼치면 흐름 요약 · 최근 전개가 보인다. 화면을 새로 열면 다시 모두 접힌다. 제목 링크와 흐름 추적 버튼은 접힌 채로도 누를 수 있다. 정리된 사용자 스토리라인이 없으면 어떻게 생기는지 안내한다
@@ -213,10 +213,21 @@
     - 흐름 추적 버튼
     - 흐름 요약 · 최근 전개(펼쳤을 때)
   - 개인 흐름 화면은 사용자 스토리라인 전체의 정리, 꼭대기마다의 정리와 공용 타임라인 링크, 지난 다이제스트 항목을 그린다. 꼭대기가 하나면 링크만 두고, 글 없는 꼭대기는 대체 제목과 링크만 둔다
+  - 꼭대기가 둘 이상이거나 흐름 밖으로 갈라지는 꼭대기가 있으면 갈래 절 위에 그림("흐름 그림")을 그린다([reader-R42](reader.md#정리된-사용자-스토리라인)). 배치의 정본은 `frontend/src/features/storylines/flowLayout.ts` 다
+    - 꼭대기 상자를 흐름 안 이어짐의 가장 긴 길 층으로 위에서 아래로 놓고, 한 층 안은 스토리라인 ID 순이다. 이어짐은 화살표다. 꼭대기로 올린 이어짐의 순환에서 지금 걷는 길로 돌아가는 고리는 층 계산에서 빼고 상자 왼쪽으로 도는 곡선으로만 그린다
+    - 꼭대기 상자는 제목(글이 없으면 "아직 정리되지 않은 갈래" — 공용 타임라인 링크) · 상태 · 하위가 있으면 "하위 N" · 흐름 밖으로도 갈라지면 "갈라지기 전 흐름" 이다
+    - 흐름 밖으로 갈라진 갈래는 그 꼭대기 바로 옆 "다른 갈래" 상자(점선 화살표)에 묶는다. 그 갈래가 든 다른 정리된 흐름은 개인 흐름 화면 링크이고, 정리된 흐름에 들지 않은 갈래는 "다른 갈래 N개" 로 수만 보인다
+    - SVG viewBox 로 화면 폭에 맞춰 줄어 가로로 넘치지 않는다
   - 개인 흐름 화면의 맨 아래에는 작은 줄 둘을 둔다. 마지막 정리의 모델 · 토큰과, 호출이 둘 이상이면 모든 호출의 합이다
   - 흐름 추적 버튼은 헤드(`storylineId`)로 추적 · 해제하고 추적 상태를 읽는다. 헤드는 그 사용자 스토리라인에만 들어 해제가 다른 사용자 스토리라인을 끄지 않는다([user-R52 · R67](user.md#사용자-스토리라인))
 - **web-R13** — 개인 흐름 화면의 지난 다이제스트 항목은 그 날짜의 다이제스트 화면으로 잇는다([reader-R14](reader.md#정리된-사용자-스토리라인))
-- **web-R14** — 흐름 추적 목록과 추적 이력은 제목을 카드 조회로 붙인다. 추적 이력은 한 쪽의 제목을 카드 한 번으로 붙인다. 흐름 추적 목록의 줄 수가 카드 처리기 한 번의 상한(`StorylineDirectory.MAX_PAGE_SIZE`)보다 많을 수 있어 카드를 상한씩 나눠 묻는다([user-R63](user.md#스토리라인-구독))
+- **web-R14** — 흐름 추적 목록과 추적 이력은 카드 조회로 줄을 채운다. 추적 목록의 줄은 정리의 제목이 있으면 개인 흐름 화면 링크이고, 없으면(정리 전) 링크 없이 카드의 스토리라인 ID(`흐름 {id}`)와 "다음 다이제스트를 받은 뒤 정리되면 흐름 화면이 열립니다." 안내를 둔다. 추적 이력의 줄은 카드가 타임라인을 볼 수 있다고 하면(`viewable` — [reader-R26](reader.md#스토리라인-카드)) 카드 줄의 이름(없으면 스토리라인 ID)으로 공용 타임라인 링크이고, 아니면 링크 없이 스토리라인 ID 다. 스토리라인은 대표 기사로 부르지 않는다([ADR-0359](../adr/0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md)). 추적 이력은 한 쪽의 줄을 카드 한 번으로 채운다. 흐름 추적 목록의 줄 수가 카드 처리기 한 번의 상한(`StorylineDirectory.MAX_PAGE_SIZE`)보다 많을 수 있어 카드를 상한씩 나눠 묻는다([user-R63](user.md#스토리라인-구독))
+- **web-R33** — 공용 타임라인([reader-R4](reader.md#스토리라인-타임라인)):
+  - 머리는 제목(스토리라인 ID `흐름 {id}`)과 상태 · 기간 · 사건 수 · 기사 수 한 줄이다. 흐름은 아래 "내 흐름의 정리"로 알아보고([ADR-0359](../adr/0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md)), 흐름 추적은 개인 흐름 화면 · 사건 흐름 탭 · 다이제스트 항목의 버튼이 한다([ADR-0365](../adr/0365-the-public-timeline-carries-no-flow-tracking-button.md))
+  - 머리 아래에 "내 흐름의 정리" 절을 두고, 그 꼭대기를 가진 정리된 흐름마다 흐름 제목(개인 흐름 화면 링크)과 그 꼭대기의 제목 · 흐름 요약을 그린다. 꼭대기 글이 없으면 흐름 제목 링크만이다([reader-R70](reader.md#스토리라인-타임라인))
+  - 서버가 낸 꼭대기의 ID 가 주소와 다르면(합쳐졌거나 하위인 ID) 주소를 꼭대기로 바꾼다([reader-R19](reader.md#스토리라인-타임라인))
+  - 관계 줄은 앞 · 이어진 흐름 둘이다. 상대는 모두 볼 수 있는 꼭대기라 공용 타임라인 링크이고, 이름(`title`)이 없으면 스토리라인 ID 로 적고 상태를 붙인다([reader-R23](reader.md#스토리라인-타임라인) · [reader-R72](reader.md#스토리라인-타임라인))
+  - 없거나 볼 수 없는 스토리라인은 "찾을 수 없는 흐름입니다." 를 보인다 — 둘을 가르지 않는다. 개인 흐름 화면의 없음과 흐름 추적의 `UNKNOWN_STORYLINE` 도 같은 문구다. 문구의 정본은 `frontend/src/features/storylines/storylineTexts.ts` 다
 
 ### 관심사 히스토리
 
@@ -238,7 +249,7 @@
   - 다시 만들기 버튼은 요청하는 동안 막는다. 받으면 리포트를 다시 읽어 만드는 중이 되고, 받지 않으면 까닭을 보인다. 까닭은 다시 읽은 리포트가 실패가 아니어도(다른 곳에서 먼저 다시 만들었다) 한 편 화면에 남는다
   - 내용(`READY`)은 종류 섹션마다 섹션 종류의 고정 제목(추적한 흐름 · 관심의 변화)을 머리로 두고, 그 아래 모델이 쓴 제목을 요지 한 줄로 둔다. 이어 본문 · 표(web-R26 ~ R29) · 인용 목록(접힘)을 그린다. 고정 제목의 정본은 `reportTexts.ts` 의 `sectionHeadings` 다
   - 숨긴 섹션이 있으면 그 수를 보이고, 섹션이 하나도 없으면(종류 섹션이 모두 숨음) 글 대신 안내를 보인다
-  - 스토리라인의 이름은 정리된 사용자 스토리라인의 제목(개인 흐름 화면 링크)이고, 없으면 대표 기사 제목(공용 타임라인 링크), 그것도 없으면 이름 없는 스토리라인(공용 타임라인 링크)이다
+  - 스토리라인의 이름은 정리된 사용자 스토리라인의 제목(개인 흐름 화면 링크)이고, 없으면 링크 없이 스토리라인 ID(`흐름 {id}`)다 — 스토리라인은 대표 기사로 부르지 않고, 정리되지 않은 흐름은 공용 타임라인이 열리지 않는다([reader-R62](reader.md#변화-리포트) · [reader-R69](reader.md#스토리라인-타임라인))
   - 사건은 원문 링크(새 창) · 출처 · 발행 시각이고, 대표 기사가 없으면 링크 없는 안내다
   - 직전 리포트 줄은 생성 때 직전 리포트를 이은 리포트에만 그린다. 그런 리포트는 내용 리포트와 시작한 실패 리포트(사용량이 있다)다. 문구는 리포트 종류마다 다르고, 정본은 `reportTexts.ts` 의 `previousLink` · `noPreviousTexts` 다
     - 주간은 직전 리포트가 있으면 "비교한 직전 주간 리포트 · 기간" 링크를, 없으면 비교가 빈 까닭의 안내를 둔다
@@ -345,3 +356,9 @@
 | [0341](../adr/0341-a-monthly-report-does-not-compare-flow-coverage-with-the-previous-monthly-and-shows-the-flow-state-kept-at-generation.md) | 월간 리포트는 흐름 보도량을 견주지 않고 생성 때의 흐름 상태를 보인다 |
 | [0348](../adr/0348-each-round-leaves-a-round-record-in-platform-and-the-operator-screen-shows-backlog-and-recent-throughput-per-round.md) | 운영자 화면 처리 현황이 회차마다 밀린 수와 최근 1시간 처리량을 보인다 |
 | [0354](../adr/0354-the-first-screen-is-a-home-of-todays-digest-change-report-and-event-flow-cards-and-the-digest-home-moves-to-today.md) | 첫 화면은 카드를 모은 홈이고 다이제스트 홈은 `/today` 다 |
+| [0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md) | 공용 타임라인은 그 사용자의 정리된 흐름에 든 스토리라인만 열리고, 카드는 추적 목록 · 이력의 스토리라인까지 연다 |
+| [0357](../adr/0357-the-public-timeline-shows-the-top-text-of-each-summarized-flow-holding-its-top.md) | 공용 타임라인은 그 꼭대기를 가진 정리된 흐름마다 꼭대기의 글을 보인다 |
+| [0358](../adr/0358-the-personal-flow-screen-draws-its-tops-with-follows-descendant-counts-and-sibling-branches.md) | 개인 흐름 화면은 꼭대기와 이어짐 · 하위 수 · 형제 갈래를 그림으로 보인다 |
+| [0359](../adr/0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md) | 독자 화면은 공용 스토리라인을 대표 기사로 부르지 않고, 볼 수 있으면 그 꼭대기의 정리 제목으로, 아직 정리되지 않은 것은 ID 로 부른다 |
+| [0360](../adr/0360-the-public-timeline-shows-only-tops-and-links-past-tops-the-user-cannot-view-to-the-nearest-viewable-ones.md) | 공용 타임라인은 꼭대기만 보이고, 앞 · 이어진 흐름은 볼 수 없는 꼭대기를 건너 처음 닿는 볼 수 있는 꼭대기를 잇는다 |
+| [0365](../adr/0365-the-public-timeline-carries-no-flow-tracking-button.md) | 공용 타임라인에는 흐름 추적 버튼을 두지 않는다 |

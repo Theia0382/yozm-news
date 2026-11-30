@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import net.yozmnews.platform.UserId;
 import net.yozmnews.user.StorylineSubscriptionAction;
@@ -81,6 +82,14 @@ class JdbcStorylineSubscriptions implements StorylineSubscriptionRepository {
 			.query((rs, n) -> new UserSubscriptionChange(rs.getLong("id"), rs.getLong("storyline_id"), action(rs),
 					occurredAt(rs)))
 			.list();
+	}
+
+	@Override
+	public Set<Long> userStorylineIds(UserId user) {
+		return Set.copyOf(this.jdbc.sql("""
+				select distinct storyline_id from user_storyline_subscription_events
+				where user_id = :user and cause = 'USER'
+				""").param("user", user.value()).query(Long.class).list());
 	}
 
 	private static StorylineSubscriptionAction action(ResultSet rs) throws SQLException {

@@ -19,7 +19,7 @@ import net.yozmnews.event.AssignmentCriteria;
  * <li>감쇠 = 2^(−Δ / {@link #HALF_LIFE})</li>
  * <li>핵심 말 겹침 = |기준 핵심 말 ∩ 사건 핵심 말| ÷ |기준 핵심 말| — 기준 핵심 말이 없으면 0. 배정은 기사의 핵심 말이 기준이다</li>
  * </ul>
- * 가중치 · 반감기는 기본 임베딩 모델에 맞춰 평가 세트로 정한 상수다(ADR-0109). 사건 핵심 말 수는 측정 전 목표다.
+ * 가중치 · 반감기는 기본 임베딩 모델에 맞춰 라벨 세트로 정한 상수다(ADR-0109). 사건 핵심 말 수는 측정 전 목표다.
  */
 public final class CandidateScoring {
 

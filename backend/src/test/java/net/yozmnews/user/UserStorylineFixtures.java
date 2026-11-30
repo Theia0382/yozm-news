@@ -26,6 +26,8 @@ public final class UserStorylineFixtures {
 	public static void clear(JdbcClient jdbc) {
 		UserTables.deleteAll(jdbc);
 		jdbc.sql("delete from feedback_events").update();
+		// received 가 둔 다이제스트 — 다이제스트는 계정을 ID 로만 가리켜 계정을 지워도 남는다
+		jdbc.sql("delete from digests").update();
 		StorylineRows.clear(jdbc);
 	}
 
@@ -102,6 +104,25 @@ public final class UserStorylineFixtures {
 				insert into feedback_events (user_id, event_id, value, digest_id, occurred_at)
 				values (:user, :event, :value, 1, :at)
 				""").param("user", user.value()).param("event", event).param("value", value).param("at", utc(at)).update();
+	}
+
+	/**
+	 * 그 사용자가 그 스토리라인으로 묶인 다이제스트 항목을 받았다 — 보이는 다이제스트(READY) 하나에 그 스토리라인을 저장한 헤드라인 섹션 하나.
+	 * 섹션에 사건 · 기사를 두지 않아 노출 · 받은 소식은 생기지 않는다. 흐름 추적은 그 사용자에게 닿은 흐름만 받으므로(user-R145) 추적 전제로 쓴다.
+	 * 날짜는 그 사용자의 다이제스트 수만큼 2026-01-01 에서 뒤로 민다
+	 */
+	public static void received(JdbcClient jdbc, UserId user, long storyline) {
+		long digest = jdbc.sql("""
+				insert into digests (user_id, digest_date, period_start, period_end, status, trigger, created_at,
+				    dispatch_token, dispatched_at, started_at, completed_at, version)
+				select :user, d, d - interval '1 day', d, 'READY', 'MANUAL', now(), gen_random_uuid(), now(), now(), now(), 0
+				from (select date '2026-01-01' + (select count(*) from digests where user_id = :user)::int as d) day
+				returning id
+				""").param("user", user.value()).query(Long.class).single();
+		jdbc.sql("""
+				insert into digest_sections (digest_id, kind, position, title, body, storyline_id)
+				values (:digest, 'HEADLINE', 0, null, null, :storyline)
+				""").param("digest", digest).param("storyline", storyline).update();
 	}
 
 	/** 추적 중인 사용자 스토리라인 하나를 행으로 직접 둔다 — 추적 대상과 추적 씨앗이 그 스토리라인 하나, 이력은 더함 · 사용자 */

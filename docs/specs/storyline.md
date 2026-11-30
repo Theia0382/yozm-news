@@ -168,7 +168,7 @@ public interface StorylineProcessing {
 
 ### StorylineDirectory
 
-스토리라인 조회. 다른 모듈이 스토리라인과 그 사건 · 꼭대기 · 관계를 읽고, 기간의 목록과 집계를 읽는다(storyline-R19 · R21 ~ R24 · R33 · R37 · R38). 구현은 `application` 의 `StorylineDirectoryService` 다.
+스토리라인 조회. 다른 모듈이 스토리라인과 그 사건 · 꼭대기 · 꼭대기 사이 이어짐을 읽고, 기간의 목록과 집계를 읽는다(storyline-R19 · R21 ~ R24 · R33 · R37 · R38). 구현은 `application` 의 `StorylineDirectoryService` 다.
 
 ```java
 public interface StorylineDirectory {
@@ -183,11 +183,12 @@ public interface StorylineDirectory {
     Map<EventId, List<StorylineId>> topsOf(Collection<EventId> events);
     Map<StorylineId, StorylineId> topsOfStorylines(Collection<StorylineId> storylines);
     Map<StorylineId, Set<StorylineId>> continuationsOf(Collection<StorylineId> storylines);
+    Map<StorylineId, TopLinks> topLinksOf(Collection<StorylineId> storylines);
+    Optional<NearTops> nearTopsOf(StorylineId storyline, Collection<StorylineId> stops);
     StorylinePage list(EventPeriod period, @Nullable StorylineCursor after, int size);
     List<BigStoryline> bigStorylines(EventPeriod period);
     UnlinkedEvents unlinked(EventPeriod period);
     <K> Map<K, EventTally> tallies(Map<K, ? extends Collection<StorylineId>> groups, EventPeriod period);
-    List<StorylineRelationView> relationsOf(StorylineId id);
 }
 ```
 
@@ -200,11 +201,12 @@ public interface StorylineDirectory {
 | `topsOf` | 사건마다 그 사건이 걸친 포함 나무의 꼭대기를 소속 점수 순으로 낸다. 점수는 싣지 않는다(storyline-R98 ~ R100) |
 | `topsOfStorylines` | 스토리라인마다 그 포함 나무의 꼭대기(storyline-R101 · R104) |
 | `continuationsOf` | 스토리라인마다 그 포함 나무의 꼭대기에서 이어짐을 앞에서 뒤로 끝까지 따라 닿는 꼭대기(storyline-R102 ~ R104) |
+| `topLinksOf` | 스토리라인마다 그 포함 나무의 꼭대기 · 그 꼭대기에서 이어짐으로 바로 뒤에 오는 꼭대기 · 그 나무의 하위 수(storyline-R145 · R104) |
+| `nearTopsOf` | 스토리라인 하나의 포함 나무 꼭대기와, 그 꼭대기에서 꼭대기 사이 이어짐을 앞 · 뒤로 따라 처음 닿는 멈출 꼭대기(storyline-R146). 멈출 스토리라인은 ID 집합이고 사용자 정보가 아니다. 없는 스토리라인이면 빈 값 |
 | `list` | 기간의 스토리라인 한 쪽(storyline-R94 · R95). 집계 · 큰 여부는 그 기간 · 지금 기준이다. `size` 가 1 ~ `MAX_PAGE_SIZE` 밖이면 `IllegalArgumentException` |
 | `bigStorylines` | 기간의 큰 스토리라인을 지금 기준으로 판정해 포함 나무마다 한 행으로 낸다(storyline-R77 · R82 · R83) |
 | `unlinked` | 조회 기간 안 기사가 있는 사건 가운데 소속 없는 사건의 수와 그 사건들의 기간 안 기사 수(storyline-R23) |
 | `tallies` | 스토리라인 집합마다 기간 집계(storyline-R96 · R104). 입력의 모든 키가 있다. 남는 스토리라인이 없거나 기간 안 기사가 없는 집합은 기사 0 · 소스 0 · 중요도 없음이다 |
-| `relationsOf` | 스토리라인이 앞이거나 뒤인 관계를 종류(포함 먼저) · 앞 ID · 뒤 ID 순으로 낸다(storyline-R106). 합쳐진 스토리라인이면 남는 스토리라인의 것이고, 없는 스토리라인이면 빈 목록 |
 
 - 계약
   - 사용자 정보를 받지 않는다. 트랜잭션 · 역할 애너테이션이 없다(두 역할 공통)
@@ -224,6 +226,9 @@ public record StorylineEvent(EventView event, boolean direct) {}
 public record EventStoryline(StorylineView storyline, boolean direct) {}
 public enum StorylineRelationKind { CONTAINS, FOLLOWS }
 public record StorylineRelationView(StorylineRelationKind kind, StorylineId source, StorylineId target, Instant linkedAt) {}
+
+public record TopLinks(StorylineId top, Set<StorylineId> next, int descendants) {}
+public record NearTops(StorylineId top, Set<StorylineId> previous, Set<StorylineId> next) {}  // 앞 · 뒤에 자기 꼭대기가 있으면 IllegalArgumentException. 앞 · 뒤는 겹칠 수 있다
 public record StorylineSummary(StorylineView storyline, EventTally tally, BigDecimal intensity, boolean big) {}
 public record StorylineCursor(Instant lastArticleAt, StorylineId id) {}
 public record StorylinePage(List<StorylineSummary> storylines, @Nullable StorylineCursor next) {}
@@ -307,7 +312,7 @@ public record MergedStoryline(StorylineId id, Instant mergedAt, @Nullable Relati
 | 메서드 · 타입 · 멤버 | 뜻 |
 |---|---|
 | `memberships` | 스토리라인과 그 모든 하위의 직접 소속 전부와 저마다의 판정 근거(storyline-R139). 스토리라인 ID · 사건 ID 순이고, 같은 사건이 가족 안 여러 스토리라인에 직접 들었으면 그만큼 낸다. 없는 스토리라인이면 빈 목록 |
-| `relations` | `StorylineDirectory.relationsOf` 와 같은 관계 · 같은 순서에 맺은 확률 · 판정 원본 ID · 그때의 관계 기준을 단다(storyline-R140) |
+| `relations` | 스토리라인이 앞이거나 뒤인 관계를 종류(포함 먼저) · 앞 ID · 뒤 ID 순으로 내고, 저마다 맺은 확률 · 판정 원본 ID · 그때의 관계 기준을 단다. 합쳐진 스토리라인이면 남는 스토리라인의 것이다(storyline-R140) |
 | `asked` | 이 스토리라인이 든 물은 기록. 상대 ID 순이고, 쌍마다 마지막 한 번이다(storyline-R141). 없는 스토리라인이면 빈 목록 |
 | `merged` | 이 스토리라인에 합쳐진 스토리라인을 ID 순으로 낸다(storyline-R142). 없는 스토리라인이면 빈 목록 |
 | `linkingCriteria` · `relationCriteria` | 지금 설정 값인 잇기 기준 · 관계 기준(storyline-R143 · §7) |
@@ -686,7 +691,7 @@ sequenceDiagram
     end
 ```
 
-**공개 조회** — `StorylineDirectoryService` 가 저장소와 `event` 의 공개 조회를 엮어 낸다. 닫은 사건 집합은 `ClosedMembers` 로 만들고, 꼭대기는 `StorylineTops`, 이어짐으로 닿는 꼭대기는 `TopContinuations`, 큰 판정은 `BigStorylineRule` · `BigTrees` 가 정한다(storyline-R19 · R21 ~ R24 · R33 · R37 · R38).
+**공개 조회** — `StorylineDirectoryService` 가 저장소와 `event` 의 공개 조회를 엮어 낸다. 닫은 사건 집합은 `ClosedMembers` 로 만들고, 꼭대기는 `StorylineTops`, 이어짐으로 닿는 꼭대기와 한 걸음 뒤 꼭대기는 `TopContinuations`, 큰 판정은 `BigStorylineRule` · `BigTrees` 가 정한다(storyline-R19 · R21 ~ R24 · R33 · R37 · R38).
 
 **운영자 조회** — `StorylineReviewService` 가 가족(`ClosedMembers.families`)의 소속 근거와 기준 이력 값, 관계 · 물은 기록 · 합쳐진 스토리라인을 저장소에서 읽어 낸다(storyline-R34).
 
@@ -792,7 +797,7 @@ sequenceDiagram
 - `RelationCriteria` — 관계 기준(§7)
 - `RelationGraph` — 구조 제약의 정본(storyline-R106 ~ R109). 지금 관계의 목록으로 만들어 상위 · 하위 · 순환 여부를 답한다
 - `StorylineTops` — 꼭대기와 그 순서의 정본(storyline-R98 · R99 · R101)
-- `TopContinuations` — 이어짐으로 닿는 꼭대기의 정본(storyline-R102 · R103)
+- `TopContinuations` — 이어짐으로 닿는 꼭대기의 정본(storyline-R102 · R103), 꼭대기 사이 한 걸음 이어짐(`nextTops` · 그것을 뒤집은 `precedingTops`)의 정본(storyline-R145), 멈출 꼭대기까지의 걸음(`nearestStops`)의 정본(storyline-R146)
 - `RelationCandidates` — 후보 쌍과 다시 물을 때, 요청의 first 의 정본(storyline-R112 ~ R116 · R125)
 - `RelationRule` — 관계 판정의 정본(storyline-R119 ~ R122). 판정의 결말(`RelationOutcome`)도 정한다
 - `FragmentMerge` — 조각을 합칠지의 정본(storyline-R73)
@@ -1110,7 +1115,7 @@ sequenceDiagram
   - 합쳐진 사건의 소속을 아직 옮기지 않은 동안에는 남는 사건이 소속 없는 사건으로 세어질 수 있다
 - **storyline-R24** — 여러 스토리라인의 합계와 보도량을 정한다. 하위 규칙: storyline-R96 · storyline-R97 · storyline-R104
 - **storyline-R37** — 꼭대기 조회를 정한다. 정본은 `StorylineTops` 다. 하위 규칙: storyline-R98 ~ R101 · storyline-R104 · storyline-R105
-- **storyline-R38** — 이어짐으로 닿는 꼭대기 조회를 정한다. 정본은 `TopContinuations` 다. 하위 규칙: storyline-R102 ~ R105
+- **storyline-R38** — 이어짐으로 닿는 꼭대기 조회, 꼭대기의 한 걸음 고리 조회, 멈출 꼭대기까지의 걸음 조회를 정한다. 정본은 `TopContinuations` 다. 하위 규칙: storyline-R102 ~ R105 · storyline-R145 · storyline-R146
 - **storyline-R89** — 스토리라인 ID 로 찾는 조회(`find` · `findAll` · `events`)는 합쳐진 스토리라인이면 남는 스토리라인을 낸다. 가리킴이 평평해 한 번 따른다(storyline-R76)
   - `findAll` 은 받은 ID 마다 그 값을 싣고, 없는 ID 는 뺀다
 - **storyline-R90** — 사건의 스토리라인(`storylinesOf`)은 `EventDirectory.find` 로 남는 사건을 얻어 그 소속을 찾는다
@@ -1149,17 +1154,26 @@ sequenceDiagram
 - **storyline-R102** — 꼭대기 사이의 이어짐(`continuationsOf`): 이어짐은 아무 스토리라인 둘 사이에 맺히므로, 두 끝을 포함 나무의 꼭대기(`StorylineTops.rootOf`, storyline-R98)로 올려 꼭대기 사이의 고리로 본다
   - 두 끝의 꼭대기가 같은 고리(한 나무 안의 이어짐)는 버린다
   - 순환 금지(storyline-R108)는 같은 종류의 원래 스토리라인 사이에서만 확인한다. 그래서 꼭대기로 올린 고리는 순환을 이룰 수 있고, 이미 본 꼭대기는 다시 가지 않는다
-- **storyline-R103** — 따르는 방향: 스토리라인마다 그 포함 나무의 꼭대기에서 이어짐을 앞에서 뒤로 끝까지 따라 닿는 꼭대기를 낸다
+- **storyline-R103** — 따르는 방향(`continuationsOf`): 스토리라인마다 그 포함 나무의 꼭대기에서 이어짐을 앞에서 뒤로 끝까지 따라 닿는 꼭대기를 낸다
   - 뒤 스토리라인에서 앞 스토리라인은 닿지 않는다
   - 닿는 것은 이행 닫힘이다. 뒤의 뒤도 닿는다
   - 자기 꼭대기는 결과에 없다. 닿는 것이 없으면 빈 집합이다
-- **storyline-R104** — 스토리라인 여럿을 묻는 조회(`topsOfStorylines` · `continuationsOf` · `tallies`): 받은 스토리라인을 남는 스토리라인으로 푼다. `findAll` 과 같은 길이다(storyline-R89)
-  - 꼭대기 · 이어짐 조회의 키는 받은 ID 이고, 없는 스토리라인은 결과에 없다
+- **storyline-R104** — 스토리라인 여럿을 묻는 조회(`topsOfStorylines` · `continuationsOf` · `topLinksOf` · `tallies`): 받은 스토리라인을 남는 스토리라인으로 푼다. `findAll` 과 같은 길이다(storyline-R89)
+  - 꼭대기 · 이어짐 · 한 걸음 고리 조회의 키는 받은 ID 이고, 없는 스토리라인은 결과에 없다
   - 서로 다른 스토리라인이 `StorylineDirectory.MAX_TOP_STORYLINES`(1,000, 측정 전)를 넘으면 `IllegalArgumentException` 이다. 같은 스토리라인이 여러 번 와도 한 번 센다
   - 빈 입력이면 빈 맵이다
 - **storyline-R105** — 조회의 일관성: 공개 조회(`StorylineDirectory`)와 운영자 조회(`StorylineReview`)는 모듈 잠금(storyline-R5)을 잡지 않는다. 질의마다 그 순간의 값이다
   - 한 질의 안에서도 사건 · 소속 · 관계를 따로 읽어 한 스냅숏이 아니다. 사건 · 기간 집계는 `event` 의 공개 조회로 따로 읽는다
   - 질의 사이에 소속 · 관계가 바뀔 수 있다
+- **storyline-R145** — 꼭대기의 한 걸음 고리(`topLinksOf`): 스토리라인마다 그 포함 나무의 꼭대기(storyline-R101), 그 꼭대기에서 이어짐으로 바로 뒤에 오는 꼭대기, 그 나무의 하위 수를 낸다. 독자의 개인 흐름 화면이 그림을 그리는 재료다([ADR-0358](../adr/0358-the-personal-flow-screen-draws-its-tops-with-follows-descendant-counts-and-sibling-branches.md))
+  - 뒤 꼭대기는 storyline-R102 와 같이 두 끝을 꼭대기로 올리고 한 나무 안의 고리는 버린다. 정본은 `TopContinuations.nextTops` 이고 닿는 꼭대기(storyline-R103)도 이것을 쓴다
+  - 한 걸음만 낸다 — 뒤의 뒤는 없다. 자기 꼭대기는 없다
+  - 하위 수는 포함을 따라 내려간 모든 하위(`RelationGraph.descendants`)의 수이고 꼭대기 자신은 세지 않는다
+- **storyline-R146** — 멈출 꼭대기까지의 걸음(`nearTopsOf`): 받은 스토리라인의 포함 나무 꼭대기(storyline-R101)에서 꼭대기 사이 이어짐을 앞 · 뒤로 따라 처음 닿는 멈출 꼭대기를 낸다. 독자의 공용 타임라인이 볼 수 없는 꼭대기를 건너 앞 · 이어진 흐름을 잇는 재료다([ADR-0360](../adr/0360-the-public-timeline-shows-only-tops-and-links-past-tops-the-user-cannot-view-to-the-nearest-viewable-ones.md))
+  - 꼭대기 사이 고리는 storyline-R145 의 것(`nextTops`)이고 앞 방향은 그것을 뒤집은 것(`precedingTops`)이다
+  - 멈출 꼭대기가 아닌 꼭대기는 지나가고, 멈출 꼭대기에 닿으면 그 너머로 가지 않는다. 본 꼭대기는 다시 가지 않아 올린 고리의 순환에서도 끝나고, 자기 꼭대기는 내지 않는다. 앞 · 뒤 결과는 겹칠 수 있다
+  - 받은 스토리라인과 멈출 스토리라인은 남는 스토리라인으로 풀고(storyline-R89) 하위면 그 꼭대기로 푼다. 없는 멈출 ID 는 무시하고, 받은 스토리라인이 없으면 빈 값이다
+  - 사용자를 받지 않는다 — 멈출 스토리라인은 부르는 쪽이 정한 ID 집합이다. 걸음은 멈출 집합 전체가 있어야 해서 storyline-R104 의 상한 밖이다
 
 ### 스토리라인 사이 관계
 
@@ -1280,7 +1294,7 @@ sequenceDiagram
   - 사건이 어느 스토리라인에 직접 들었고 무엇으로 붙었는지 낸다. 정한 것, 점수와 그 두 성분, 그 판정에 쓴 잇기 기준 값, 시각이다(storyline-R55)
   - 합쳐진 사건의 소속을 옮긴 것(`MERGE`)은 점수 · 기준이 없다
   - 스토리라인 합치기로 옮겨 온 소속은 어디서 왔는지(합쳐진 스토리라인)를 함께 낸다(storyline-R75)
-- **storyline-R140** — 관계: 공개 조회의 관계(storyline-R106)에 맺은 확률 · 판정 원본 ID · 그 판정에 쓴 관계 기준 값을 단다
+- **storyline-R140** — 관계: 스토리라인이 앞이거나 뒤인 관계(storyline-R106)를 종류(포함 먼저) · 앞 ID · 뒤 ID 순으로 내고, 저마다 맺은 확률 · 판정 원본 ID · 그 판정에 쓴 관계 기준 값을 단다. 합쳐진 스토리라인이면 남는 스토리라인의 것이다
   - 판정 원본(답마다의 확률 · 모델)은 `evaluation` 의 `RelationJudgementLog` 가 원본 ID 로 낸다. 원본은 먼저 지워졌을 수 있다
 - **storyline-R141** — 물은 기록: 그 스토리라인이 든 쌍마다 마지막으로 물은 기록(storyline-R124)을 낸다. 기준 이력 ID 대신 그 관계 기준 값을 싣는다
   - 판정 원본 ID 는 물을 것 없음 · 입력 거부면 없다
@@ -1430,7 +1444,7 @@ sequenceDiagram
 
 관계 기준:
 
-- 기본값의 정본은 `RelationProperties` 의 `@DefaultValue` 다. 스토리라인 쌍을 직접 판정한 세트로 고른 값이다([흐름 평가하기](../operations/storyline-evaluation.md#관계를-쌍-판정으로-재기))
+- 기본값의 정본은 `RelationProperties` 의 `@DefaultValue` 다. 스토리라인 쌍을 직접 판정한 세트로 고른 값이다([흐름 품질 재기](../operations/storyline-quality.md#관계를-쌍-판정으로-재기))
 - 운영자는 환경 변수(`YOZMNEWS_STORYLINE_RELATION_PROBABILITY` · `YOZMNEWS_STORYLINE_RELATION_ONE_MATTER` · `YOZMNEWS_STORYLINE_RELATION_MIN_EVENTS` · `YOZMNEWS_STORYLINE_RELATION_CANDIDATE_SCORE` · `YOZMNEWS_STORYLINE_RELATION_WINDOW`)로 바꾼다
 - 아래 경우에는 기동하지 않는다
   - 확률 기준 · 후보 점수 기준이 0 보다 크고 1 이하가 아니다
@@ -1481,3 +1495,5 @@ sequenceDiagram
 | [0326](../adr/0326-development-names-call-a-shared-storyline-storyline-a-user-storyline-user-storyline-and-a-judgement-candidate-of-unknown-kind-candidate.md) | 개발 이름은 공유 스토리라인을 `Storyline`, 사용자 스토리라인을 `UserStoryline` 으로 부르고, 종류를 모르는 판정 후보는 `Candidate` 로 부른다 |
 | [0347](../adr/0347-a-recurring-round-takes-another-batch-of-the-same-size-within-a-time-budget-while-its-queue-has-more.md) | 반복 회차는 뭉치를 마친 뒤 가져올 대기가 남았으면 시간 예산 안에서 같은 크기의 뭉치를 다시 가져온다 |
 | [0348](../adr/0348-each-round-leaves-a-round-record-in-platform-and-the-operator-screen-shows-backlog-and-recent-throughput-per-round.md) | 회차마다 회차 기록을 남기고, 운영자 화면 처리 현황이 회차마다 밀린 수와 최근 1시간 처리량을 보인다 |
+| [0358](../adr/0358-the-personal-flow-screen-draws-its-tops-with-follows-descendant-counts-and-sibling-branches.md) | 개인 흐름 화면은 꼭대기와 이어짐 · 하위 수 · 형제 갈래를 그림으로 보인다 |
+| [0360](../adr/0360-the-public-timeline-shows-only-tops-and-links-past-tops-the-user-cannot-view-to-the-nearest-viewable-ones.md) | 공용 타임라인은 꼭대기만 보이고, 앞 · 이어진 흐름은 볼 수 없는 꼭대기를 건너 처음 닿는 볼 수 있는 꼭대기를 잇는다 |

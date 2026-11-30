@@ -10,7 +10,10 @@ import {
 import { ADMIN_QUERY_KEY, useAdminClient } from "@/features/admin/adminSession";
 import { ArticleTitle } from "@/features/admin/ArticleTitle";
 import { changeActorLabels } from "@/features/admin/labels";
-import { storylineStateLabels } from "@/shared/lib/storylineState";
+import {
+  storylineIdName,
+  storylineStateLabels,
+} from "@/shared/lib/storylineState";
 import { formatProbability } from "@/features/admin/metrics";
 import { PeriodFields } from "@/features/admin/PeriodFields";
 import { browserZone, defaultFirst, today } from "@/features/admin/periods";
@@ -311,7 +314,7 @@ function BigTable({
                   </span>
                 )}
                 <Link to={storylinePath(row.id)} className="underline">
-                  흐름 {row.id}
+                  {storylineIdName(row.id)}
                 </Link>
               </td>
               <td>{storylineStateLabels[row.state]}</td>

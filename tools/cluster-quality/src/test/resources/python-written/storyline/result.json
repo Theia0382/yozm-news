@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "meta": {
+    "lineage": "b4dc6e0605759e13b6890bdcf71f094ce548e1e33902fdb998e4bc0a2b7307a0",
+    "dump": "d23a270e3d8c876b29f7d4a11b8ddcc0c883a6abf35a161963bef36be50e7871",
+    "method": "instance",
+    "createdAt": "2026-11-07T03:00:00Z",
+    "eventCriteria": {
+      "windowSeconds": 259200,
+      "upper": 0.8,
+      "lower": 0.55,
+      "store": 0.4,
+      "probability": 0.5
+    },
+    "embeddingModel": "onnx e5-small",
+    "judgementModels": [
+      "jev-a",
+      "jev-b",
+      "jev-r1",
+      "jev-r3"
+    ],
+    "linking": {
+      "linking": {
+        "windowSeconds": 259200,
+        "lower": 0.6,
+        "upper": 0.62,
+        "probability": 0.5
+      },
+      "relation": {
+        "probability": 0.6,
+        "oneMatter": 0.2,
+        "minEvents": 3,
+        "candidateScore": 0.88,
+        "windowSeconds": 1209600,
+        "mergeProbability": 0.6
+      }
+    }
+  },
+  "storylines": [
+    {
+      "id": "20",
+      "articles": [
+        101,
+        102
+      ]
+    },
+    {
+      "id": "21",
+      "articles": [
+        103,
+        104,
+        199
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "source": "20",
+      "target": "21",
+      "kind": "CONTAINS"
+    }
+  ],
+  "big": [
+    {
+      "storyline": "20",
+      "day": "2026-11-04"
+    }
+  ]
+}

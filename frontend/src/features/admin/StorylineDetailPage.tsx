@@ -14,7 +14,10 @@ import {
   relationOutcomeLabels,
   relationReadingLabels,
 } from "@/features/admin/labels";
-import { storylineStateLabels } from "@/shared/lib/storylineState";
+import {
+  storylineIdName,
+  storylineStateLabels,
+} from "@/shared/lib/storylineState";
 import { formatProbability } from "@/features/admin/metrics";
 import {
   STORYLINE_KEY,
@@ -66,10 +69,10 @@ export function StorylineDetailPage() {
 function DetailView({ detail }: { detail: Detail }) {
   return (
     <>
-      <h2 className="text-xl font-semibold">흐름 {detail.id}</h2>
+      <h2 className="text-xl font-semibold">{storylineIdName(detail.id)}</h2>
       {detail.requestedId !== detail.id && (
         <p role="status" className="text-sm">
-          합쳐진 흐름 {detail.requestedId} 대신 남는 흐름을 보인다
+          합쳐진 {storylineIdName(detail.requestedId)} 대신 남는 흐름을 보인다
         </p>
       )}
       <dl
@@ -210,7 +213,7 @@ function MembershipText({
         </>
       )}
       {membership.mergedFrom !== null && (
-        <> · 합쳐진 흐름 {membership.mergedFrom} 에서 옮겨 옴</>
+        <> · 합쳐진 {storylineIdName(membership.mergedFrom)} 에서 옮겨 옴</>
       )}
       {membership.criteria !== null && (
         <span className="block text-muted-foreground">
@@ -471,7 +474,7 @@ function JudgementText({
 function StorylineLink({ id }: { id: number }) {
   return (
     <Link to={storylinePath(id)} className="underline">
-      흐름 {id}
+      {storylineIdName(id)}
     </Link>
   );
 }

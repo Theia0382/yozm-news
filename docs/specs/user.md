@@ -27,9 +27,9 @@
   - 작업은 사용자 스토리라인을 맞춘 뒤 스토리라인 판정으로 만들 것 · 고칠 것 · 지울 것을 정해 바뀐 사용자 스토리라인만 부른다. 스토리라인 판정은 이 모듈이 선언하고 `digest` 가 구현하는 공급 인터페이스 `StorylineStandingNow` 가 낸다
   - 생성 호출은 `llm` 의 관문으로 하고(포트 `StorylineSummarizer`), 호출마다 시도 기록(호출 수 · 토큰 합 · 연속 실패)을 남긴다
   - 지운 기사를 넣은 정리는 지운다
-  - 공개 조회(`UserStorylineSummaries`)는 저장한 정리만 낸다
+  - 공개 조회(`UserStorylineSummaries`)는 저장한 정리만 낸다. 세션 사용자가 볼 수 있는 스토리라인(공용 타임라인 · 카드)의 판정도 이 모듈이 한다(user-R143 · R144)
 - **스토리라인 구독(화면 이름 "흐름 추적")** — 사용자 스토리라인을 추적하는 현재 상태와 추가 전용 이력을 갖는다. 사용자가 누른 스토리라인은 그 사용자 스토리라인의 추적 씨앗으로 남는다. 공개 조회(`StorylineSubscriptionDirectory`)를 낸다. 처리기가 하는 일은 아래다
-  - 추적 · 해제
+  - 추적 · 해제 — 추적은 그 사용자에게 닿은 흐름만 받는다(user-R145). 받은 다이제스트 항목인지는 이 모듈이 선언하고 `digest` 가 구현하는 공급 인터페이스(`ReceivedStorylineTops`)로 묻는다
   - 추적 중인 사용자 스토리라인 목록(사용자 스토리라인마다 한 줄 · 상한 100)
   - 추적 상태
   - 추적 이력(사용자가 직접 한 추적 · 해제)
@@ -84,6 +84,7 @@
 | 요약 길이 | 다이제스트 글(개요 · 주요 뉴스 요약)의 길이 단계 — 짧게 · 보통 · 자세히. 단계의 뜻은 다이제스트의 지시가 정한다(user-R96). 주요 뉴스 요약 길이의 하한은 주요 뉴스가 되는 항목의 요약문 길이 기준이기도 하다 |
 | 구독 제안 거절 | 사용자가 구독 제안을 거절한 주제 중분류. 기록 당시 버전의 키 · 거절 때 관심 · 시각을 갖는다. 관심 신호가 아니다(user-R64) |
 | 스토리라인 구독 | 사용자 스토리라인을 추적하는 상태. 사용자 스토리라인 ID 와 추적하기 시작한 시각을 갖는다(user-R52) |
+| 볼 수 있는 스토리라인 | 세션 사용자가 공용 타임라인을 열 수 있는 스토리라인 — 그 사용자의 정리된 사용자 스토리라인이 그 스토리라인의 지금 꼭대기를 추적 대상으로 가진 것이다(user-R143). 카드는 여기에 추적 목록 · 구독 이력의 스토리라인을 더해 연다(user-R144) |
 | 정리 | 사용자 스토리라인 하나를 그 사용자의 LLM 키로 간추린 글. 사용자 스토리라인 전체의 제목 · 흐름 요약 · 최근 전개와 추적 대상 꼭대기마다의 같은 세 글이다. 정리가 있는 사용자 스토리라인만 독자 화면에 보인다(user-R68 · R73) |
 | 다이제스트가 읽는 관심 설정 | 활성 키로 푼 관심 설정을 쓰지 않고 내는 공개 조회(user-R57) |
 | 주제 구독 이력 조회 | 기간의 주제 구독 변경. 선호 이력의 주제 행을 기록 당시 버전으로 펼쳐 활성 중분류로 풀고 원인과 함께 낸다(user-R58) |
@@ -113,8 +114,9 @@
 | | `DigestScheduleDirectory`(`DigestScheduleEntry`) · `DigestModelDirectory` |
 | | `ReportScheduleDirectory`(`ReportScheduleEntry`) · `ReportModelDirectory`(`ReportModel`) |
 | | `TopicSuggestionDeclines`(`TopicSuggestionDeclineList` · `TopicSuggestionDecline`) |
-| 정리 조회 | `UserStorylineSummaries`(`UserStorylineSummaryView` · `TopSummary` · `SummaryUsage` · `UserStorylineSummaryRef`) |
-| 다른 모듈이 구현하는 공급 인터페이스(셋 다 `digest` 가 구현) | `TopicInterestNow` · `InterestSignalWindow` · `StorylineStandingNow`(`StorylineStanding`) |
+| 정리 조회 | `UserStorylineSummaries`(`UserStorylineSummaryView` · `TopSummary` · `SummaryUsage` · `UserStorylineSummaryRef` · `UserStorylineSummaryTop`) |
+| 볼 수 있는 스토리라인 조회 | `ViewableStorylines` |
+| 다른 모듈이 구현하는 공급 인터페이스(넷 다 `digest` 가 구현) | `TopicInterestNow` · `InterestSignalWindow` · `StorylineStandingNow`(`StorylineStanding`) · `ReceivedStorylineTops` |
 | 받는 쪽으로 선언한 이벤트 | `DigestFailed` · `DigestCompleted` · `ReportFailed`(`ReportFailedKind`) |
 | 두 실패 이벤트가 함께 쓰는 실패 원인 | `GenerationFailureCause` |
 
@@ -579,10 +581,11 @@ public record StorylineStanding(Set<StorylineId> followed, Set<StorylineId> kept
 
 ```java
 public interface UserStorylineSummaries {
-	int MAX_TOPS = 100;
+	int MAX_STORYLINES = 100;
 	List<UserStorylineSummaryView> shown(UserId user);
 	Optional<UserStorylineSummaryView> find(UserId user, UserStorylineId id);
-	Map<StorylineId, List<UserStorylineSummaryRef>> ofTops(UserId user, Collection<StorylineId> tops);
+	Map<StorylineId, List<UserStorylineSummaryTop>> summariesOf(UserId user, Collection<StorylineId> storylines);
+	Set<StorylineId> summarizedMembers(UserId user);
 }
 
 public record UserStorylineSummaryView(UserStorylineId id, StorylineId head, String title, String summary,
@@ -599,13 +602,16 @@ public record SummaryUsage(String provider, String model, int inputTokens, int o
 		long totalInputTokens, long totalOutputTokens) {}
 
 public record UserStorylineSummaryRef(UserStorylineId id, String title) {}
+
+public record UserStorylineSummaryTop(UserStorylineSummaryRef userStoryline, TopSummary top) {}
 ```
 
 | 메서드 · 타입 | 뜻 |
 |---|---|
 | `shown` | 그 사용자의 정리된 사용자 스토리라인 — 마지막으로 정리한 시각 내림차순, 같으면 ID 순 |
 | `find` | 그 사용자의 정리된 사용자 스토리라인 하나 — 다른 사용자의 것이거나 정리가 없으면 빈 값 |
-| `ofTops` | 꼭대기 → 그 꼭대기를 저장한 추적 대상으로 가진 정리된 사용자 스토리라인 모두(사용자 스토리라인 ID 순, 비지 않음). 갈라지기 전 꼭대기에는 그 뒤 사용자 스토리라인 여럿이 나온다. 그런 것이 없는 꼭대기는 빠지고 빈 입력이면 빈 맵이다. 서로 다른 꼭대기가 `MAX_TOPS`(100)보다 많으면 `IllegalArgumentException` |
+| `summariesOf` | 받은 스토리라인 → 그 스토리라인이 든 정리된 사용자 스토리라인 모두와 그 꼭대기의 글(사용자 스토리라인 ID 순, 비지 않음) — 볼 수 있는 스토리라인의 정본이다(user-R143). 받은 스토리라인은 꼭대기가 아니어도 되고 합쳐진 옛 ID 여도 된다. 갈라지기 전 꼭대기에는 그 뒤 사용자 스토리라인 여럿이 나온다. 그런 것이 없거나 없는 스토리라인은 빠지고 빈 입력이면 빈 맵이다. 서로 다른 스토리라인이 `MAX_STORYLINES`(100)보다 많으면 `IllegalArgumentException` |
+| `summarizedMembers` | 그 사용자가 공용 타임라인을 볼 수 있는 꼭대기의 저장 값 — 정리된 사용자 스토리라인들의 저장 추적 대상 전부(user-R146). 풀지 않은 저장 값이라 합쳐진 옛 ID · 그새 하위가 된 것이 들 수 있다. 정리가 없으면 빈 집합 |
 | `UserStorylineSummaryView.head` | 헤드 — 화면의 손잡이(추적 버튼 대상 · 관심사 히스토리 행). 저장한 헤드이고, 헤드를 저장하기 전의 개체(그 사용자의 다음 저장하는 맞추기 전까지)는 저장한 추적 대상 가운데 가장 작은 꼭대기다 — 이 대체는 이 조회 한 곳뿐이다 |
 | `UserStorylineSummaryView.title` · `summary` · `recent` | 사용자 스토리라인 전체의 제목 · 흐름 요약 · 최근 전개 |
 | `UserStorylineSummaryView.members` | 저장한 추적 대상 — 포함 나무의 꼭대기. 비지 않는다 |
@@ -614,13 +620,55 @@ public record UserStorylineSummaryRef(UserStorylineId id, String title) {}
 | `SummaryUsage.provider` · `model` · `inputTokens` · `outputTokens` | 마지막 정리의 공급자 키(다이제스트의 사용량이 내는 것과 같은 값) · 모델 ID · 입력 · 출력 토큰 |
 | `SummaryUsage.calls` · `totalInputTokens` · `totalOutputTokens` | 지금까지 공급자에 보낸 호출 수(실패한 · 버린 호출 포함)와 공급자가 토큰을 알려 준 모든 호출의 토큰 합. 금액으로 바꾸지 않는다 |
 | `UserStorylineSummaryRef` | 정리된 사용자 스토리라인을 가리키는 값 — ID 와 사용자 스토리라인 전체의 제목 |
+| `UserStorylineSummaryTop` | `summariesOf` 의 값 하나 — 정리된 사용자 스토리라인과, 받은 스토리라인의 지금 꼭대기와 그 꼭대기의 글. 글은 지금 꼭대기가 그것인 저장 추적 대상의 글이고(user-R143), 없으면 세 칸이 null 이다 |
 
 - 계약
   - 사용자를 인자로 받는 조회다 — 화면 경로에서는 세션 사용자로만 부른다([ADR-0228](../adr/0228-consumer-queries-scoped-by-a-user-argument-may-be-called-on-screen-paths-with-the-session-user.md))
   - 내는 범위는 user-R73 이 정한다. 무엇을 정리하고 지울지는 정리 실행이 정한다([ADR-0289](../adr/0289-shown-flows-are-user-storylines-with-a-summary-which-the-summary-job-creates-and-removes.md))
   - 쓰지 않고 사용자 스토리라인을 맞추지 않으며 설정 행을 잠그지 않는다 — 읽기 전용 트랜잭션 하나의 한 시점이다
 
-관련 규칙: user-R73.
+관련 규칙: user-R73 · R143.
+
+### ViewableStorylines
+
+볼 수 있는 스토리라인 — 독자 화면(`reader`)의 스토리라인 카드가 그 사용자에게 낼 카드를 가릴 때 읽는다. 구현은 `application` 의 `ViewableStorylinesService` 다.
+
+```java
+public interface ViewableStorylines {
+	Set<StorylineId> cardable(UserId user, Collection<StorylineId> storylines);
+}
+```
+
+| 메서드 | 뜻 |
+|---|---|
+| `cardable` | 받은 ID 가운데 그 사용자가 카드를 볼 수 있는 것 — `UserStorylineSummaries.summariesOf` 에 나오거나, 남는 스토리라인이 그 사용자의 추적 중인 사용자 스토리라인의 저장한 헤드이거나, 그 사용자가 직접 한 구독 이력 행의 스토리라인을 지금 푼 것과 같은 것. 없는 스토리라인은 들지 않고 빈 입력이면 빈 집합이다. 상한은 `UserStorylineSummaries.MAX_STORYLINES` 이고 넘으면 `IllegalArgumentException` |
+
+- 계약
+  - 사용자를 인자로 받는 조회다 — 화면 경로에서는 세션 사용자로만 부른다
+  - 쓰지 않고 사용자 스토리라인을 맞추지 않는다 — 읽기 전용 트랜잭션 하나다. 헤드를 저장하기 전의 개체(헤드가 비어 있음)는 헤드로 보지 않는다
+
+관련 규칙: user-R144.
+
+### ReceivedStorylineTops
+
+사용자가 받은 다이제스트 항목의 흐름 — 이 모듈이 선언하고 `digest` 가 구현한다. 흐름 추적이 그 사용자에게 닿은 흐름인지 가릴 때 부른다.
+
+```java
+public interface ReceivedStorylineTops {
+	boolean received(UserId user, StorylineId top);
+}
+```
+
+| 메서드 | 뜻 |
+|---|---|
+| `received` | 그 사용자의 날짜별로 보이는 다이제스트 항목 가운데 항목을 묶은 스토리라인(생성 때 저장한 꼭대기를 지금 꼭대기로 푼 것)이 그 꼭대기인 것이 있는가 |
+
+- 계약
+  - 이 모듈은 다이제스트를 읽지 않고 `digest` 의 타입을 쓰지 않는다
+  - 사용자를 인자로 받는다 — 추적 처리기가 세션 사용자로 부른다
+  - 쓰지 않는다
+
+관련 규칙: user-R145.
 
 ## 4. 내부 구조
 
@@ -967,7 +1015,7 @@ sequenceDiagram
 - `TagPreferences` · `ExcludedSources` · `DigestSettings` · `ModelSelection` · `DigestVolumeSettings` — 관심 설정 조회 · 저장 유스케이스 다섯(user-R85 ~ R87 · R90 · R92 · R94 · R97 · R100). 추론 강도는 `ModelSelection` 이 맡는다
 - `PreferenceFollowups` — 따라가기. 사용자 하나(`followLocked`, 정본)와 전부(`followAll`), 쓰지 않는 계산(`followed`)을 맡는다. `followed` 는 계보 표 · 옛 버전 구조를 읽어 `PreferenceFollowup` 을 부르는 정본이고, `followLocked` 와 다이제스트가 읽는 관심 설정이 함께 쓴다(user-R57 · R88 · R89)
 - `TagSetActivationListener` · `SourceDeletedListener` — `TagSetActivated` · `SourceDeleted` 리스너(들어오는 쪽). 역할 애너테이션이 없다(user-R88 · R91)
-- `StorylineSubscriptions` — 스토리라인 구독 조회 · 추적 · 해제 · 추적 상태 유스케이스(user-R67 · R102 ~ R105). 결과 `SubscribeOutcome` · `UnsubscribeOutcome`, 조회 값 `SubscriptionsView` · `SubscribedUserStoryline`. 추적 씨앗들의 상태에서 줄의 상태를 고르는 정본(`liveliest`)도 여기 있다
+- `StorylineSubscriptions` — 스토리라인 구독 조회 · 추적 · 해제 · 추적 상태 유스케이스(user-R67 · R102 ~ R105 · R145). 추적의 받은 항목 판정은 공급 인터페이스 `ReceivedStorylineTops` 로 묻는다. 결과 `SubscribeOutcome` · `UnsubscribeOutcome`, 조회 값 `SubscriptionsView` · `SubscribedUserStoryline`. 추적 씨앗들의 상태에서 줄의 상태를 고르는 정본(`liveliest`)도 여기 있다
 - `UserStorylineMaterials` — 사용자 스토리라인 맞추기의 재료와 판정(`match`, 정본). 저장 행 · 창 안의 신호 · 지금 관계를 읽어 `UserStorylineReconcile` 의 결과를 낸다. 쓰지 않는다. 조회는 한 번의 상한씩 나눠 묻는다(user-R114 · R122)
 - `UserStorylineFollowups` — 저장하는 맞추기. 사용자 하나(`followLocked`, 정본)와 합치거나 지운 스토리라인을 가진 사용자 전부(`followRetired`, 사용자 ID 순 쪽 `BATCH`)를 맡고, 저장 행 고쳐 쓰기 · 이력 · 사라진 구독 알림을 남긴다(user-R107 ~ R109)
 - `UserStorylineDirectoryService` — 공개 조회 `UserStorylineDirectory` 의 구현. 읽기 전용이다(user-R114)
@@ -978,8 +1026,9 @@ sequenceDiagram
 - `SummaryMaterials` — 정리의 재료 읽기. 추적 대상 꼭대기의 사건(`storyline` 의 타임라인, 하위 스토리라인의 사건까지)과 대표 기사(`event`)의 제목 · 요약문(`article`)을 읽는다. 사건은 첫 기사 시각이 실행의 지금 이하인 것만 싣고(user-R142), 대표 기사가 없거나 그새 지운 사건은 뺀다. 트랜잭션 없이 조회를 차례로 부른다(user-R132)
 - `DigestCompletedListener` — `DigestCompleted` 리스너(들어오는 쪽). 역할 애너테이션이 없다(user-R127)
 - `SummaryArticleRemoval` · `SummaryArticleRemovalListener` — 지운 기사 따르기와 `ArticlesRemoved` 리스너(user-R72)
-- `UserStorylineSummariesService` — 공개 조회 `UserStorylineSummaries` 의 구현. 읽기 전용이다(user-R73)
-- `CurrentStorylines` — 기록된 스토리라인 ID 를 지금 남는 스토리라인 ID 로 푸는 정본. 사용자 스토리라인 맞추기 · 소비자 조회 · 구독 이력이 함께 쓴다(user-R55 · R107 · R111)
+- `UserStorylineSummariesService` — 공개 조회 `UserStorylineSummaries` 의 구현. 읽기 전용이다. 스토리라인이 든 정리는 받은 스토리라인과 저장한 추적 대상을 `storyline` 의 꼭대기 조회(`topsOfStorylines`, `MAX_TOP_STORYLINES` 씩)로 풀어 `SummaryHolders` 로 맞춘다(user-R73 · R143)
+- `ViewableStorylinesService` — 공개 조회 `ViewableStorylines` 의 구현. 읽기 전용이다. `summariesOf` · 사용자 스토리라인 행의 헤드 · 구독 이력의 스토리라인(`CurrentStorylines` 로 푼다)을 읽어 `CardScope` 로 가린다(user-R144)
+- `CurrentStorylines` — 기록된 스토리라인 ID 를 지금 남는 스토리라인 ID 로 푸는 정본. 사용자 스토리라인 맞추기 · 소비자 조회 · 구독 이력 · 카드 범위가 함께 쓴다(user-R55 · R107 · R111 · R144)
 - `DigestInterestsDirectoryService` — 공개 조회 `DigestInterestsDirectory` 의 구현. 설정 행을 잠그지 않으므로, 설정 행 · 선호 행 · 활성 체계 · 계보를 한 스냅숏에서 읽도록 읽기 전용 `REPEATABLE_READ` 트랜잭션 하나다([ADR-0211](../adr/0211-the-digest-consumer-query-of-interest-settings-writes-nothing-and-returns-followed-preferences-with-expanded-topics.md), user-R57)
 - `UserTimezonesService` — 공개 조회 `UserTimezones` · `UserDigestSchedules` 의 구현. 계정 유무(`AccountDirectory.exists`)와 설정 행을 읽기 전용 트랜잭션 하나에서 읽는다. 설정 행이 없을 때의 일정은 `InterestDefaults.SCHEDULE` 이고 `timezoneOf` 는 그 일정의 시간대다(user-R60)
 - `DigestScheduleDirectoryService` · `DigestModelDirectoryService` — 공개 조회 `DigestScheduleDirectory` · `DigestModelDirectory` 의 구현. 읽기 전용 트랜잭션 하나(user-R123 · R124)
@@ -1025,6 +1074,8 @@ sequenceDiagram
 - `UserStorylineGroups` — 씨앗과 이어짐에서 헤드마다 묶음을 내는 정본과 헤드 판정(`headOf`). 값 `Group`(헤드 · 추적 대상 · 씨앗 꼭대기)(user-R116)
 - `UserStorylineReconcile` — 저장한 사용자 스토리라인을 묶음에 잇는 판정의 정본. 값 `Kept` · `Created` · `Lost`, 입력 `StoredUserStoryline`(user-R117)
 - `BranchUntracking` — 추적 중인 사용자 스토리라인 일부를 끌 때 함께 가진 추적 씨앗을 각자의 헤드로 바꾸는 판정의 정본(user-R104)
+- `CardScope` — 카드를 볼 수 있는 스토리라인의 정본(user-R144)
+- `SummaryHolders` — 스토리라인이 든 정리된 사용자 스토리라인과 그 꼭대기의 글을 지금 꼭대기로 맞추는 정본. 값 `HeldSummary` · `Holder`(user-R143)
 - `UserStorylineRepository` — 사용자 스토리라인과 그 칸(추적 대상 · 추적 씨앗 · 헤드 · 구독 행)의 저장, 그 스토리라인을 가진 사용자 조회(리스너 전용). 값 `UserStorylineRow`. 구현 `JdbcUserStorylines`(user-R101 · R107 · R108 · R119)
 - `StorylineSubscriptionHistoryPage` — 구독 이력 한 쪽의 행 수의 정본(user-R112)
 - `SummaryRules` — 정리의 상수와 쉬는 끝 · 본문 토큰 상한 계산의 정본. 상수의 값은 user-R130 · R131 · R133 · R140 에 있다
@@ -1037,7 +1088,7 @@ sequenceDiagram
 - `StorylineSummary` · `SummaryText` — 저장하는 정리(§6 의 `user_storyline_summaries` · `user_storyline_top_summaries` · `user_storyline_summary_events`)와 글 한 벌. 글 없는 꼭대기의 자리는 `SummaryText.NONE` 이다(user-R135)
 - `SummaryAttempt` — 시도 기록(user-R138)
 - `StorylineSummaryRepository` — 정리 · 꼭대기마다의 글 · 넣은 사건 · 시도 기록 저장. 고쳐 쓰기는 읽은 `version` 을 견준다. 구현 `JdbcStorylineSummaryRepository`(user-R72 · R135 · R138)
-- `StorylineSubscriptionRepository` — 구독 이력 저장 · 기간 이력 · 사용자 이력 쪽. 값 `SubscriptionChange` · `StoredSubscriptionChange` · `UserSubscriptionChange` · `SubscriptionChangeCursor`. 구현 `JdbcStorylineSubscriptions`(user-R55 · R101 · R107 · R111)
+- `StorylineSubscriptionRepository` — 구독 이력 저장 · 기간 이력 · 사용자 이력 쪽 · 사용자가 직접 한 행의 스토리라인 ID(카드 범위). 값 `SubscriptionChange` · `StoredSubscriptionChange` · `UserSubscriptionChange` · `SubscriptionChangeCursor`. 구현 `JdbcStorylineSubscriptions`(user-R55 · R101 · R107 · R111)
 - 그 밖의 값: `Notice`(알림 하나의 읽기 값) · `SeenNotice`(화면이 받은 알림의 판)
 
 ### 나가는 쪽
@@ -1292,7 +1343,7 @@ public interface SummaryJobQueue {
 
 규칙은 아래와 같다.
 
-- **user-R52** — 추적 · 해제와 추적 목록 조회를 정한다. 하위 규칙: user-R101 ~ R106
+- **user-R52** — 추적 · 해제와 추적 목록 조회를 정한다. 하위 규칙: user-R101 ~ R106 · user-R145
 - **user-R53** — 저장하는 맞추기의 정본과 그 계기를 정한다. 하위 규칙: user-R107 · user-R108
 - **user-R54** — 사라진 구독 알림과 알림함의 제목을 정한다. 하위 규칙: user-R109 · user-R110
 - **user-R55** — 소비자 조회(`StorylineSubscriptionDirectory`): 지금 추적 씨앗은 추적 중인 사용자 스토리라인의 추적 씨앗을 여럿 찾기로 풀어 남는 스토리라인 ID 로 낸다(같은 것은 하나, 사라진 것은 뺌, ID 순). 기간의 변경은 이력 행마다 기록된 ID 와 그 ID 를 지금 푼 ID(지워졌으면 없음) · 원인 · 시각을 시작 포함 · 끝 제외 구간으로 낸다
@@ -1305,7 +1356,7 @@ public interface SummaryJobQueue {
   - 이력은 추적 씨앗과 일대일이다. 지금 추적 씨앗은 이력을 차례로 재생한 집합이다
   - 관심 신호는 원인이 `USER` 인 행만이다
 - **user-R102** — 조회 · 추적 · 해제 · 추적 상태(user-R67)는 한 트랜잭션에서 user-R85 ① ~ ③(설정 행 만들기 · 잠금 · 태그 따라가기) 뒤 사용자 스토리라인을 맞춘다(user-R107)
-- **user-R103** — 추적: 받은 ID 를 `storyline` 의 여럿 찾기로 풀어 남는 스토리라인과 그 포함 나무의 꼭대기를 얻는다. 없는 스토리라인이면 `UNKNOWN_STORYLINE` 이다
+- **user-R103** — 추적: 받은 ID 를 `storyline` 의 여럿 찾기로 풀어 남는 스토리라인과 그 포함 나무의 꼭대기를 얻는다. 없는 스토리라인이거나 그 사용자에게 닿지 않은 흐름(user-R145)이면 `UNKNOWN_STORYLINE` 이다
   - 추적은 그 꼭대기를 추적 대상으로 가진 사용자 스토리라인 모두에 한다. 갈라지기 전 꼭대기를 누르면 그 뒤 사용자 스토리라인 모두다
   - 그런 사용자 스토리라인이 모두 추적 중이고 남는 스토리라인이 모두의 추적 씨앗이면, 바꾸지 않고 이력도 없이 `ALREADY_SUBSCRIBED` 다
   - 새로 추적 중이 될 사용자 스토리라인은 그 꼭대기를 추적 대상으로 가진 것 가운데 추적 중이 아닌 것이다. 그 꼭대기를 추적 대상으로 가진 사용자 스토리라인이 없으면 그 꼭대기 하나로 만들 것 하나다. 그것이 있고 그 수를 지금 추적 중인 수에 더하면 상한 100(측정 전)을 넘을 때 `LIMIT_REACHED` 다. 상한의 정본은 `StorylineSubscriptionLimit.MAX` 다
@@ -1356,6 +1407,9 @@ public interface SummaryJobQueue {
   - 커서 두 값은 함께 오거나 함께 없다. 하나만 오거나 시각(ISO-8601) · 행 ID(1 이상)를 읽을 수 없으면 400 이다
   - 한 쪽의 수는 카드 처리기 한 번의 상한(`StorylineDirectory.MAX_PAGE_SIZE`, reader-R6) 이하다. 화면이 카드를 묻는 방식은 [web-R14](web.md#사건-흐름)이다
 - **user-R113** — 추적 이력은 읽기 전용 트랜잭션 하나에서 읽고 쓰지 않는다. 설정 행을 잠그지 않고 사용자 스토리라인을 맞추지 않는다. 소비자 조회(user-R55)를 거치지 않는다([ADR-0244](../adr/0244-the-storyline-subscription-history-handler-is-opened-by-user-without-a-key-and-reads-recent-pages-in-the-module.md))
+- **user-R145** — 추적은 그 사용자에게 닿은 흐름만 받는다 — 누른 스토리라인의 꼭대기를 추적 대상으로 가진 그 사용자의 사용자 스토리라인(맞춘 뒤, user-R102)이 있거나, `ReceivedStorylineTops.received` 가 그 꼭대기를 받은 다이제스트 항목의 것이라고 답할 때다. 아니면 바꾸지 않고 이력도 없이 `UNKNOWN_STORYLINE` 이다. 그 까닭은 [ADR-0356](../adr/0356-flow-tracking-accepts-only-flows-that-reached-the-user.md)에 있다
+  - 받은 항목은 덮이지 않은 날짜별로 보이는 다이제스트의 항목이고, 생성 때 저장한 꼭대기를 지금 꼭대기로 풀어 견준다(digest-R245)
+  - 화면의 추적 버튼 자리(다이제스트 항목 · 사건 흐름 탭 · 개인 흐름 화면)는 모두 이 범위다
 
 ### 사용자 스토리라인
 
@@ -1498,9 +1552,9 @@ public interface SummaryJobQueue {
   - 여러 사용자에 걸치므로 백그라운드 전용이다
   - 다음 정리 실행이 남은 사건으로 처음부터 다시 만든다
   - 다시 처리해도 결과가 같다
-- **user-R73** — 정리 조회(`UserStorylineSummaries`)는 정리가 있는 사용자 스토리라인만 낸다
+- **user-R73** — 정리 조회(`UserStorylineSummaries`)는 정리가 있는 사용자 스토리라인만 낸다. 하위 규칙: user-R143 · user-R144 · user-R146
   - 추적 대상의 정본은 저장한 추적 대상(`user_storyline_members`)이다. 꼭대기마다의 글은 그 꼭대기만 낸다. 정리 때의 꼭대기가 추적 대상에서 빠졌으면 그 글은 내지 않고, 정리 뒤에 든 꼭대기는 글 없이 낸다
-  - `ofTops` 도 저장한 추적 대상으로 찾고, 한 꼭대기를 가진 정리된 사용자 스토리라인을 모두 사용자 스토리라인 ID 순으로 낸다
+  - 스토리라인이 든 정리(`summariesOf`)는 user-R143 이 정한다
   - 손잡이(`head`)는 저장한 헤드이고, 헤드를 저장하기 전의 개체는 저장한 추적 대상 가운데 가장 작은 꼭대기다
   - 사용량은 정리 행의 마지막 호출과 시도 기록의 합이다
   - 쓰지 않고 맞추지 않는다. 보이는 사용자 스토리라인은 길어야 다음 정리 실행까지 묵는다
@@ -1561,6 +1615,14 @@ public interface SummaryJobQueue {
   - 실제 시간에서는 첫 기사 시각이 1시간 안의 미래인 사건만 그 시각이 지난 뒤의 실행으로 미뤄진다(발행 시각 해석, [source Spec](source.md#5-규칙과-불변식) source-R40)
   - 사건의 대표 기사와 스토리라인 구조(소속 · 관계 · 사용자 스토리라인 묶음)는 시각으로 자르지 않는다
 
+- **user-R143** — 스토리라인이 든 정리(`summariesOf`, 정본 `SummaryHolders`): 받은 스토리라인과 그 사용자의 정리된 사용자 스토리라인들이 저장한 추적 대상을 모두 `storyline` 의 포함 나무 꼭대기(`topsOfStorylines` — 합쳐졌으면 남는 쪽의 꼭대기)로 풀고, 꼭대기가 같은 것끼리 맞춘다. 이 값이 비지 않는 스토리라인이 세션 사용자가 볼 수 있는 스토리라인이다(reader-R69). 그 까닭은 [ADR-0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md)에 있다
+  - 저장한 꼭대기가 그 뒤 합쳐졌거나 새 상위 아래로 들었어도 맞추기를 기다리지 않고 맞는다. 포함이 사라져 하위였던 스토리라인이 제 꼭대기가 된 경우는 다음 맞추기까지 맞지 않는다
+  - 값은 사용자 스토리라인 ID 순이다. 꼭대기의 글은 지금 꼭대기가 그것인 저장 추적 대상 가운데 글이 있는 것에서, 그 꼭대기와 같은 ID 의 글, 없으면 ID 가 가장 작은 것의 글이다. 그것도 없으면 글이 없다
+  - 다이제스트 항목 · 변화 리포트 · 공용 타임라인 · 카드 · 개인 흐름 화면의 흐름 밖 갈래가 이 조회 하나를 쓴다
+- **user-R144** — 카드를 볼 수 있는 스토리라인(`cardable`, 정본 `CardScope`): 받은 ID 가운데, user-R143 의 값이 비지 않거나, 남는 스토리라인이 그 사용자의 추적 중인 사용자 스토리라인의 저장한 헤드이거나, 그 사용자가 직접 한 구독 이력 행(원인 `USER`)의 스토리라인을 지금 푼 것과 같은 것이다. 추적 목록 · 이력의 제목이 카드로 붙기 때문이다. 그 까닭은 [ADR-0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md)에 있다
+  - 받은 ID 와 이력의 스토리라인은 `CurrentStorylines` 로 남는 쪽으로 푼다. 지워진 것은 들지 않는다
+- **user-R146** — 볼 수 있는 꼭대기의 저장 값(`summarizedMembers`): 그 사용자의 정리된 사용자 스토리라인들이 저장한 추적 대상 전부다 — user-R143 이 맞추는 것과 같은 저장 행이라, `storyline` 이 지금 꼭대기로 풀면 user-R143 의 값이 비지 않는 꼭대기 전부와 같다. 독자의 공용 타임라인이 볼 수 없는 꼭대기를 건너 앞 · 이어진 흐름을 이을 때 멈출 꼭대기로 넘긴다(reader-R23). 그 까닭은 [ADR-0360](../adr/0360-the-public-timeline-shows-only-tops-and-links-past-tops-the-user-cannot-view-to-the-nearest-viewable-ones.md)에 있다
+  - 풀지 않는다 — 푸는 일은 넘겨받는 `storyline` 의 걸음(storyline-R146)이 한다
 ### 폐지한 규칙
 
 계정 · 인증 · 보안의 규칙은 [account Spec §5](account.md#5-규칙과-불변식)에 있다. 아래 규칙은 그쪽 규칙으로 대체해 폐지했다.
@@ -1714,3 +1776,6 @@ public interface SummaryJobQueue {
 | [0324](../adr/0324-report-failures-become-notices-through-an-event-declared-by-the-receiving-user-module-like-digest-failures.md) | 리포트 실패는 받는 쪽 user 가 선언한 이벤트로 다이제스트와 같은 꼴의 알림이 되고, 실패 원인 타입을 함께 쓴다 |
 | [0326](../adr/0326-development-names-call-a-shared-storyline-storyline-a-user-storyline-user-storyline-and-a-judgement-candidate-of-unknown-kind-candidate.md) | 개발 이름은 공유 스토리라인을 `Storyline`, 사용자 스토리라인을 `UserStoryline` 으로 부르고, 종류를 모르는 판정 후보는 `Candidate` 로 부른다 |
 | [0327](../adr/0327-summary-materials-take-only-events-that-started-by-the-runs-now.md) | 정리 재료는 실행의 지금까지 첫 기사가 난 사건만 싣고, 사건의 대표 기사와 스토리라인 구조는 자르지 않는다 |
+| [0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md) | 공용 타임라인은 그 사용자의 정리된 흐름에 든 스토리라인만 열리고, 카드는 추적 목록 · 이력의 스토리라인까지 연다 |
+| [0356](../adr/0356-flow-tracking-accepts-only-flows-that-reached-the-user.md) | 흐름 추적은 그 사용자에게 닿은 흐름만 받는다 |
+| [0360](../adr/0360-the-public-timeline-shows-only-tops-and-links-past-tops-the-user-cannot-view-to-the-nearest-viewable-ones.md) | 공용 타임라인은 꼭대기만 보이고, 앞 · 이어진 흐름은 볼 수 없는 꼭대기를 건너 처음 닿는 볼 수 있는 꼭대기를 잇는다 |

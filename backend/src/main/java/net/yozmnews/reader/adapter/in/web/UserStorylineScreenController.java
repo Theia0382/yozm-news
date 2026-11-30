@@ -1,8 +1,12 @@
 package net.yozmnews.reader.adapter.in.web;
 
 import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -16,6 +20,7 @@ import net.yozmnews.platform.WebRole;
 import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.storyline.StorylineView;
+import net.yozmnews.storyline.TopLinks;
 import net.yozmnews.user.UserStorylineId;
 import net.yozmnews.user.UserStorylineSummaries;
 import net.yozmnews.user.UserStorylineSummaryView;
@@ -46,11 +51,14 @@ class UserStorylineScreenController {
 
 	private final DigestDirectory digests;
 
+	private final UserStorylineRefs refs;
+
 	UserStorylineScreenController(UserStorylineSummaries summaries, StorylineDirectory storylines,
 			DigestDirectory digests) {
 		this.summaries = Objects.requireNonNull(summaries, "summaries");
 		this.storylines = Objects.requireNonNull(storylines, "storylines");
 		this.digests = Objects.requireNonNull(digests, "digests");
+		this.refs = new UserStorylineRefs(summaries);
 	}
 
 	@GetMapping("/api/user-storylines")
@@ -68,8 +76,20 @@ class UserStorylineScreenController {
 	UserStorylineResponses.DetailResponse userStoryline(UserId user,
 			@Parameter(description = "사용자 스토리라인 ID") @PathVariable long id) {
 		UserStorylineSummaryView view = find(user, id);
-		Map<StorylineId, StorylineView> tops = this.storylines.findAll(view.members());
-		return UserStorylineResponses.DetailResponse.of(view, tops);
+		List<StorylineId> members = view.members().stream().sorted(Comparator.comparingLong(StorylineId::value)).toList();
+		Map<StorylineId, StorylineView> tops = this.storylines.findAll(members);
+		Map<StorylineId, TopLinks> links = topLinksOf(members);
+		// 흐름 밖 뒤 꼭대기 — 그 꼭대기가 든 그 사용자의 다른 정리된 흐름을 맞붙인다
+		Set<StorylineId> inFlow = UserStorylineResponses.inFlow(links);
+		List<StorylineId> outside = links.values()
+			.stream()
+			.flatMap(link -> link.next().stream())
+			.filter(after -> !inFlow.contains(after))
+			.distinct()
+			.sorted(Comparator.comparingLong(StorylineId::value))
+			.toList();
+		return UserStorylineResponses.DetailResponse.of(view, tops, links,
+				outside.isEmpty() ? Map.of() : this.refs.of(user, outside));
 	}
 
 	@GetMapping("/api/user-storylines/{id}/items")
@@ -90,6 +110,16 @@ class UserStorylineScreenController {
 		UserStorylineSummaryView view = find(user, id);
 		return UserStorylineResponses.ItemsResponse
 			.of(this.digests.itemsOfStorylines(user, view.members(), before, ITEMS_PAGE_SIZE));
+	}
+
+	/** 저장한 추적 대상마다 그 꼭대기의 한 걸음 고리 — {@link StorylineDirectory#MAX_TOP_STORYLINES} 씩 묻는다 */
+	private Map<StorylineId, TopLinks> topLinksOf(List<StorylineId> members) {
+		Map<StorylineId, TopLinks> links = new HashMap<>();
+		for (int from = 0; from < members.size(); from += StorylineDirectory.MAX_TOP_STORYLINES) {
+			links.putAll(this.storylines
+				.topLinksOf(members.subList(from, Math.min(members.size(), from + StorylineDirectory.MAX_TOP_STORYLINES))));
+		}
+		return links;
 	}
 
 	private UserStorylineSummaryView find(UserId user, long id) {

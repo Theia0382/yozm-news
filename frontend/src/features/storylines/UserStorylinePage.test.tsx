@@ -43,6 +43,8 @@ describe("UserStorylinePage", () => {
       screen.getByRole("link", { name: "사건 타임라인 보기" }),
     ).toHaveAttribute("href", "/storylines/103");
     expect(screen.queryByRole("list", { name: "이 흐름의 갈래" })).toBeNull();
+    // 갈래 하나에 흐름 밖 갈래도 없으면 그림을 그리지 않는다
+    expect(screen.queryByRole("figure", { name: "흐름 그림" })).toBeNull();
     expect(
       screen.getByRole("link", { name: "사건 흐름 목록" }),
     ).toHaveAttribute("href", "/storylines");
@@ -60,6 +62,8 @@ describe("UserStorylinePage", () => {
                 title: "정원 확대 발표",
                 summary: "정부가 확대 규모를 내놓았다.",
                 recent: "대학별 배정이 나왔다.",
+                descendants: 0,
+                next: [],
               },
               {
                 storylineId: 207,
@@ -67,6 +71,8 @@ describe("UserStorylinePage", () => {
                 title: null,
                 summary: null,
                 recent: null,
+                descendants: 0,
+                next: [],
               },
             ],
           }),
@@ -98,6 +104,99 @@ describe("UserStorylinePage", () => {
     expect(
       within(unwritten!).getByRole("link", { name: "사건 타임라인 보기" }),
     ).toHaveAttribute("href", "/storylines/207");
+  });
+
+  it("갈래와 그 사이 이어짐 · 하위 수 · 갈라진 다른 갈래를 그림으로 보이고 상자는 타임라인 · 다른 흐름 화면으로 간다", async () => {
+    renderRoutes(ROUTES, "/user-storylines/3", {
+      "GET /api/user-storylines/3": () =>
+        json(
+          userDetail(3, {
+            tops: [
+              {
+                storylineId: 101,
+                state: "QUIET",
+                title: "법안 발의",
+                summary: null,
+                recent: null,
+                descendants: 0,
+                next: [
+                  { storylineId: 102, inFlow: true, userStorylines: [] },
+                  {
+                    storylineId: 301,
+                    inFlow: false,
+                    userStorylines: [{ id: 8, title: "헌법 소원 공방" }],
+                  },
+                  { storylineId: 302, inFlow: false, userStorylines: [] },
+                ],
+              },
+              {
+                storylineId: 102,
+                state: "ACTIVE",
+                title: null,
+                summary: null,
+                recent: null,
+                descendants: 2,
+                next: [],
+              },
+            ],
+          }),
+        ),
+      "GET /api/user-storylines/3/items": NO_ITEMS,
+      "GET /api/storyline-subscriptions/states": UNTRACKED,
+    });
+
+    const figure = await screen.findByRole("figure", { name: "흐름 그림" });
+    // 순환이 없으면 왼쪽 여백 없이 0 에서 시작한다
+    expect(figure.querySelector("svg")!.getAttribute("viewBox")).toMatch(
+      /^0 0 /,
+    );
+    const boxes = Array.from(figure.querySelectorAll("[data-flow-box='top']"));
+    expect(boxes).toHaveLength(2);
+    // 앞 흐름이 위 상자 — 갈라지기 전 흐름 표시, 상자는 그 타임라인으로
+    expect(
+      within(boxes[0] as HTMLElement).getByRole("link", { name: "법안 발의" }),
+    ).toHaveAttribute("href", "/storylines/101");
+    expect(boxes[0]).toHaveTextContent("잠잠");
+    expect(boxes[0]).toHaveTextContent("갈라지기 전 흐름");
+    expect(boxes[0]).not.toHaveTextContent("하위");
+    // 글 없는 갈래는 대체 제목, 하위 수를 보인다
+    expect(
+      within(boxes[1] as HTMLElement).getByRole("link", {
+        name: "아직 정리되지 않은 갈래",
+      }),
+    ).toHaveAttribute("href", "/storylines/102");
+    expect(boxes[1]).toHaveTextContent("진행 · 하위 2");
+    expect(boxes[1]).not.toHaveTextContent("갈라지기 전 흐름");
+    // 갈라진 다른 갈래 — 정리된 흐름은 개인 흐름 화면 링크, 정리 없는 갈래는 수만
+    const branches = within(figure).getByRole("list", { name: "다른 갈래" });
+    expect(
+      within(branches).getByRole("link", { name: "헌법 소원 공방" }),
+    ).toHaveAttribute("href", "/user-storylines/8");
+    expect(branches).toHaveTextContent("다른 갈래 1개");
+  });
+
+  it("꼭대기 사이 이어짐이 순환하면 돌아가는 고리 자리를 그림 왼쪽에 둔다", async () => {
+    const cycling = (storylineId: number, after: number) => ({
+      storylineId,
+      state: "ACTIVE" as const,
+      title: `갈래 ${storylineId}`,
+      summary: null,
+      recent: null,
+      descendants: 0,
+      next: [{ storylineId: after, inFlow: true, userStorylines: [] }],
+    });
+    renderRoutes(ROUTES, "/user-storylines/3", {
+      "GET /api/user-storylines/3": () =>
+        json(userDetail(3, { tops: [cycling(101, 102), cycling(102, 101)] })),
+      "GET /api/user-storylines/3/items": NO_ITEMS,
+      "GET /api/storyline-subscriptions/states": UNTRACKED,
+    });
+
+    const figure = await screen.findByRole("figure", { name: "흐름 그림" });
+    // 순환 고리는 상자 왼쪽 바깥으로 돌아가므로 그 자리만큼 왼쪽에서 시작한다(대조는 위 시험의 0 시작)
+    expect(figure.querySelector("svg")!.getAttribute("viewBox")).toMatch(
+      /^-28 0 /,
+    );
   });
 
   it("지난 다이제스트 항목을 날짜 화면 링크와 함께 보이고, 더 보기는 받은 커서 두 값을 그대로 넘긴다", async () => {
@@ -231,7 +330,7 @@ describe("UserStorylinePage", () => {
     });
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "없는 흐름입니다.",
+      "찾을 수 없는 흐름입니다.",
     );
     expect(
       server.requests.filter((r) => r.path.endsWith("/items")),
@@ -242,7 +341,7 @@ describe("UserStorylinePage", () => {
     const { server } = renderRoutes(ROUTES, "/user-storylines/abc", {});
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "없는 흐름입니다.",
+      "찾을 수 없는 흐름입니다.",
     );
     expect(server.requests).toHaveLength(0);
   });

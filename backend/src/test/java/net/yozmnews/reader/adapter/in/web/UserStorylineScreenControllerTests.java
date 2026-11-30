@@ -1,5 +1,6 @@
 package net.yozmnews.reader.adapter.in.web;
 
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -169,6 +170,50 @@ class UserStorylineScreenControllerTests {
 			.andExpect(content().json("""
 					{"usage": {"provider": "anthropic", "model": "claude-sonnet-5-5", "inputTokens": 1200,
 					           "outputTokens": 300, "calls": 2, "totalInputTokens": 1500, "totalOutputTokens": 340}}"""));
+	}
+
+	/**
+	 * 그림 재료 — 꼭대기마다 하위 수와 바로 뒤 꼭대기. 뒤 꼭대기가 이 흐름 밖이면 갈라진 다른 갈래이고, 그 갈래가 그 사용자의 다른 정리된 흐름이면
+	 * 그 흐름을 싣는다(이 흐름은 싣지 않는다).
+	 */
+	@Test
+	void eachTopCarriesItsTreeSizeAndTheNextTopsInsideAndOutsideTheFlow() throws Exception {
+		long user = this.reader.id().value();
+		// 이 흐름: seed → middle → head. seed 는 갈라지기 전 꼭대기 — sibling(다른 정리된 흐름의 헤드) · stray(정리 없음)로도 이어진다
+		long seed = UserStorylineFixtures.storyline(this.jdbc, AT);
+		long middle = UserStorylineFixtures.storyline(this.jdbc, AT);
+		long head = UserStorylineFixtures.storyline(this.jdbc, AT);
+		long sibling = UserStorylineFixtures.storyline(this.jdbc, AT);
+		long stray = UserStorylineFixtures.storyline(this.jdbc, AT);
+		long child = UserStorylineFixtures.storyline(this.jdbc, AT);
+		long grandchild = UserStorylineFixtures.storyline(this.jdbc, AT);
+		UserStorylineFixtures.follows(this.jdbc, seed, middle);
+		UserStorylineFixtures.follows(this.jdbc, middle, head);
+		UserStorylineFixtures.follows(this.jdbc, seed, sibling);
+		UserStorylineFixtures.follows(this.jdbc, seed, stray);
+		// middle 의 나무 — 하위 둘(손자 포함). 하위에서 나간 이어짐도 꼭대기 middle 의 고리다
+		UserStorylineFixtures.contains(this.jdbc, middle, child);
+		UserStorylineFixtures.contains(this.jdbc, child, grandchild);
+		UserStorylineFixtures.follows(this.jdbc, child, head);
+		long id = this.rows.userStoryline(user, seed, middle, head);
+		this.rows.summarize(id, "이 흐름", AT);
+		long other = this.rows.userStoryline(user, seed, sibling);
+		this.rows.summarize(other, "다른 갈래", AT);
+
+		this.mockMvc.perform(get("/api/user-storylines/{id}", id).with(this.reader))
+			.andExpect(status().isOk())
+			.andExpect(content().json("""
+					{"tops":[
+					  {"storylineId":%d,"descendants":0,"next":[
+					    {"storylineId":%d,"inFlow":true,"userStorylines":[]},
+					    {"storylineId":%d,"inFlow":false,"userStorylines":[{"id":%d,"title":"다른 갈래 제목"}]},
+					    {"storylineId":%d,"inFlow":false,"userStorylines":[]}]},
+					  {"storylineId":%d,"descendants":2,"next":[{"storylineId":%d,"inFlow":true,"userStorylines":[]}]},
+					  {"storylineId":%d,"descendants":0,"next":[]}]}
+					""".formatted(seed, middle, sibling, other, stray, middle, head, head), JsonCompareMode.LENIENT))
+			// LENIENT 는 배열 순서를 보지 않는다 — 뒤 꼭대기는 스토리라인 ID 순이다
+			.andExpect(jsonPath("$.tops[0].next[*].storylineId")
+				.value(contains(Math.toIntExact(middle), Math.toIntExact(sibling), Math.toIntExact(stray))));
 	}
 
 	@Test

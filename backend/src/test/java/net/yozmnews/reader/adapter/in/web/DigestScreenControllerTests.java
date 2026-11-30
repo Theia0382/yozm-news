@@ -269,6 +269,49 @@ class DigestScreenControllerTests {
 		}
 	}
 
+	/**
+	 * 정리된 사용자 스토리라인이 저장한 꼭대기가 그 뒤 새 상위 아래로 들어도(저장 행을 맞추기 전) 항목은 그 흐름의 제목을 단다 — 견주기는 저장한
+	 * 꼭대기를 지금 꼭대기로 푼 값으로 한다(user-R143). 맞추기를 거치지 않게 저장 행을 직접 넣고 처리기만 부른다.
+	 */
+	@Test
+	void anItemCarriesTheSummarizedFlowWhoseStoredTopMovedUnderTheItemsTop() throws Exception {
+		long user = this.reader.id().value();
+		Instant at = Instant.parse("2026-11-05T00:00:00Z");
+		long stored = UserStorylineFixtures.storyline(this.jdbc, at);
+		long parent = UserStorylineFixtures.storyline(this.jdbc, at);
+		long other = UserStorylineFixtures.storyline(this.jdbc, at);
+		long ready = this.rows.digest(user, "2026-11-05", "READY", 100, 20, null);
+		this.rows.section(ready, "OVERVIEW", 0, null, "오늘의 흐름");
+		long[] items = { this.rows.section(ready, "TOP_STORY", 1, "새 상위의 항목", "요약"),
+				this.rows.section(ready, "HEADLINE", 2, "다른 흐름의 항목", null) };
+		for (int i = 0; i < items.length; i++) {
+			this.rows.sectionEvent(items[i], 0, 80 + i, "SUBSCRIBED");
+		}
+		this.jdbc.sql("update digest_sections set storyline_id = :storyline where id = :id")
+			.param("storyline", parent)
+			.param("id", items[0])
+			.update();
+		this.jdbc.sql("update digest_sections set storyline_id = :storyline where id = :id")
+			.param("storyline", other)
+			.param("id", items[1])
+			.update();
+		UserStorylineSummaryRows summaries = new UserStorylineSummaryRows(this.jdbc);
+		long userStoryline = summaries.userStoryline(user, stored);
+		summaries.summarize(userStoryline, "옮겨 간 흐름", at);
+		// 정리 뒤에 저장한 꼭대기 stored 가 parent 아래로 들었다 — 저장 행은 stored 그대로다
+		UserStorylineFixtures.contains(this.jdbc, parent, stored);
+
+		this.mockMvc.perform(get("/api/digests/2026-11-05").with(this.reader))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.shown.sections[1].storylineId").value(parent))
+			.andExpect(jsonPath("$.shown.sections[1].userStorylines.length()").value(1))
+			.andExpect(jsonPath("$.shown.sections[1].userStorylines[0].id").value(userStoryline))
+			.andExpect(jsonPath("$.shown.sections[1].userStorylines[0].title").value("옮겨 간 흐름 제목"))
+			// 대조 — 무관한 흐름의 항목에는 붙지 않는다
+			.andExpect(jsonPath("$.shown.sections[2].storylineId").value(other))
+			.andExpect(jsonPath("$.shown.sections[2].userStorylines").isEmpty());
+	}
+
 	@Test
 	void theStatusCarriesTheTimezoneAndTheUnresolvedFailureUntilACoveringRow() throws Exception {
 		long user = this.reader.id().value();
