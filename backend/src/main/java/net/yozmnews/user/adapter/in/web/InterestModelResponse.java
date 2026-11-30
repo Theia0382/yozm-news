@@ -6,8 +6,8 @@ import net.yozmnews.llm.LlmModel;
 import net.yozmnews.llm.Provider;
 import net.yozmnews.llm.ReasoningEffort;
 import net.yozmnews.user.application.ModelSelection.ModelView;
-import net.yozmnews.user.domain.interest.ModelReason;
-import net.yozmnews.user.domain.interest.ModelRef;
+import net.yozmnews.user.domain.settings.ModelReason;
+import net.yozmnews.user.domain.settings.ModelRef;
 import org.jspecify.annotations.Nullable;
 
 /**

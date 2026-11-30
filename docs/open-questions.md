@@ -61,14 +61,14 @@
 - **9번 후보 수 · 토큰 예산과 후보 선별의 상수**
   - 최대 후보 수의 사용자 설정은 단계 20 · 40 · 60, 직접 입력 10 ~ 100, 기본 40 이다
   - 모델별 입력 토큰 예산은 기본 파일 모델마다 120,000 이다([llm Spec](specs/llm.md#공급자와-허용-모델-목록) llm-R4 · [ADR-0272](adr/0272-the-input-token-budget-is-a-safety-ceiling-and-the-maximum-candidate-steps-set-the-digest-volume.md))
-  - 토큰 어림의 상수는 측정 전 값이다([digest Spec](specs/digest.md#후보-선별) digest-R15 ~ R22 · R44 · R45)
+  - 토큰 어림의 상수는 측정 전 값이다([digest Spec](specs/digest.md#후보-선별) digest-R15 ~ R22 · tag-R199 · digest-R45)
     - 코드 포인트 × 1.0
     - 기사 줄 80
     - 사건 몫 40
     - 지시 6,000. 지시 · 주요 뉴스 칸이 가득 찬 출력 스키마 · 다시 묻는 진단의 몫이고, 시험으로 잰 가장 긴 경우는 5,100 이다
     - 프로필 태그 20
     - 사용자 구획 고정 틀 200
-  - 후보 선별의 다른 상수도 측정 전 값이다([digest Spec](specs/digest.md#후보-선별) digest-R15 ~ R22 · R44 · R45)
+  - 후보 선별의 다른 상수도 측정 전 값이다([digest Spec](specs/digest.md#후보-선별) digest-R15 ~ R22 · tag-R199 · digest-R45)
     - 발행 시각 하한 24시간
     - `low_confidence` 가중치 0.7
     - 사건의 주제 · 지역을 정하는 몫의 문턱 0.5

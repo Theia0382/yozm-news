@@ -9,8 +9,8 @@ import net.yozmnews.platform.UserId;
 import net.yozmnews.user.DigestScheduleEntry;
 import net.yozmnews.user.UserDigestSchedules;
 import net.yozmnews.user.UserTimezones;
-import net.yozmnews.user.domain.interest.InterestDefaults;
-import net.yozmnews.user.domain.interest.InterestSettingsRepository;
+import net.yozmnews.user.domain.settings.InterestDefaults;
+import net.yozmnews.user.domain.settings.InterestSettingsRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

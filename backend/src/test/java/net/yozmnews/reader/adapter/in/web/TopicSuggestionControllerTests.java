@@ -29,7 +29,7 @@ import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * 독자 화면의 구독 제안 — 응답 모양(태그 체계 버전 ID · 중분류 키 · 이름 · 대분류 이름), 제안이 없으면 빈 목록. 제안의 판정은 digest 의 시험이
+ * 독자 화면의 구독 제안 — 응답 모양(태그 체계 버전 ID · 중분류 키 · 이름 · 대분류 이름), 제안이 없으면 빈 목록. 제안의 판정은 user 의 시험이
  * 고정한다.
  * <p>
  * 실제 PostgreSQL 위에서 행을 SQL 로 넣고, 시각은 지금에서 거슬러 정한다. 로그인 도우미가 만든 사용자는 설정 행이 없어 계정을 만들 때의 값 — 구독한

@@ -1,19 +1,15 @@
 package net.yozmnews.digest.domain.selection;
 
-import java.util.Collection;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
 import net.yozmnews.event.EventId;
-import net.yozmnews.tag.TopicStatus;
+import net.yozmnews.tag.ArticleGroupFacts;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 사건 하나의 공유 값 — 평가 있는 소속 기사 전부로 센다. 사용자와 무관하고 저장하지 않는다 — 정본 · docs/specs/digest.md §5 · digest-R44.
- * <p>
- * 주제 중분류 · 지역은 {@link EventShares} 의 몫 규칙, 중요도는 소속 기사 중요도의 최대, {@code low_confidence} 는 소속 기사가 모두
- * {@link TopicStatus#LOW_CONFIDENCE} 인가다. 키는 모두 활성 태그 체계 버전의 키다.
+ * 사건 하나의 공유 값 — 사건의 평가 있는 소속 기사를 한 묶음으로 센 {@code tag} 의 {@link ArticleGroupFacts} 에 사건을 붙인 것이다. 사용자와
+ * 무관하고 저장하지 않는다. 규칙(몫 · 최대 · {@code low_confidence})의 정본은 {@code tag} 다 — docs/specs/tag.md §5 · tag-R199.
  *
  * @param id 사건
  * @param subtopics 사건의 주제 중분류 — 비어 있을 수 있다
@@ -30,26 +26,10 @@ public record EventFacts(EventId id, Set<String> subtopics, Set<String> regions,
 		regions = Set.copyOf(Objects.requireNonNull(regions, "regions"));
 	}
 
-	/**
-	 * @param members 그 사건의 평가 있는 소속 기사 — 활성 키로 푼 평가
-	 * @throws IllegalArgumentException {@code members} 가 비었을 때 — 평가 있는 소속 기사가 없는 사건은 값이 없다
-	 */
-	public static EventFacts of(EventId id, Collection<ActiveEvaluation> members) {
-		Objects.requireNonNull(id, "id");
-		Objects.requireNonNull(members, "members");
-		if (members.isEmpty()) {
-			throw new IllegalArgumentException("평가 있는 소속 기사가 없는 사건이다: " + id.value());
-		}
-		List<ActiveEvaluation> evaluated = List.copyOf(members);
-		Double importance = evaluated.stream()
-			.map(ActiveEvaluation::importance)
-			.filter(Objects::nonNull)
-			.max(Double::compare)
-			.orElse(null);
-		boolean lowConfidence = evaluated.stream()
-			.allMatch(member -> member.topicStatus() == TopicStatus.LOW_CONFIDENCE);
-		return new EventFacts(id, EventShares.keys(evaluated.stream().map(ActiveEvaluation::subtopics).toList()),
-				EventShares.keys(evaluated.stream().map(ActiveEvaluation::regions).toList()), importance, lowConfidence);
+	/** {@code tag} 가 센 묶음의 값에 사건을 붙인다 — 칸을 옮기기만 한다 */
+	public static EventFacts of(EventId id, ArticleGroupFacts facts) {
+		Objects.requireNonNull(facts, "facts");
+		return new EventFacts(id, facts.subtopics(), facts.regions(), facts.importance(), facts.lowConfidence());
 	}
 
 }

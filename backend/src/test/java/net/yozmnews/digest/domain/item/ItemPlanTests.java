@@ -10,12 +10,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import net.yozmnews.digest.CandidateInterestsStub;
 import net.yozmnews.digest.SelectionReason;
-import net.yozmnews.digest.domain.interest.InterestWeights;
-import net.yozmnews.digest.domain.interest.StorylineInterests;
-import net.yozmnews.digest.domain.interest.TopicInterests;
 import net.yozmnews.digest.domain.selection.SelectedEvent;
 import net.yozmnews.event.EventId;
+import net.yozmnews.user.CandidateInterests;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -44,7 +43,7 @@ class ItemPlanTests {
 			items.add(new DigestItemPlan(List.of(subscribed(10 + i, scores[i])), null, null));
 		}
 
-		List<ArrangedItem> arranged = arrangeWithEnough(items, InterestWeights.NEUTRAL_ALL);
+		List<ArrangedItem> arranged = arrangeWithEnough(items, CandidateInterests.NEUTRAL);
 
 		// 주요 뉴스: 9 · 8 · 7 · 6 · 5 다음 큰 항목 둘(3 — 사건 1 · 2 순)은 순위대로 섞이고, 4 · 2 는 헤드라인
 		assertThat(arranged).extracting(item -> Items.ids(item.plan()).getFirst(), ArrangedItem::kind)
@@ -69,7 +68,7 @@ class ItemPlanTests {
 		}
 		items.add(new DigestItemPlan(List.of(big(1, 0)), 0, null));
 
-		List<ArrangedItem> arranged = arrangeWithEnough(items, InterestWeights.NEUTRAL_ALL);
+		List<ArrangedItem> arranged = arrangeWithEnough(items, CandidateInterests.NEUTRAL);
 
 		assertThat(arranged).extracting(item -> Items.ids(item.plan()).getFirst())
 			.containsExactly(10L, 11L, 12L, 13L, 14L, 1L, 15L);
@@ -84,13 +83,13 @@ class ItemPlanTests {
 		DigestItemPlan b = new DigestItemPlan(List.of(subscribed(7, 4.0)), null, null);
 		DigestItemPlan c = new DigestItemPlan(List.of(subscribed(8, null)), null, null);
 
-		List<ArrangedItem> arranged = arrangeWithEnough(List.of(c, b, a), InterestWeights.NEUTRAL_ALL);
+		List<ArrangedItem> arranged = arrangeWithEnough(List.of(c, b, a), CandidateInterests.NEUTRAL);
 
 		// 항목 안 사건은 사건 순위대로 — 6(4.5) 다음 5(2)
 		assertThat(arranged).extracting(item -> Items.ids(item.plan()))
 			.containsExactly(List.of(6L, 5L), List.of(7L), List.of(8L));
-		assertThat(ItemPlan.score(a, InterestWeights.NEUTRAL_ALL).orElseThrow()).isEqualTo(4.5);
-		assertThat(ItemPlan.score(c, InterestWeights.NEUTRAL_ALL)).isEmpty();
+		assertThat(ItemPlan.score(a, CandidateInterests.NEUTRAL).orElseThrow()).isEqualTo(4.5);
+		assertThat(ItemPlan.score(c, CandidateInterests.NEUTRAL)).isEmpty();
 	}
 
 	@Test
@@ -98,7 +97,7 @@ class ItemPlanTests {
 		DigestItemPlan later = new DigestItemPlan(List.of(subscribed(9)), null, null);
 		DigestItemPlan earlier = new DigestItemPlan(List.of(subscribed(12), subscribed(4)), null, null);
 
-		assertThat(arrangeWithEnough(List.of(later, earlier), InterestWeights.NEUTRAL_ALL))
+		assertThat(arrangeWithEnough(List.of(later, earlier), CandidateInterests.NEUTRAL))
 			.extracting(item -> Items.ids(item.plan()).contains(4L))
 			.containsExactly(true, false);
 	}
@@ -106,7 +105,7 @@ class ItemPlanTests {
 	@Test
 	void theItemScoreUsesTheInterestWeight() {
 		// 정치 행정 가중치 0.5 — 항목 점수는 관심도를 곱한 사건 점수: 4 × 0.5 = 2.0, 3 × 0.5 = 1.5
-		InterestWeights interests = new InterestWeights(new TopicInterests(Map.of("politics.executive", 0.5)), StorylineInterests.NEUTRAL_ALL);
+		CandidateInterests interests = CandidateInterestsStub.neutral().weight("politics.executive", 0.5);
 		DigestItemPlan politics4 = new DigestItemPlan(List.of(subscribed(2, 4.0)), null, null);
 		DigestItemPlan politics3 = new DigestItemPlan(List.of(subscribed(1, 3.0)), null, null);
 
@@ -134,7 +133,7 @@ class ItemPlanTests {
 		Map<EventId, Integer> lengths = Items.summaryLengths(ENOUGH, items);
 		lengths.put(new EventId(11), 199);
 
-		ItemArrangement arranged = ItemPlan.arrange(items, InterestWeights.NEUTRAL_ALL, lengths, MIN);
+		ItemArrangement arranged = ItemPlan.arrange(items, CandidateInterests.NEUTRAL, lengths, MIN);
 
 		// 사건 11 의 자리를 일곱째 사건 16 이 아니라 여섯째 15 가 채운다 — 사건 11 은 헤드라인 맨 앞(순위 자리)
 		assertThat(arranged.items()).extracting(item -> Items.ids(item.plan()).getFirst(), ArrangedItem::kind)
@@ -151,7 +150,7 @@ class ItemPlanTests {
 		Map<EventId, Integer> lengths = Items.summaryLengths(ENOUGH, items);
 		lengths.put(new EventId(11), 200);
 
-		ItemArrangement arranged = ItemPlan.arrange(items, InterestWeights.NEUTRAL_ALL, lengths, MIN);
+		ItemArrangement arranged = ItemPlan.arrange(items, CandidateInterests.NEUTRAL, lengths, MIN);
 
 		assertThat(arranged.items()).extracting(item -> Items.ids(item.plan()).getFirst(), ArrangedItem::kind)
 			.containsExactly(tuple(10L, ItemKind.TOP_STORY), tuple(11L, ItemKind.TOP_STORY),
@@ -169,7 +168,7 @@ class ItemPlanTests {
 		Map<EventId, Integer> lengths = Items.summaryLengths(ENOUGH, items);
 		lengths.put(new EventId(1), 150);
 
-		ItemArrangement arranged = ItemPlan.arrange(items, InterestWeights.NEUTRAL_ALL, lengths, MIN);
+		ItemArrangement arranged = ItemPlan.arrange(items, CandidateInterests.NEUTRAL, lengths, MIN);
 
 		// 큰 화제 밖 다섯 다음 큰 항목 2 가 주요 뉴스, 큰 항목 1 은 헤드라인 — 큰 화제 자리는 다른 항목이 채우지 않는다
 		assertThat(arranged.items()).extracting(item -> Items.ids(item.plan()).getFirst(), ArrangedItem::kind)
@@ -188,7 +187,7 @@ class ItemPlanTests {
 		Map<EventId, Integer> lengths = Items.summaryLengths(ENOUGH, items);
 		lengths.put(new EventId(1), 200);
 
-		ItemArrangement arranged = ItemPlan.arrange(items, InterestWeights.NEUTRAL_ALL, lengths, MIN);
+		ItemArrangement arranged = ItemPlan.arrange(items, CandidateInterests.NEUTRAL, lengths, MIN);
 
 		assertThat(arranged.items()).extracting(item -> Items.ids(item.plan()).getFirst(), ArrangedItem::kind)
 			.containsExactly(tuple(10L, ItemKind.TOP_STORY), tuple(11L, ItemKind.TOP_STORY),
@@ -206,7 +205,7 @@ class ItemPlanTests {
 		lengths.put(new EventId(12), ENOUGH);
 		lengths.put(new EventId(14), ENOUGH);
 
-		ItemArrangement arranged = ItemPlan.arrange(items, InterestWeights.NEUTRAL_ALL, lengths, MIN);
+		ItemArrangement arranged = ItemPlan.arrange(items, CandidateInterests.NEUTRAL, lengths, MIN);
 
 		// 채울 항목이 모자라 주요 뉴스는 셋 — 빠지는 항목은 없다
 		assertThat(arranged.items()).extracting(item -> Items.ids(item.plan()).getFirst(), ArrangedItem::kind)
@@ -225,7 +224,7 @@ class ItemPlanTests {
 		lengths.put(new EventId(16), 100);
 		lengths.put(new EventId(17), 100);
 
-		ItemArrangement arranged = ItemPlan.arrange(items, InterestWeights.NEUTRAL_ALL, lengths, MIN);
+		ItemArrangement arranged = ItemPlan.arrange(items, CandidateInterests.NEUTRAL, lengths, MIN);
 
 		// 다섯 자리는 사건 15 에서 다 찬다 — 그 뒤의 16 · 17 은 규칙이 없었어도 헤드라인이라 세지 않는다
 		assertThat(arranged.items()).extracting(item -> Items.ids(item.plan()).getFirst(), ArrangedItem::kind)
@@ -241,7 +240,7 @@ class ItemPlanTests {
 		DigestItemPlan pair = new DigestItemPlan(List.of(subscribed(1, 5.0), subscribed(2, 4.0)), null, null);
 		DigestItemPlan single = new DigestItemPlan(List.of(subscribed(3, 3.0)), null, null);
 
-		ItemArrangement arranged = ItemPlan.arrange(List.of(pair, single), InterestWeights.NEUTRAL_ALL,
+		ItemArrangement arranged = ItemPlan.arrange(List.of(pair, single), CandidateInterests.NEUTRAL,
 				Map.of(new EventId(1), 110, new EventId(2), 90, new EventId(3), 199), MIN);
 
 		assertThat(arranged.items()).extracting(ArrangedItem::kind)
@@ -256,9 +255,9 @@ class ItemPlanTests {
 		lengths.remove(new EventId(11));
 
 		assertThatIllegalArgumentException()
-			.isThrownBy(() -> ItemPlan.arrange(items, InterestWeights.NEUTRAL_ALL, lengths, MIN))
+			.isThrownBy(() -> ItemPlan.arrange(items, CandidateInterests.NEUTRAL, lengths, MIN))
 			.withMessageContaining("11");
-		assertThatIllegalArgumentException().isThrownBy(() -> ItemPlan.arrange(items, InterestWeights.NEUTRAL_ALL,
+		assertThatIllegalArgumentException().isThrownBy(() -> ItemPlan.arrange(items, CandidateInterests.NEUTRAL,
 				Items.summaryLengths(ENOUGH, items), -1));
 	}
 
@@ -275,7 +274,7 @@ class ItemPlanTests {
 	}
 
 	/** 요약문 길이 규칙이 걸리지 않게 모든 사건의 요약문 길이를 기준보다 넉넉히 두고 가른다 */
-	private static List<ArrangedItem> arrangeWithEnough(List<DigestItemPlan> items, InterestWeights weights) {
+	private static List<ArrangedItem> arrangeWithEnough(List<DigestItemPlan> items, CandidateInterests weights) {
 		return ItemPlan.arrange(items, weights, Items.summaryLengths(ENOUGH, items), MIN).items();
 	}
 

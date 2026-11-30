@@ -2,7 +2,7 @@ package net.yozmnews.reader.adapter.in.web;
 
 import java.util.List;
 
-import net.yozmnews.digest.InterestHistorySpan;
+import net.yozmnews.user.InterestHistorySpan;
 
 /**
  * 관심사 히스토리 — 고른 기간 · 고를 수 있는 기간 · 기간마다 변화 · 주제마다 관심 · 정리된 사용자 스토리라인마다 관심. docs/specs/reader.md §5 · reader-R8

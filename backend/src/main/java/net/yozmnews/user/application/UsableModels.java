@@ -9,8 +9,8 @@ import net.yozmnews.llm.LlmModel;
 import net.yozmnews.llm.ReasoningEffort;
 import net.yozmnews.platform.UserId;
 import net.yozmnews.tag.TagSetDirectory;
-import net.yozmnews.user.domain.interest.InterestSettings;
-import net.yozmnews.user.domain.interest.InterestSettingsRepository;
+import net.yozmnews.user.domain.settings.InterestSettings;
+import net.yozmnews.user.domain.settings.InterestSettingsRepository;
 import org.springframework.stereotype.Component;
 
 /**

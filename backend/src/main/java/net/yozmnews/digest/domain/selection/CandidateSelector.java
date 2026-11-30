@@ -7,10 +7,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import net.yozmnews.digest.SelectionReason;
-import net.yozmnews.digest.domain.interest.InterestRules;
-import net.yozmnews.digest.domain.interest.InterestWeights;
 import net.yozmnews.digest.domain.selection.BigSlotPicker.BigSlots;
 import net.yozmnews.event.EventId;
+import net.yozmnews.user.CandidateInterests;
 
 /**
  * 후보 선별의 조립 — 순수 단계들을 차례로 잇는다 — docs/specs/digest.md §5
@@ -55,9 +54,9 @@ public final class CandidateSelector {
 	 * 길로 든 사건은 언제나 {@link SelectionReason#INTEREST} 다(중립 결과에는 그 길이 없다). 큰 슬롯 사건이 먼저, 구독 사건은 관심도 결과의
 	 * 순서, 그 뒤 새 길 사건이다.
 	 * @param cut 관심도 순위로 고른 결과를 {@link BudgetCut#apply} 로 자른 것
-	 * @param neutralCut 같은 재료를 중립 순위({@link InterestWeights#NEUTRAL_ALL})로 고른 결과를 같은 어림 · 예산으로 자른 것
+	 * @param neutralCut 같은 재료를 중립 순위({@link CandidateInterests#NEUTRAL})로 고른 결과를 같은 어림 · 예산으로 자른 것
 	 */
-	public static List<SelectedEvent> candidates(Shortlist cut, Shortlist neutralCut, InterestWeights weights) {
+	public static List<SelectedEvent> candidates(Shortlist cut, Shortlist neutralCut, CandidateInterests weights) {
 		Objects.requireNonNull(cut, "cut");
 		Objects.requireNonNull(neutralCut, "neutralCut");
 		Objects.requireNonNull(weights, "weights");
@@ -72,7 +71,7 @@ public final class CandidateSelector {
 		}
 		for (CandidateEvent event : cut.subscribed()) {
 			boolean byInterest = !withoutInterest.contains(event.facts().id())
-					&& weights.weightOf(event.facts().subtopics(), event.tops()) > InterestRules.NEUTRAL;
+					&& weights.weightOf(event.facts().subtopics(), event.tops()) > CandidateInterests.NEUTRAL_WEIGHT;
 			selected.add(new SelectedEvent(event, byInterest ? SelectionReason.INTEREST : SelectionReason.SUBSCRIBED,
 					null));
 		}

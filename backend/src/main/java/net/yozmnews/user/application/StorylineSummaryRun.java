@@ -19,9 +19,7 @@ import net.yozmnews.llm.LlmModel;
 import net.yozmnews.platform.UserId;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.user.DigestModelDirectory;
-import net.yozmnews.user.StorylineStanding;
-import net.yozmnews.user.StorylineStandingNow;
-import net.yozmnews.user.domain.interest.InterestSettings;
+import net.yozmnews.user.domain.settings.InterestSettings;
 import net.yozmnews.user.domain.summary.StorylineSummarizer;
 import net.yozmnews.user.domain.summary.StorylineSummary;
 import net.yozmnews.user.domain.summary.StorylineSummaryRepository;
@@ -75,7 +73,7 @@ public class StorylineSummaryRun {
 
 	private final StorylineSummaryRepository summaries;
 
-	private final StorylineStandingNow standing;
+	private final CurrentStorylineStanding standing;
 
 	private final SummaryMaterials materials;
 
@@ -86,7 +84,7 @@ public class StorylineSummaryRun {
 	private final InstantSource clock;
 
 	StorylineSummaryRun(DigestModelDirectory models, InterestSettingsLock lock, UserStorylineFollowups followups,
-			UserStorylineRepository userStorylines, StorylineSummaryRepository summaries, StorylineStandingNow standing,
+			UserStorylineRepository userStorylines, StorylineSummaryRepository summaries, CurrentStorylineStanding standing,
 			SummaryMaterials materials, StorylineSummarizer summarizer, TransactionTemplate transaction,
 			InstantSource clock) {
 		this.models = Objects.requireNonNull(models, "models");

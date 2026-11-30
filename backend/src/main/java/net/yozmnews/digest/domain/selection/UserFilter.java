@@ -25,7 +25,7 @@ import net.yozmnews.user.TopicSubscription;
  * @param excludedSources 제외한 소스
  * @param dislikedEvents 그 사용자의 값이 싫어요인 사건 — {@code feedback} 이 합쳐진 사건을 풀어 마지막으로 누른 값으로 답한 것
  * @param excludedStorylines 거른 꼭대기 — 그 사용자의 스토리라인 관심이 거름 기준 이하인 포함 나무의 꼭대기
- *     ({@link net.yozmnews.digest.domain.interest.StorylineLevels#excluded})
+ *     ({@link net.yozmnews.user.CandidateInterests#excludedTops})
  */
 public record UserFilter(List<TopicSubscription> topics, Set<String> excludedRegions, Set<String> excludedFormats,
 		Set<SourceId> excludedSources, Set<EventId> dislikedEvents, Set<StorylineId> excludedStorylines) {

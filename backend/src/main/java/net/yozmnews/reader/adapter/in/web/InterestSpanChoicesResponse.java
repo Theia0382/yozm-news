@@ -2,7 +2,7 @@ package net.yozmnews.reader.adapter.in.web;
 
 import java.util.List;
 
-import net.yozmnews.digest.InterestHistorySpan;
+import net.yozmnews.user.InterestHistorySpan;
 
 /**
  * 한 단위의 고를 수 있는 기간 — docs/specs/reader.md §5 · reader-R8

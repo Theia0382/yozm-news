@@ -6,6 +6,7 @@ import java.util.Set;
 
 import net.yozmnews.article.ArticleId;
 import net.yozmnews.source.SourceId;
+import net.yozmnews.tag.ActiveEvaluation;
 import net.yozmnews.tag.TopicStatus;
 import org.jspecify.annotations.Nullable;
 

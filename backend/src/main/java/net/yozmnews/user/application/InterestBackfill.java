@@ -6,7 +6,7 @@ import java.util.Objects;
 
 import net.yozmnews.account.AccountDirectory;
 import net.yozmnews.platform.UserId;
-import net.yozmnews.user.domain.interest.InterestSettingsRepository;
+import net.yozmnews.user.domain.settings.InterestSettingsRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.SmartLifecycle;

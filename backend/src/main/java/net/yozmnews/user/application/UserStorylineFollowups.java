@@ -12,14 +12,14 @@ import java.util.Set;
 import net.yozmnews.platform.UserId;
 import net.yozmnews.storyline.RetiredStoryline;
 import net.yozmnews.storyline.StorylinesRetired;
-import net.yozmnews.user.InterestSignalWindow;
 import net.yozmnews.user.StorylineSubscriptionAction;
 import net.yozmnews.user.StorylineSubscriptionCause;
 import net.yozmnews.user.application.UserStorylineMaterials.Matched;
-import net.yozmnews.user.domain.interest.InterestSettingsRepository;
+import net.yozmnews.user.domain.interest.InterestWindow;
 import net.yozmnews.user.domain.notice.NoticeRepository;
 import net.yozmnews.user.domain.notice.RemovedSubscription;
 import net.yozmnews.user.domain.notice.StorylineSubscriptionsRemovedContent;
+import net.yozmnews.user.domain.settings.InterestSettingsRepository;
 import net.yozmnews.user.domain.subscription.StorylineSubscriptionRepository;
 import net.yozmnews.user.domain.subscription.SubscriptionChange;
 import net.yozmnews.user.domain.subscription.SubscriptionFollow;
@@ -42,8 +42,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 사용자 스토리라인 따라가기 — 사용자의 사용자 스토리라인을 지금의 신호와 스토리라인 관계에 맞춰 고쳐 쓴다. docs/specs/user.md §4
  * <p>
  * 사용자 하나를 고쳐 쓰는 정본은 {@link #followLocked} 하나다 — 리스너({@link #followRetired})와 추적 조회 · 추적 · 해제 유스케이스가
- * 함께 쓴다. 판정은 {@link UserStorylineMaterials} 가 낸다(쓰지 않는 공개 조회와 같은 판정). 창은 지금 기준의 관심 신호 창이다
- * ({@link InterestSignalWindow}).
+ * 함께 쓴다. 판정은 {@link UserStorylineMaterials} 가 낸다(쓰지 않는 공개 조회와 같은 판정). 창은 지금을 기준 시각으로 둔 관심 창이다
+ * ({@link InterestWindow#start}).
  * <p>
  * 이력: 합쳐져 옮긴 추적 씨앗은 옛 ID 의 뺌과(새로 더했으면) 남는 ID 의 더함({@code STORYLINE_MERGED}), 지워진 추적 씨앗은 뺌
  * ({@code STORYLINE_REMOVED}), 갈라져 물려받은 추적 씨앗은 더함({@code STORYLINE_SPLIT})으로 남긴다. 추적 중이던 사용자 스토리라인이
@@ -67,21 +67,18 @@ class UserStorylineFollowups {
 
 	private final NoticeRepository notices;
 
-	private final InterestSignalWindow window;
-
 	private final TransactionTemplate transaction;
 
 	private final InstantSource clock;
 
 	UserStorylineFollowups(UserStorylineMaterials materials, UserStorylineRepository userStorylines,
 			StorylineSubscriptionRepository history, InterestSettingsRepository settings, NoticeRepository notices,
-			InterestSignalWindow window, TransactionTemplate transaction, InstantSource clock) {
+			TransactionTemplate transaction, InstantSource clock) {
 		this.materials = Objects.requireNonNull(materials, "materials");
 		this.userStorylines = Objects.requireNonNull(userStorylines, "userStorylines");
 		this.history = Objects.requireNonNull(history, "history");
 		this.settings = Objects.requireNonNull(settings, "settings");
 		this.notices = Objects.requireNonNull(notices, "notices");
-		this.window = Objects.requireNonNull(window, "window");
 		this.transaction = Objects.requireNonNull(transaction, "transaction");
 		this.clock = Objects.requireNonNull(clock, "clock");
 	}
@@ -97,7 +94,7 @@ class UserStorylineFollowups {
 	}
 
 	private Followed follow(UserId user, Map<Long, Long> remainingEvents, Instant now) {
-		Matched matched = this.materials.match(user, this.window.start(now), now);
+		Matched matched = this.materials.match(user, InterestWindow.start(now), now);
 		Map<Long, UserStorylineRow> rows = new HashMap<>();
 		matched.rows().forEach(row -> rows.put(row.id(), row));
 		UserStorylineReconcile result = matched.result();

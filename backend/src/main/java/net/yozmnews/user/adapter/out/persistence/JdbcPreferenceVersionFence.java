@@ -2,7 +2,7 @@ package net.yozmnews.user.adapter.out.persistence;
 
 import java.util.Objects;
 
-import net.yozmnews.user.domain.interest.PreferenceVersionFence;
+import net.yozmnews.user.domain.settings.PreferenceVersionFence;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.PlatformTransactionManager;

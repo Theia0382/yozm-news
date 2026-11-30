@@ -23,7 +23,6 @@ import net.yozmnews.digest.DigestRows;
 import net.yozmnews.digest.SelectionReason;
 import net.yozmnews.digest.domain.candidate.DigestCandidate;
 import net.yozmnews.digest.domain.digest.DigestPeriod;
-import net.yozmnews.digest.domain.exposure.ExposureRepository;
 import net.yozmnews.digest.domain.input.CandidateArticle;
 import net.yozmnews.digest.domain.input.DigestInput;
 import net.yozmnews.digest.domain.input.DigestProfile;
@@ -47,11 +46,10 @@ import net.yozmnews.tag.TagKeyLineage;
 import net.yozmnews.tag.TagKeyMapping;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
+import net.yozmnews.tag.application.LineageActiveEvaluations;
+import net.yozmnews.user.CandidateInterestsDirectory;
 import net.yozmnews.user.DigestInterestsDirectory;
-import net.yozmnews.user.StorylineSubscriptionDirectory;
 import net.yozmnews.user.SummaryLength;
-import net.yozmnews.user.TopicSubscriptionHistory;
-import net.yozmnews.user.UserStorylineDirectory;
 import net.yozmnews.user.UserStorylineFixtures;
 import net.yozmnews.user.UserTables;
 import org.jobrunr.scheduling.JobScheduler;
@@ -69,7 +67,7 @@ import org.springframework.test.context.TestPropertySource;
  * 시각 · 소스 · 사건 · 사건의 소속 기사 평가 · 꼭대기 · 내용 조회를 거쳐 규칙까지. 기본 체계(버전 1)로 본다. 기간은 2026-11-05 하루(UTC)이고
  * 기사는 모두 그날 0시 발행이다({@link EventArticles#insert}).
  * <p>
- * 지키는 규칙: digest-R15 ~ digest-R19 · digest-R21 · digest-R22 · digest-R25 · digest-R44 ~ digest-R47 — 후보는 사건(사건 없는 기사는 버림), 구독 필터는 사건의 주제 · 지역 제외는 사건의 지역 · 기사 제외는 기사마다, 사건 중요도는 소속
+ * 지키는 규칙: digest-R15 ~ digest-R19 · digest-R21 · digest-R22 · user-R149 · tag-R199 ~ digest-R47 — 후보는 사건(사건 없는 기사는 버림), 구독 필터는 사건의 주제 · 지역 제외는 사건의 지역 · 기사 제외는 기사마다, 사건 중요도는 소속
  * 기사의 최대, 표본(기간에 든 · 제외를 지난 기사), 상한 · 선정 이유, 항목 묶기(꼭대기), 주요 뉴스 · 헤드라인 가르기(요약문 길이 기준 — 보통 하한 200), 관심 설정과 계보 표의 활성 버전 대조, 관심도 순위와
  * {@code INTEREST}(노출 · 좋아요 · 주제 구독 변경 · 스토리라인 구독 변경), 싫어요 거름(구독 사건 · 큰 슬롯 사건 — 합쳐진 사건의 싫어요 포함), 큰 슬롯의 행 순서(관심을 곱한 순서 · 항목의 꼭대기) · 주제 거름, 중립
  * 결과의 토큰 어림,
@@ -129,22 +127,10 @@ class CandidateSelectionTests {
 	JdbcClient jdbc;
 
 	@Autowired
-	InterestMaterials interestMaterials;
+	CandidateInterestsDirectory candidateInterests;
 
 	@Autowired
 	EventFeedback feedback;
-
-	@Autowired
-	ExposureRepository exposures;
-
-	@Autowired
-	TopicSubscriptionHistory topicHistory;
-
-	@Autowired
-	StorylineSubscriptionDirectory storylineSubscriptions;
-
-	@Autowired
-	UserStorylineDirectory userStorylines;
 
 	private ReaderRows rows;
 
@@ -464,8 +450,8 @@ class CandidateSelectionTests {
 		TagSetId elsewhere = new TagSetId(this.tagSets.activeTagSet().id().value() + 1_000);
 		AtomicInteger skewed = new AtomicInteger(1);
 		CandidateSelection once = new CandidateSelection(this.interests, this.evaluations,
-				new ActiveEvaluations(this.evaluations, skewing(skewed, elsewhere)), this.tagSets, this.articles, this.events,
-				this.storylines, this.interestMaterials, this.feedback, InstantSource.system());
+				LineageActiveEvaluations.of(this.evaluations, skewing(skewed, elsewhere)), this.tagSets, this.articles, this.events,
+				this.storylines, this.candidateInterests, this.feedback, InstantSource.system());
 
 		assertThat(events(once.select(new UserId(this.user), DAY, ROOMY)))
 			.containsExactly(this.e1 + ":SUBSCRIBED", event(this.a5) + ":SUBSCRIBED");
@@ -473,8 +459,8 @@ class CandidateSelectionTests {
 
 		AtomicInteger always = new AtomicInteger(Integer.MAX_VALUE);
 		CandidateSelection never = new CandidateSelection(this.interests, this.evaluations,
-				new ActiveEvaluations(this.evaluations, skewing(always, elsewhere)), this.tagSets, this.articles, this.events,
-				this.storylines, this.interestMaterials, this.feedback, InstantSource.system());
+				LineageActiveEvaluations.of(this.evaluations, skewing(always, elsewhere)), this.tagSets, this.articles, this.events,
+				this.storylines, this.candidateInterests, this.feedback, InstantSource.system());
 		assertThatIllegalStateException().isThrownBy(() -> never.select(new UserId(this.user), DAY, ROOMY))
 			.withMessageContaining("2 번 어긋났다");
 	}
@@ -777,11 +763,22 @@ class CandidateSelectionTests {
 			.containsExactly(this.e1 + ":SUBSCRIBED");
 	}
 
+	@Test
+	void aCallBeforeTheInterestWindowStartsReadsAnEmptyWindow() {
+		// 창 시작은 기간 끝 11-06 0시 − 120일 = 07-09 0시다. 지금이 그 앞(07-01)이면 재료 범위 끝을 창 시작으로 두어 빈 범위를 읽고(거꾸로 된
+		// 범위로 묻지 않는다), 기간 끝 뒤 좋아요도 읽지 않아 중립 순서다
+		event(eventArticle("의회 넷이", "politics.legislature", 3.6, "2026-11-05T06:00:00Z", 1));
+		likedLegislatureShown(7, "2026-11-06T12:00:00Z");
+
+		assertThat(events(selectionAt("2026-07-01T00:00:00Z").select(new UserId(this.user), DAY, ONE_CANDIDATE)))
+			.containsExactly(this.e1 + ":SUBSCRIBED");
+	}
+
 	/** 시계를 고정한 후보 선별 */
 	private CandidateSelection selectionAt(String now) {
 		return new CandidateSelection(this.interests, this.evaluations,
-				new ActiveEvaluations(this.evaluations, this.lineage), this.tagSets, this.articles, this.events,
-				this.storylines, this.interestMaterials, this.feedback,
+				LineageActiveEvaluations.of(this.evaluations, this.lineage), this.tagSets, this.articles, this.events,
+				this.storylines, this.candidateInterests, this.feedback,
 				InstantSource.fixed(Instant.parse(now)));
 	}
 
@@ -860,28 +857,29 @@ class CandidateSelectionTests {
 	@Test
 	void aMismatchedActiveVersionOfTheInterestMaterialsIsRetriedOnceAndThenRefused() {
 		likedLegislatureShown(1);
-		TagSetId elsewhere = new TagSetId(this.tagSets.activeTagSet().id().value() + 1_000);
 		AtomicInteger skewed = new AtomicInteger(1);
-		CandidateSelection once = selectionWithInterestLineage(skewing(skewed, elsewhere));
+		CandidateSelection once = selectionWithInterestMismatches(skewed);
 
 		assertThat(events(once.select(new UserId(this.user), DAY, ROOMY)))
 			.containsExactly(this.e1 + ":SUBSCRIBED", event(this.a5) + ":SUBSCRIBED");
 		assertThat(skewed).hasValue(0);
 
-		CandidateSelection never = selectionWithInterestLineage(
-				skewing(new AtomicInteger(Integer.MAX_VALUE), elsewhere));
+		CandidateSelection never = selectionWithInterestMismatches(new AtomicInteger(Integer.MAX_VALUE));
 		assertThatIllegalStateException().isThrownBy(() -> never.select(new UserId(this.user), DAY, ROOMY))
 			.withMessageContaining("2 번 어긋났다");
 	}
 
-	/** 관심도 재료 쪽에만 계보 표를 넣은 후보 선별 */
-	private CandidateSelection selectionWithInterestLineage(TagKeyLineage interestLineage) {
-		InterestMaterials materials = new InterestMaterials(this.exposures, this.feedback,
-				new ActiveEvaluations(this.evaluations, interestLineage), this.topicHistory,
-				this.storylineSubscriptions, this.storylines, this.events, this.userStorylines);
+	/**
+	 * 관심 쪽만 활성 버전이 어긋나는 후보 선별 — 관심 조회가 처음 {@code remaining} 번 빈 값(어긋남)을 내고 그 뒤 실제 조회에 맡긴다. 계보
+	 * 표가 어긋나면 빈 값을 내는 실제 동작은 {@code user} 의 관심도 DB 시험이 지킨다
+	 */
+	private CandidateSelection selectionWithInterestMismatches(AtomicInteger remaining) {
+		CandidateInterestsDirectory mismatching = (user, version, reference, windowEnd) -> remaining
+			.getAndUpdate(n -> Math.max(0, n - 1)) > 0 ? Optional.empty()
+					: this.candidateInterests.of(user, version, reference, windowEnd);
 		return new CandidateSelection(this.interests, this.evaluations,
-				new ActiveEvaluations(this.evaluations, this.lineage), this.tagSets, this.articles, this.events,
-				this.storylines, materials, this.feedback, InstantSource.system());
+				LineageActiveEvaluations.of(this.evaluations, this.lineage), this.tagSets, this.articles, this.events,
+				this.storylines, mismatching, this.feedback, InstantSource.system());
 	}
 
 	/**

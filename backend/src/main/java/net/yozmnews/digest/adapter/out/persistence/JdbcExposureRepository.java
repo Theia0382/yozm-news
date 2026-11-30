@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.Objects;
 
 import net.yozmnews.digest.domain.exposure.ExposureRepository;
-import net.yozmnews.digest.domain.interest.ExposureRow;
 import net.yozmnews.event.EventId;
 import net.yozmnews.platform.UserId;
+import net.yozmnews.user.DigestExposure;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -29,7 +29,7 @@ class JdbcExposureRepository implements ExposureRepository {
 	}
 
 	@Override
-	public List<ExposureRow> exposures(UserId user, Instant from, Instant to) {
+	public List<DigestExposure> exposures(UserId user, Instant from, Instant to) {
 		return this.jdbc.sql("""
 				select d.id as digest_id, d.digest_date, d.completed_at, e.event_id,
 				       1.0 / count(*) over (partition by e.digest_section_id) as share
@@ -42,7 +42,7 @@ class JdbcExposureRepository implements ExposureRepository {
 			.param("user", user.value())
 			.param("from", Timestamp.from(from))
 			.param("to", Timestamp.from(to))
-			.query((ResultSet rs, int row) -> new ExposureRow(rs.getLong("digest_id"),
+			.query((ResultSet rs, int row) -> new DigestExposure(rs.getLong("digest_id"),
 					rs.getObject("digest_date", LocalDate.class), new EventId(rs.getLong("event_id")),
 					rs.getTimestamp("completed_at").toInstant(), rs.getDouble("share")))
 			.list();

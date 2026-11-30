@@ -16,7 +16,7 @@
 
 - **사건마다 넘기는 기사(표본)는 그 사건의 기간에 든 기사 가운데 사용자의 기사 제외를 지난 기사에서 고른다** — 구독 사건은 그 기간에 첫 평가된 기사(발행 시각 하한 포함), 큰 슬롯 사건은 기간 안(사건 배정의 발행 시각) 기사 가운데 평가가 있는 기사다.
 - **고르는 순서는 (사건 ID, 기사 ID) 의 고정 해시이고 앞 5 건을 넘긴다** — 같은 사건 · 같은 기사들이면 언제나 같은 표본이고, 기사가 늘어도 앞서 뽑힌 기사는 새 기사가 그보다 앞설 때만 밀린다. 출처가 겹치지 않게 고르는 조건은 두지 않는다. 5 는 측정 전 목표다.
-> 부분 대체("노출 기록") — [ADR-0268](0268-interest-counts-exposures-and-reactions-per-event-splitting-an-item-weight-one-over-n-and-counting-an-event-once-with-its-latest-share.md). 지금 상태: [digest Spec "관심도"](../specs/digest.md#관심도) digest-R24
+> 부분 대체("노출 기록") — [ADR-0268](0268-interest-counts-exposures-and-reactions-per-event-splitting-an-item-weight-one-over-n-and-counting-an-event-once-with-its-latest-share.md). 지금 상태: [user Spec "관심도"](../specs/user.md#관심도) digest-R24
 - **표본이 곧 인용(노출 기록)이고 화면의 출처 기사 목록이다.** 생성 중 지운 표본 기사는 인용에서 빠진다.
 - **토큰 어림은 사건마다다** — 내용을 읽은 표본 기사 줄의 어림 합 + 사건 몫(사건 괄호와 항목 괄호 · 항목 별칭 · 칸 이름을 사건마다 센 40 코드 포인트). 예산 자르기는 사건 단위로 구독 사건의 꼬리부터, 그래도 넘으면 큰 슬롯 사건의 꼬리부터 뺀다. 표본 기사의 내용을 하나도 읽지 못한 사건은 뺀다. 40 은 측정 전 목표다.
 > 부분 대체(둘째 · 셋째 문장) — [ADR-0265](0265-feedback-is-pressed-once-per-digest-item-and-recorded-on-each-event-of-the-item-the-screen-shows-the-item-value-and-signals-use-event-records.md). 지금 상태: [account Spec "요청 방어"](../specs/account.md#요청-방어) account-R30 · [feedback Spec](../specs/feedback.md#화면의-항목-기록-조회) feedback-R7

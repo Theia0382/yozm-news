@@ -12,6 +12,7 @@
 - **활성 체계 조회** — 활성 버전과 태그 기준 · 저장 기준을 공개 API `TagSetDirectory` 로 낸다
 - **공유 평가** — 새 기사를 평가 대기에 넣고 1분마다 대기를 점유해 평가한다. 기사마다 `evaluation` 의 태그 판정(`ArticleTagging.judge`)에 기사 ID 와 활성 버전의 태그 질문을 넘기고, 돌려받은 태그 · 형식 · 중요도 분포를 판정 원본 ID 와 함께 저장한다(tag-R14 · R15 · R18 ~ R20). 요청 조립 · 모델 호출 · 판정 원본 기록은 `evaluation` 이 한다
 - **평가 결과 조회** — 기사의 붙은 태그 · 형식 · 중요도를 조회 시점의 태그 기준 · 저장 기준으로 판정해 공개 API `ArticleEvaluations` 로 낸다(tag-R15). 대기 · 일시 실패를 겪은 대기 · 실패 건수는 공개 운영 API `EvaluationAdministration` 으로 낸다(tag-R20)
+- **활성 키로 푼 평가 · 기사 묶음의 값** — 기사의 평가 키를 계보 표로 활성 버전의 키로 풀어 내고, 부르는 쪽이 넘긴 기사 묶음마다 평가 있는 기사로 묶음의 값(주제 중분류 · 지역 · 중요도 · `low_confidence`)을 센다. 공개 조회는 `ActiveEvaluations` 다. 사건의 값은 사건의 소속 기사를 한 묶음으로 센 이 값이다(tag-R199 · R200)
 - **평가 검수** — 공개 운영 API `EvaluationReview` 로 아래를 낸다(tag-R33 · R34)
   - 버전 하나의 평가 가운데 평가 시각이 기간 안이고 거르기에 맞는 것을 최근 것부터
   - 씨앗으로 다시 뽑을 수 있는 표본
@@ -82,6 +83,8 @@
 | 기준 미리보기 | 한 태그 종류의 태그 기준 · 저장 기준을 바꾸면 고른 기간의 활성 버전 평가에서 판정이 어떻게 달라지는지 보이는 것. 아무것도 쓰지 않는다(tag-R35) |
 | 조회 시점 판정 | 저장된 확률을 그 버전의 지금 태그 기준 · 저장 기준으로 가르는 것(`TagJudgement`, tag-R77). 모델에 묻는 `evaluation` 의 태그 판정과 다르다 |
 | 어긋난 상태 | 지금 태그 기준 · 저장 기준과 그 이력 · 끝난 채움 때문에 태그 기준을 넘는 확률이 저장되지 않아 태그가 붙지 않을 수 있는 상태. 경고(tag-R12)는 변경할 때 한 번 나오고, 상태는 남아 있는 동안 나온다(tag-R36) |
+| 활성 키로 푼 평가 | 기사의 평가 키(주제 중분류 · 지역 · 대표 형식)를 평가 버전의 계보 표로 활성 버전의 키로 푼 것(`ActiveEvaluation`, tag-R200) |
+| 기사 묶음 · 묶음의 값 | 부르는 쪽이 키마다 넘긴 기사 여럿이 묶음이다. 묶음의 값은 그 가운데 평가 있는 기사로 센 주제 중분류 · 지역 · 중요도 · `low_confidence` 이고 저장하지 않는다(`ArticleGroupFacts`, tag-R201 ~ R205). 사건의 값([digest Spec §2](digest.md#2-용어))은 사건의 소속 기사를 한 묶음으로 센 값이다 |
 
 ## 3. 공개 인터페이스
 
@@ -92,6 +95,7 @@
 - 태그 체계의 운영 API `TagSetAdministration`(태그 기준 · 저장 기준 · 버전)
 - 태그 키 계보 조회 `TagKeyLineage`
 - 평가 결과 조회 `ArticleEvaluations`
+- 활성 키로 푼 평가 · 기사 묶음의 값 조회 `ActiveEvaluations`(값 `ActiveEvaluation` · `ArticleGroupFacts`)
 - 평가 대기 · 평가 현황의 운영 API `EvaluationAdministration`
 - 처리 현황 조회 `TagProcessing`
 - 평가 검수의 운영 API `EvaluationReview`
@@ -816,6 +820,55 @@ public record TagKeyMapping(TagSetId from, TagSetId to, Map<TagKind, Map<String,
 
 관련 규칙: tag-R26.
 
+### ActiveEvaluations · ActiveEvaluation · ArticleGroupFacts
+
+활성 키로 푼 평가와 기사 묶음의 값의 조회. 평가 키를 계보 표로 활성 버전의 키로 풀고, 부르는 쪽이 넘긴 기사 묶음마다 값을 센다. 구현은 `application` 의 `ActiveEvaluationsService` 다.
+
+```java
+public interface ActiveEvaluations {
+    int ATTEMPTS = 2;                                         // 활성 버전이 어긋날 때 부르는 쪽이 처음부터 다시 하는 횟수를 포함한 전체 시도 수의 정본
+    Optional<Map<ArticleId, ActiveEvaluation>> of(Collection<ArticleId> articles, TagSetId active);
+    <K> Optional<Map<K, ArticleGroupFacts>> groupFacts(Map<K, ? extends Collection<ArticleId>> groups, TagSetId active);
+}
+
+public record ActiveEvaluation(ArticleId id, Set<String> subtopics, Set<String> regions, Set<String> formats,
+        TopicStatus topicStatus, @Nullable Double importance) { }
+
+public record ArticleGroupFacts(Set<String> subtopics, Set<String> regions, @Nullable Double importance,
+        boolean lowConfidence) {
+    public static ArticleGroupFacts of(Collection<ActiveEvaluation> members);
+}
+```
+
+| 멤버 | 뜻 |
+|---|---|
+| `of` | 기사마다 활성 키로 푼 평가(tag-R200). 평가하지 않았거나 그 사이 지운 기사는 없다 |
+| `groupFacts` | 묶음 키마다 그 기사 가운데 평가 있는 기사로 센 묶음의 값(tag-R201 ~ R205). 평가 있는 기사가 없는 묶음은 빠진다 |
+| `ATTEMPTS` | 활성 버전이 어긋나 빈 값을 받은 부르는 쪽이 처음부터 다시 하는 횟수를 포함한 전체 시도 수(2) |
+| `ArticleGroupFacts.of` | 평가 있는 기사 여럿으로 묶음의 값을 센다. 빈 입력이면 `IllegalArgumentException` 이다(tag-R205) |
+
+| `ActiveEvaluation` 의 필드 | 뜻 | 제약 |
+|---|---|---|
+| `id` | 기사 | — |
+| `subtopics` · `regions` | 붙은 주제 중분류 · 지역의 활성 키 | 미분류면 주제가 비었다 |
+| `formats` | 대표 형식을 활성 키로 푼 것 | 계보가 여럿으로 풀면 여럿, 계보 없이 지운 형식이면 비었다 |
+| `topicStatus` | 주제 판정 | — |
+| `importance` | 중요도 기대값(1 ~ 5) | 없으면 null |
+
+| `ArticleGroupFacts` 의 필드 | 뜻 | 제약 |
+|---|---|---|
+| `subtopics` · `regions` | 묶음의 주제 중분류 · 지역(tag-R202) | 비어 있을 수 있다 |
+| `importance` | 묶음 중요도(tag-R203) | 중요도가 있는 기사가 없으면 null |
+| `lowConfidence` | 묶음의 `low_confidence`(tag-R204) | — |
+
+- 계약
+  - 맞출 활성 버전 `active` 와 계보 표의 활성 버전이 다르면 빈 값이다. 부르는 쪽이 처음부터 다시 하고 `ATTEMPTS` 번 모두 어긋나면 그친다
+  - 기사 수의 상한이 없다. 구현이 `ArticleEvaluations.MAX_ARTICLES` 씩 나눠 읽는다 — 묶음 하나의 기사를 부르는 쪽이 나눌 수 없다
+  - 묶음 키 `K` 는 부르는 쪽이 정한다. 이 모듈은 사건을 모른다
+  - 트랜잭션을 열지 않는다. 사용자 정보를 받지 않고 쓰지 않는다
+
+관련 규칙: tag-R199 · R200.
+
 ## 4. 내부 구조
 
 ### 개관
@@ -832,7 +885,7 @@ public record TagKeyMapping(TagSetId from, TagSetId to, Map<TagKind, Map<String,
 - `domain/threshold` — 태그 기준 · 저장 기준의 값 규칙과 변경 판정, 저장 바닥 계산, 어긋난 상태 판정, 태그 기준 · 저장 기준의 저장소
 - `domain/backfill` — 빠진 태그 채움 행과 그 점유 · 일정, 채움 저장소
 - `domain/queue` — 평가 대기의 일정(정착 · 점유 · 재시도)과 대기 행의 전이, 대기 저장소
-- `domain/result` — 결과 해석, 조회 시점 판정, 결과 저장소
+- `domain/result` — 결과 해석, 조회 시점 판정, 활성 키 풀기와 묶음의 몫, 결과 저장소
 - `domain/overview` — 평가 현황 · 주제별 보도량의 집계 판단
 - `domain/review` — 평가 검수 · 기준 미리보기의 판단
 - `application` — 유스케이스와 트랜잭션 경계. 아래 주제를 맡는다
@@ -862,6 +915,7 @@ public record TagKeyMapping(TagSetId from, TagSetId to, Map<TagKind, Map<String,
 - **평가 회차** — 작업 역할의 `EvaluatePendingArticlesJob` 이 1분마다 `EvaluationRound` 를 돌린다. `run()` 은 `platform` 의 `RoundRunner` 로 뭉치(`batch`)를 시간 예산까지 되풀이한다([platform-R130](platform.md#반복-회차) ~ R132). 뭉치는 `PendingEvaluations` 로 대기를 점유하고, 기사마다 트랜잭션 밖에서 `ArticleTagging.judge` 를 불러 결과를 기사마다 한 트랜잭션에서 반영한다(tag-R19 · R20, 그림 "평가 회차" · "결과 반영")
 - **지운 기사 따르기** — `ArticleEventsListener` 가 `ArticlesRemoved` 를 받아 한 트랜잭션에서 대기 행과 평가 · 태그 행을 지운다(tag-R21, 그림 "지운 기사 따르기")
 - **평가 결과 조회** — `ArticleEvaluationsService` 가 평가를 읽어 그 버전의 체계와 태그 기준 · 저장 기준으로 `TagJudgement` 가 판정한다(tag-R15)
+- **활성 키로 푼 평가 · 묶음의 값** — `ActiveEvaluationsService` 가 `ArticleEvaluations.findAll` 로 평가를 읽고 평가 버전마다 `TagKeyLineage.toActive` 의 표로 `ActiveKeys` 가 푼다. 묶음의 값은 `ArticleGroupFacts.of` 가 `GroupShares` 의 몫 규칙으로 센다(tag-R199 · R200)
 - **빠진 태그 채움** — `TagBackfillAdministrationService` 가 한 트랜잭션에서 채움을 기록하고, 작업 역할의 `BackfillMissingTagsJob` 이 1분마다 `TagBackfillRound` 를 돌려 쪽마다 판정 원본을 다시 읽어 태그 행을 더한다(tag-R31, 그림 "채움 요청" · "채움 회차")
 - **평가 현황 · 주제별 보도량** — `EvaluationAdministrationService` · `TopicCoverageService` 가 각자 읽기 전용 트랜잭션 하나에서 평가를 흘려 받아 `OverviewTally` · `CoverageTally` 에 넣는다. 평가 현황의 입력 토큰은 `JudgedSamples` 가 `ArticleTagging.find` 로 붙이고, 주제별 보도량의 계보 표는 `TagKeyLineage.toActive` 로 얻는다(tag-R29 · R30)
 - **평가 검수** — `EvaluationReviewService` 가 읽기 전용 트랜잭션 하나에서 `ReviewFilter` 로 거르거나 `EvaluationSampler` 로 표본을 골라 `EvaluationReviewViews` 로 옮긴다. 상세에는 `ArticleTagging.find` 로 판정 원본의 평가기 · 모델 버전 · 입력 토큰을 붙인다(tag-R33 · R34)
@@ -1185,6 +1239,7 @@ sequenceDiagram
 - `EvaluationRound` — 평가 회차 하나(tag-R18 · R19 · R20). 회차 이름 `tag-evaluation`. 활성 체계 · 저장 기준은 뭉치마다 읽는다(tag-R92 · R173). 일시 실패가 있으면 뭉치 결과가 `BACKED_OFF` 다. 시각과 임대 만료 상한은 `platform` 의 앱 시계(`AppClock.expiredBy(EvaluationSchedule.LEASE)`, platform-R28)에서 얻는다
 - `TagProcessingService` — 공개 조회 `TagProcessing` 의 구현(tag-R198)
 - `ArticleEvaluationsService` — `ArticleEvaluations` 의 구현(tag-R15). 트랜잭션을 열지 않는다
+- `ActiveEvaluationsService` — `ActiveEvaluations` 의 구현(tag-R199 · R200). 평가를 `ArticleEvaluations.MAX_ARTICLES` 씩 읽고 계보 표를 평가 버전마다 한 번 읽는다. 트랜잭션을 열지 않는다
 - `EvaluationAdministrationService` — `EvaluationAdministration` 의 구현. 평가 현황의 트랜잭션은 tag-R149 다
 - `TopicCoverageService` — `TopicCoverage` 의 구현(tag-R30). 트랜잭션은 tag-R156 이다. 평가에 나온 버전마다 체계 · 지금 기준 · 계보 표를 호출 하나 안에서 한 번씩 읽는다
 - `JudgedSamples` — 흘려 받은 평가에 판정 원본의 입력 토큰을 붙여 `EvaluationSample` 로 넘기는 정본(tag-R150). 평가 현황 · 기준 미리보기가 쓰고, 부르는 쪽 트랜잭션 안에서 읽는다. 한 번에 묻는 평가 수 `JudgedSamples.BATCH` 는 tag-R150 이다
@@ -1245,6 +1300,8 @@ sequenceDiagram
 
 - `EvaluationRecord` — 저장할 평가 한 건(태그 판정의 답 `TagAnswers` 와 판정 원본 ID)과 결과 해석(`of`)의 정본(tag-R73 ~ R76). 저장 기준 거르기는 `storedTags` 로 꺼내 빠진 태그 채움도 쓴다(tag-R165)
 - `ImportanceScore` — 중요도 기대값의 정본(tag-R76)
+- `ActiveKeys` — 평가 키를 계보 표로 활성 키로 풀기의 정본(tag-R200)
+- `GroupShares` — 묶음의 키(주제 중분류 · 지역)를 정하는 몫 규칙의 정본. `SHARE_THRESHOLD` 0.5(측정 전)를 갖는다(tag-R202)
 - `TagJudgement` — 조회 시점 판정의 정본(tag-R77 ~ R80). `evaluation` 의 `TagJudgementId` · `TagJudgementView`(모델에 물은 태그 판정의 원본)와 다르다. 저장 행을 그 버전의 체계 순으로 늘어놓기(`ordered`)도 이것이 하고, 판정과 검수 상세(`EvaluationReviewViews`)가 함께 쓴다
 - `VersionMatch` — 태그 기준 · 저장 기준과 체계의 버전이 같다는 사전 조건의 정본. `EvaluationRecord` · `TagJudgement` · `OverviewTally` 가 써서 공개 클래스다
 - `Probabilities` — 확률과 기준의 비교의 정본(tag-R81). 저장 거르기와 판정이 함께 쓴다
@@ -1675,6 +1732,25 @@ sequenceDiagram
 
 - **tag-R198** — 처리 현황(`TagProcessing`)은 태그 평가 회차의 남은 수 · 미룬 수와 회차 기록의 최근 합(`platform` 의 `RoundActivity`)을 낸다([ADR-0348](../adr/0348-each-round-leaves-a-round-record-in-platform-and-the-operator-screen-shows-backlog-and-recent-throughput-per-round.md)). 남은 수는 실패로 남지 않은 대기(점유 중 포함)이고, 미룬 수는 그 가운데 평가 가능 시각이 지금 뒤인 대기(정착 시간 · 일시 실패 미룸)다. `queueCounts()` 와 같은 한 문장에서 센다
 
+### 활성 키와 묶음의 값
+
+판단의 이유는 [ADR-0261](../adr/0261-event-topics-and-regions-are-keys-on-at-least-half-of-evaluated-members-importance-is-the-maximum-and-digest-counts-them-at-query-time.md)에 있다.
+
+- **tag-R199** — 기사 묶음의 값(`ArticleGroupFacts` · `GroupShares` · `ActiveEvaluations.groupFacts`). 하위 규칙은 tag-R201 ~ R205 이다
+- **tag-R200** — 기사의 평가 키(주제 중분류 · 지역 · 대표 형식)는 평가 버전마다 `TagKeyLineage.toActive` 의 표로 활성 키의 집합으로 푼다(`ActiveEvaluations.of` · `ActiveKeys`)
+  - 계보 없이 지운 키는 빠진다. 계보가 여럿으로 풀면 여럿이다
+  - 표의 기준 버전이 평가 버전이 아니면 `IllegalArgumentException` 이다
+  - 표의 활성 버전이 부르는 쪽이 맞출 버전과 다르면(조회 사이의 활성 전환) 빈 값이다. 부르는 쪽이 처음부터 다시 하고, 전체 시도 수는 `ActiveEvaluations.ATTEMPTS` 로 2 다
+- **tag-R201** — 묶음의 값은 묶음마다 그 기사 가운데 평가 있는 기사 전부로 센다. 평가는 활성 키로 푼 것이다(tag-R200)
+  - 사용자 · 기간 · 제외와 무관한 공유 값이고 저장하지 않는다
+  - 묶음은 부르는 쪽이 키마다 넘긴다. 사건의 값은 사건의 소속 기사를 한 묶음으로 센 값이다
+- **tag-R202** — 주제 중분류 · 지역은 그 키가 붙은 기사 수 ÷ 평가 있는 기사 수가 `GroupShares.SHARE_THRESHOLD` 이상(경계 포함)인 키다. `SHARE_THRESHOLD` 는 0.5(측정 전)다
+  - 그 종류의 키가 없는 기사도 분모에 든다
+  - 기사의 키는 붙은 주제 중분류와 붙은 지역이다. 붙은 주제 중분류는 태그 기준 이상인 것이고, `low_confidence` 기사는 가장 높은 하나다
+- **tag-R203** — 묶음 중요도는 평가 있는 기사 중요도의 최대다. 중요도가 있는 기사가 없으면 없다
+- **tag-R204** — 묶음의 `low_confidence` 는 평가 있는 기사가 모두 `low_confidence` 일 때다
+- **tag-R205** — 평가 있는 기사가 없는 묶음은 값이 없다. `groupFacts` 의 결과에서 빠지고, `ArticleGroupFacts.of` 는 빈 입력을 거부한다
+
 ### 폐지한 규칙
 
 - **tag-R17** — (폐지 — 평가 입력의 피드 맥락 상한은 관문 규칙 [evaluation-R17](evaluation.md#태그-판정)이다)
@@ -1795,7 +1871,9 @@ sequenceDiagram
 | [0252](../adr/0252-the-stall-and-duration-of-work-in-progress-are-measured-as-elapsed-time-without-the-jumps-of-the-clock.md) | 진행 중 작업의 멈춤과 걸린 시간은 시계가 넘긴 시간을 뺀 경과로 잰다 |
 | [0254](../adr/0254-evaluation-queue-defers-transient-failures-without-an-attempt-limit-and-counts-retrying-rows-for-the-operator.md) | 평가 대기의 일시 실패는 시도 상한 없이 1시간까지 늘어나는 간격으로 미루고, 운영자 건수는 시도 소진 대신 일시 실패를 겪은 대기를 센다 |
 | [0259](../adr/0259-evaluator-timing-is-owned-by-one-evaluation-type-and-judging-queues-derive-their-leases-from-the-longest-judgement.md) | 평가기 요청 마감 · 판정 한 번의 가장 긴 시간 · 일시 실패 뒤 간격은 `evaluation` 의 공개 타입 하나가 정본이고, 판정을 부르는 대기의 점유 기간은 판정 한 번의 가장 긴 시간에서 계산한다 |
+| [0261](../adr/0261-event-topics-and-regions-are-keys-on-at-least-half-of-evaluated-members-importance-is-the-maximum-and-digest-counts-them-at-query-time.md) | 사건의 주제 · 지역은 평가 있는 소속 기사의 절반 이상에 붙은 키, 중요도는 최대이고, 조회 때 센다(세는 모듈과 규칙의 정본은 ADR-0367 이 부분 대체) |
 | [0285](../adr/0285-importance-asks-what-the-matter-now-changes-and-levels-run-to-society-wide-in-four-steps-without-field-words.md) | 중요도 질문은 사안이 지금 일으키는 일로 묻고, 수준은 분야 말 없이 사회 전반까지 네 단계로 쓴다 |
 | [0286](../adr/0286-the-number-of-importance-levels-is-set-by-the-tag-set-from-one-without-gaps-two-to-five.md) | 중요도 수준 수는 체계가 정한다 — 1 부터 빈 곳 없이 2 ~ 5 개 |
 | [0347](../adr/0347-a-recurring-round-takes-another-batch-of-the-same-size-within-a-time-budget-while-its-queue-has-more.md) | 반복 회차는 뭉치를 마친 뒤 가져올 대기가 남았으면 시간 예산 안에서 같은 크기의 뭉치를 다시 가져온다 |
 | [0348](../adr/0348-each-round-leaves-a-round-record-in-platform-and-the-operator-screen-shows-backlog-and-recent-throughput-per-round.md) | 회차마다 회차 기록을 남기고, 운영자 화면 처리 현황이 회차마다 밀린 수와 최근 1시간 처리량을 보인다 |
+| [0367](../adr/0367-event-values-and-active-key-resolution-are-a-public-tag-query-over-article-groups.md) | 사건의 값 규칙과 활성 키 풀기는 `tag` 가 기사 묶음의 공개 조회로 낸다 |

@@ -7,10 +7,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalDouble;
 
-import net.yozmnews.digest.domain.interest.InterestWeights;
 import net.yozmnews.digest.domain.selection.CandidateRank;
 import net.yozmnews.digest.domain.selection.SelectedEvent;
 import net.yozmnews.event.EventId;
+import net.yozmnews.user.CandidateInterests;
 
 /**
  * 항목의 순위와 주요 뉴스 · 헤드라인 가르기 — 정본 · docs/specs/digest.md §5 · digest-R47
@@ -35,7 +35,7 @@ public final class ItemPlan {
 	 * @return 주요 뉴스 항목(순서대로) 다음 헤드라인 항목(순서대로)과 요약문이 짧은 항목 수
 	 * @throws IllegalArgumentException 요약문 길이가 없는 사건이 있거나 최소가 음수일 때
 	 */
-	public static ItemArrangement arrange(List<DigestItemPlan> items, InterestWeights weights,
+	public static ItemArrangement arrange(List<DigestItemPlan> items, CandidateInterests weights,
 			Map<EventId, Integer> summaryLengths, int minSummaryLength) {
 		Objects.requireNonNull(items, "items");
 		Objects.requireNonNull(weights, "weights");
@@ -103,7 +103,7 @@ public final class ItemPlan {
 	}
 
 	/** 항목 점수 — 항목 안 사건 점수의 최대, 점수가 있는 사건이 없으면 빈 값 */
-	static OptionalDouble score(DigestItemPlan item, InterestWeights weights) {
+	static OptionalDouble score(DigestItemPlan item, CandidateInterests weights) {
 		return item.events()
 			.stream()
 			.map(event -> CandidateRank.score(event.event(), weights))

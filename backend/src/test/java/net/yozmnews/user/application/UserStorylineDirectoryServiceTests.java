@@ -11,12 +11,12 @@ import java.util.Set;
 import net.yozmnews.TestcontainersConfiguration;
 import net.yozmnews.platform.UserId;
 import net.yozmnews.storyline.StorylineId;
-import net.yozmnews.user.InterestSignalWindow;
 import net.yozmnews.user.UserStorylineDirectory;
-import net.yozmnews.user.UserStorylineFixtures.Saved;
 import net.yozmnews.user.UserStorylineFixtures;
+import net.yozmnews.user.UserStorylineFixtures.Saved;
 import net.yozmnews.user.UserStorylineId;
 import net.yozmnews.user.UserStorylineView;
+import net.yozmnews.user.domain.interest.InterestWindow;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,9 +46,6 @@ class UserStorylineDirectoryServiceTests {
 	StorylineSubscriptions subscriptions;
 
 	@Autowired
-	InterestSignalWindow window;
-
-	@Autowired
 	JdbcClient jdbc;
 
 	@BeforeEach
@@ -75,7 +72,7 @@ class UserStorylineDirectoryServiceTests {
 		List<Saved> before = UserStorylineFixtures.saved(this.jdbc, user);
 		Instant now = TRACKED.plusSeconds(240);
 
-		List<UserStorylineView> read = this.directory.of(user, this.window.start(now), now);
+		List<UserStorylineView> read = this.directory.of(user, InterestWindow.start(now), now);
 
 		// 쓰지 않는다 — 저장 행은 그대로다(갈라지기 전의 하나)
 		assertThat(UserStorylineFixtures.saved(this.jdbc, user)).isEqualTo(before);
@@ -90,7 +87,7 @@ class UserStorylineDirectoryServiceTests {
 
 		// 저장하는 따라가기 뒤에 다시 읽어도 추적 대상과 추적 여부가 같다
 		this.subscriptions.view(user, now);
-		List<UserStorylineView> after = this.directory.of(user, this.window.start(now), now);
+		List<UserStorylineView> after = this.directory.of(user, InterestWindow.start(now), now);
 		assertThat(after).extracting(UserStorylineView::tops, UserStorylineView::tracked)
 			.containsExactlyElementsOf(
 					read.stream().map(view -> org.assertj.core.groups.Tuple.tuple(view.tops(), view.tracked())).toList());
@@ -105,7 +102,7 @@ class UserStorylineDirectoryServiceTests {
 		Instant now = TRACKED.plus(Duration.ofDays(200));
 
 		// 대조 — 지금 기준의 창에는 그 반응이 없다
-		assertThat(this.directory.of(user, this.window.start(now), now)).isEmpty();
+		assertThat(this.directory.of(user, InterestWindow.start(now), now)).isEmpty();
 		assertThat(this.directory.of(user, TRACKED, now))
 			.containsExactly(new UserStorylineView(null, new StorylineId(old), Set.of(new StorylineId(old)), false));
 	}

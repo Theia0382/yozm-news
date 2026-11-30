@@ -11,9 +11,9 @@ import net.yozmnews.TestcontainersConfiguration;
 import net.yozmnews.digest.DigestRounds;
 import net.yozmnews.digest.DigestRows;
 import net.yozmnews.digest.domain.exposure.ExposureRepository;
-import net.yozmnews.digest.domain.interest.ExposureRow;
 import net.yozmnews.event.EventId;
 import net.yozmnews.platform.UserId;
+import net.yozmnews.user.DigestExposure;
 import org.jobrunr.scheduling.JobScheduler;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,7 +31,7 @@ import org.springframework.test.context.TestPropertySource;
  * 실제 PostgreSQL 위에서 다이제스트 · 섹션 · 섹션 사건 행을 직접 넣는다. 섹션 사건의 사건은 행만 있으면 되므로 사건 테이블에 넣지 않는다(모듈
  * 사이라 FK 가 없다).
  * <p>
- * 지키는 규칙: digest-R24
+ * 지키는 규칙: user-R148
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -72,10 +72,10 @@ class JdbcExposureRepositoryTests {
 		DigestRows.item(this.jdbc, digest, 901, 902, 903);
 		DigestRows.item(this.jdbc, digest, 904, 905);
 
-		List<ExposureRow> rows = this.exposures.exposures(new UserId(USER), FROM, TO);
+		List<DigestExposure> rows = this.exposures.exposures(new UserId(USER), FROM, TO);
 
 		assertThat(rows).extracting(row -> row.event().value()).containsExactly(901L, 902L, 903L, 904L, 905L);
-		assertThat(rows).extracting(ExposureRow::share)
+		assertThat(rows).extracting(DigestExposure::share)
 			.containsExactly(1.0 / 3, 1.0 / 3, 1.0 / 3, 0.5, 0.5);
 		assertThat(rows).allSatisfy(row -> {
 			assertThat(row.digestId()).isEqualTo(digest);
@@ -109,9 +109,9 @@ class JdbcExposureRepositoryTests {
 		this.jdbc.sql("update digests set status = 'EMPTY' where id = :id").param("id", empty).update();
 
 		assertThat(this.exposures.exposures(new UserId(USER), FROM, TO)).containsExactly(
-				new ExposureRow(covered, LocalDate.parse("2026-11-02"), new EventId(901),
+				new DigestExposure(covered, LocalDate.parse("2026-11-02"), new EventId(901),
 						Instant.parse("2026-11-02T06:00:00Z"), 1.0),
-				new ExposureRow(shown, LocalDate.parse("2026-11-02"), new EventId(902),
+				new DigestExposure(shown, LocalDate.parse("2026-11-02"), new EventId(902),
 						Instant.parse("2026-11-02T08:00:00Z"), 1.0));
 	}
 
@@ -131,7 +131,7 @@ class JdbcExposureRepositoryTests {
 		long digest = DigestRows.digest(this.jdbc, USER, "2026-11-04", "2026-11-03T20:00:00Z");
 		DigestRows.item(this.jdbc, digest, 908);
 
-		assertThat(this.exposures.exposures(new UserId(USER), FROM, TO)).extracting(ExposureRow::digestDate)
+		assertThat(this.exposures.exposures(new UserId(USER), FROM, TO)).extracting(DigestExposure::digestDate)
 			.containsExactly(LocalDate.parse("2026-11-04"));
 	}
 

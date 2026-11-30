@@ -7,11 +7,11 @@ import java.util.Objects;
 import java.util.Optional;
 
 import net.yozmnews.platform.UserId;
-import net.yozmnews.user.domain.interest.DigestSchedule;
-import net.yozmnews.user.domain.interest.InterestSettings;
-import net.yozmnews.user.domain.interest.InterestSettingsRepository;
-import net.yozmnews.user.domain.interest.ReportSettings;
-import net.yozmnews.user.domain.interest.Timezones;
+import net.yozmnews.user.domain.settings.DigestSchedule;
+import net.yozmnews.user.domain.settings.InterestSettings;
+import net.yozmnews.user.domain.settings.InterestSettingsRepository;
+import net.yozmnews.user.domain.settings.ReportSettings;
+import net.yozmnews.user.domain.settings.Timezones;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

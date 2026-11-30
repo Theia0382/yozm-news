@@ -17,10 +17,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.yozmnews.TestClocks;
 import net.yozmnews.TestcontainersConfiguration;
 import net.yozmnews.article.ArticleDirectory;
-import net.yozmnews.digest.InterestHistory;
-import net.yozmnews.digest.InterestHistorySpan;
-import net.yozmnews.digest.InterestPoint;
-import net.yozmnews.digest.InterestTimeline;
 import net.yozmnews.event.EventArticles;
 import net.yozmnews.event.EventDirectory;
 import net.yozmnews.event.EventId;
@@ -59,6 +55,10 @@ import net.yozmnews.tag.TagSetThresholds;
 import net.yozmnews.tag.TagSetView;
 import net.yozmnews.user.DigestInterests;
 import net.yozmnews.user.DigestInterestsDirectory;
+import net.yozmnews.user.InterestHistory;
+import net.yozmnews.user.InterestHistorySpan;
+import net.yozmnews.user.InterestPoint;
+import net.yozmnews.user.InterestTimeline;
 import net.yozmnews.user.StorylineSubscriptionAction;
 import net.yozmnews.user.StorylineSubscriptionCause;
 import net.yozmnews.user.StorylineSubscriptionChange;
@@ -88,7 +88,7 @@ import tools.jackson.databind.json.JsonMapper;
  * 계정 없음 · 태그 체계 버전 어긋남.
  * <p>
  * {@code tag} · {@code storyline} · {@code event} · {@code article} · {@code report} 는 실제 조회와 저장소다. 계정과 관심 신호 이력이 있어야 하는
- * {@code user} 의 관심 설정 · 사용자 스토리라인 · 정리 · 추적 이력과 {@code digest} 의 관심사 히스토리는 그 모듈의 공개 조회 계약대로 값을 돌려주는
+ * {@code user} 의 관심 설정 · 관심사 히스토리 · 사용자 스토리라인 · 정리 · 추적 이력은 그 모듈의 공개 조회 계약대로 값을 돌려주는
  * 대역이다 — 그 조회의 판정은 각 모듈의 시험이 지킨다. 지키는 규칙: report-R14 ~ report-R21
  */
 @Import(TestcontainersConfiguration.class)

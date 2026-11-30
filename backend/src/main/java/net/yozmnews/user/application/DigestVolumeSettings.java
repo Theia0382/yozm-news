@@ -5,10 +5,10 @@ import java.util.Objects;
 
 import net.yozmnews.platform.UserId;
 import net.yozmnews.user.SummaryLength;
-import net.yozmnews.user.domain.interest.CandidateVolume;
-import net.yozmnews.user.domain.interest.DigestVolume;
-import net.yozmnews.user.domain.interest.InterestSettings;
-import net.yozmnews.user.domain.interest.InterestSettingsRepository;
+import net.yozmnews.user.domain.settings.CandidateVolume;
+import net.yozmnews.user.domain.settings.DigestVolume;
+import net.yozmnews.user.domain.settings.InterestSettings;
+import net.yozmnews.user.domain.settings.InterestSettingsRepository;
 import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

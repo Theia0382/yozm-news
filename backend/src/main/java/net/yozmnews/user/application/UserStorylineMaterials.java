@@ -124,7 +124,7 @@ class UserStorylineMaterials {
 			}
 		}
 		Set<Long> tops = new HashSet<>();
-		for (List<EventId> chunk : chunks(events, StorylineDirectory.MAX_TOP_EVENTS)) {
+		for (List<EventId> chunk : Chunks.of(events, StorylineDirectory.MAX_TOP_EVENTS)) {
 			this.storylines.topsOf(chunk)
 				.values()
 				.forEach(found -> found.forEach(top -> tops.add(top.value())));
@@ -146,7 +146,7 @@ class UserStorylineMaterials {
 	/** 받은 스토리라인 ID → 그 꼭대기 — 합쳐졌으면 남는 쪽의 꼭대기, 없는 스토리라인은 빠진다 */
 	Map<Long, Long> topsOfStorylines(Collection<Long> storylineIds) {
 		Map<Long, Long> tops = new HashMap<>();
-		for (List<StorylineId> chunk : chunks(storylineIds.stream().map(StorylineId::new).toList(),
+		for (List<StorylineId> chunk : Chunks.of(storylineIds.stream().map(StorylineId::new).toList(),
 				StorylineDirectory.MAX_TOP_STORYLINES)) {
 			this.storylines.topsOfStorylines(chunk)
 				.forEach((storyline, top) -> tops.put(storyline.value(), top.value()));
@@ -168,7 +168,7 @@ class UserStorylineMaterials {
 
 	private Map<Long, Set<Long>> reachOf(Set<Long> tops) {
 		Map<Long, Set<Long>> continuations = new HashMap<>();
-		for (List<StorylineId> chunk : chunks(tops.stream().map(StorylineId::new).toList(),
+		for (List<StorylineId> chunk : Chunks.of(tops.stream().map(StorylineId::new).toList(),
 				StorylineDirectory.MAX_TOP_STORYLINES)) {
 			this.storylines.continuationsOf(chunk).forEach((storyline, reached) -> {
 				Set<Long> ids = new HashSet<>();
@@ -177,15 +177,6 @@ class UserStorylineMaterials {
 			});
 		}
 		return continuations;
-	}
-
-	private static <T> List<List<T>> chunks(Collection<T> values, int size) {
-		List<T> distinct = values.stream().distinct().toList();
-		List<List<T>> chunks = new ArrayList<>();
-		for (int from = 0; from < distinct.size(); from += size) {
-			chunks.add(distinct.subList(from, Math.min(distinct.size(), from + size)));
-		}
-		return chunks;
 	}
 
 	private static Instant earlier(Instant a, Instant b) {
