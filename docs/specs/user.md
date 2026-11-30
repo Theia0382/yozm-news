@@ -1417,7 +1417,7 @@ public interface SummaryJobQueue {
 - **user-R113** — 추적 이력은 읽기 전용 트랜잭션 하나에서 읽고 쓰지 않는다. 설정 행을 잠그지 않고 사용자 스토리라인을 맞추지 않는다. 소비자 조회(user-R55)를 거치지 않는다([ADR-0244](../adr/0244-the-storyline-subscription-history-handler-is-opened-by-user-without-a-key-and-reads-recent-pages-in-the-module.md))
 - **user-R145** — 추적은 그 사용자에게 닿은 흐름만 받는다 — 누른 스토리라인의 꼭대기를 추적 대상으로 가진 그 사용자의 사용자 스토리라인(맞춘 뒤, user-R102)이 있거나, `ReceivedStorylineTops.received` 가 그 꼭대기를 받은 다이제스트 항목의 것이라고 답할 때다. 아니면 바꾸지 않고 이력도 없이 `UNKNOWN_STORYLINE` 이다. 그 까닭은 [ADR-0356](../adr/0356-flow-tracking-accepts-only-flows-that-reached-the-user.md)에 있다
   - 받은 항목은 덮이지 않은 날짜별로 보이는 다이제스트의 항목이고, 생성 때 저장한 꼭대기를 지금 꼭대기로 풀어 견준다(digest-R245)
-  - 화면의 추적 버튼 자리(다이제스트 항목 · 사건 흐름 탭 · 개인 흐름 화면 · 공용 타임라인)는 모두 이 범위다
+  - 화면의 추적 버튼 자리(다이제스트 항목 · 사건 흐름 탭 · 개인 흐름 화면)는 모두 이 범위다
 
 ### 사용자 스토리라인
 
