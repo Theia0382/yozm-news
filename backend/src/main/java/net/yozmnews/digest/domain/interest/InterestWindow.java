@@ -11,6 +11,7 @@ import java.util.Set;
 import net.yozmnews.event.EventId;
 import net.yozmnews.feedback.FeedbackChange;
 import net.yozmnews.storyline.StorylineId;
+import net.yozmnews.user.DigestExposure;
 import net.yozmnews.user.StorylineSubscriptionChange;
 import net.yozmnews.user.TopicSubscriptionChange;
 
@@ -50,12 +51,12 @@ public final class InterestWindow {
 		Objects.requireNonNull(record, "record");
 		Objects.requireNonNull(windowEnd, "windowEnd");
 		Instant from = start(reference);
-		List<ExposureRow> rows = record.exposures()
+		List<DigestExposure> rows = record.exposures()
 			.stream()
 			.filter(row -> within(row.exposedAt(), from, windowEnd))
 			.toList();
 		Map<EventId, Latest> latest = new HashMap<>();
-		for (ExposureRow row : rows) {
+		for (DigestExposure row : rows) {
 			latest.merge(row.event(), Latest.of(row), Latest::merge);
 		}
 		Map<EventId, Exposure> exposures = new HashMap<>();
@@ -100,7 +101,7 @@ public final class InterestWindow {
 	/** 사건 하나의 지금까지 가장 늦은 다이제스트와 그 다이제스트에서 모은 몫 합 */
 	private record Latest(Instant at, long digestId, double share) {
 
-		static Latest of(ExposureRow row) {
+		static Latest of(DigestExposure row) {
 			return new Latest(row.exposedAt(), row.digestId(), row.share());
 		}
 

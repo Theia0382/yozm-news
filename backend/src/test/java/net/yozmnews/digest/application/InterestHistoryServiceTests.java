@@ -23,7 +23,6 @@ import net.yozmnews.digest.InterestPeriodView;
 import net.yozmnews.digest.InterestPoint;
 import net.yozmnews.digest.InterestTimeline;
 import net.yozmnews.digest.TopicSubscriptionStep;
-import net.yozmnews.digest.domain.exposure.ExposureRepository;
 import net.yozmnews.event.EventArticles;
 import net.yozmnews.event.EventDirectory;
 import net.yozmnews.feedback.EventFeedback;
@@ -37,6 +36,7 @@ import net.yozmnews.tag.TagKind;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.tag.application.LineageActiveEvaluations;
+import net.yozmnews.user.DigestExposures;
 import net.yozmnews.user.StorylineSubscriptionDirectory;
 import net.yozmnews.user.TopicSubscriptionAction;
 import net.yozmnews.user.TopicSubscriptionHistory;
@@ -83,7 +83,7 @@ class InterestHistoryServiceTests {
 	InterestMaterials materials;
 
 	@Autowired
-	ExposureRepository exposures;
+	DigestExposures exposures;
 
 	@Autowired
 	EventFeedback feedback;

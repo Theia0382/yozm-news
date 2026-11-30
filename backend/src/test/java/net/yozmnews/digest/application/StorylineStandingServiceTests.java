@@ -10,7 +10,6 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import net.yozmnews.TestcontainersConfiguration;
-import net.yozmnews.digest.domain.exposure.ExposureRepository;
 import net.yozmnews.event.EventDirectory;
 import net.yozmnews.feedback.EventFeedback;
 import net.yozmnews.platform.UserId;
@@ -23,6 +22,7 @@ import net.yozmnews.tag.TagKeyMapping;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.tag.application.LineageActiveEvaluations;
+import net.yozmnews.user.DigestExposures;
 import net.yozmnews.user.StorylineStanding;
 import net.yozmnews.user.StorylineSubscriptionDirectory;
 import net.yozmnews.user.TopicSubscriptionHistory;
@@ -75,7 +75,7 @@ class StorylineStandingServiceTests {
 	CurrentInterests currentInterests;
 
 	@Autowired
-	ExposureRepository exposures;
+	DigestExposures exposures;
 
 	@Autowired
 	EventFeedback feedback;

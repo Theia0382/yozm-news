@@ -21,6 +21,7 @@ import net.yozmnews.feedback.FeedbackChange;
 import net.yozmnews.feedback.FeedbackValue;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.tag.TagSetId;
+import net.yozmnews.user.DigestExposure;
 import net.yozmnews.user.TopicSubscriptionAction;
 import net.yozmnews.user.TopicSubscriptionCause;
 import net.yozmnews.user.TopicSubscriptionChange;
@@ -173,8 +174,8 @@ class InterestTimelinesTests {
 	}
 
 	/** 사건 하나인 항목의 노출 행(몫 1) — 다이제스트는 사건마다 다르다 */
-	private static ExposureRow exposure(long event, Instant at) {
-		return new ExposureRow(event, LocalDate.ofInstant(at, ZoneOffset.UTC), event(event), at, 1.0);
+	private static DigestExposure exposure(long event, Instant at) {
+		return new DigestExposure(event, LocalDate.ofInstant(at, ZoneOffset.UTC), event(event), at, 1.0);
 	}
 
 	private static FeedbackChange feedback(long event, FeedbackValue value) {

@@ -18,6 +18,7 @@ import net.yozmnews.feedback.FeedbackChange;
 import net.yozmnews.feedback.FeedbackValue;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.tag.TagSetId;
+import net.yozmnews.user.DigestExposure;
 import net.yozmnews.user.StorylineSubscriptionAction;
 import net.yozmnews.user.StorylineSubscriptionCause;
 import net.yozmnews.user.StorylineSubscriptionChange;
@@ -328,7 +329,7 @@ class InterestWindowTests {
 	@Test
 	void theTopsOfOneUserStorylineShareOneInterest() {
 		// 앞 스토리라인 TREE 의 사건 셋을 하루 뒤에 보고 모두 싫어요 — 뒤 스토리라인 OTHER_TREE 는 본 적이 없다
-		List<ExposureRow> exposures = List.of(exposure(1, DAY_AFTER), exposure(2, DAY_AFTER), exposure(3, DAY_AFTER));
+		List<DigestExposure> exposures = List.of(exposure(1, DAY_AFTER), exposure(2, DAY_AFTER), exposure(3, DAY_AFTER));
 		Map<EventId, List<StorylineId>> tops = Map.of(event(1), List.of(TREE), event(2), List.of(TREE), event(3),
 				List.of(TREE));
 		List<FeedbackChange> dislikes = List.of(feedback(1, FeedbackValue.DISLIKE, DAY_AFTER),
@@ -356,7 +357,7 @@ class InterestWindowTests {
 	void aTopInSeveralUserStorylinesGetsTheValuesOfAllOfThem() {
 		// 갈라지기 전 꼭대기 TREE 는 묶음 0 · 1 에, 갈래 OTHER_TREE 는 묶음 1 에만. TREE 의 사건 하나에 좋아요 · OTHER_TREE 의 사건
 		// 둘에 싫어요(모두 하루 뒤, 무게 1) — 묶음 0: E = 1 · F = 1 → 1 ÷ 4, 묶음 1: E = 3 · F = −1 → −1 ÷ 6
-		List<ExposureRow> exposures = List.of(exposure(1, DAY_AFTER), exposure(2, DAY_AFTER), exposure(3, DAY_AFTER));
+		List<DigestExposure> exposures = List.of(exposure(1, DAY_AFTER), exposure(2, DAY_AFTER), exposure(3, DAY_AFTER));
 		Map<EventId, List<StorylineId>> tops = Map.of(event(1), List.of(TREE), event(2), List.of(OTHER_TREE), event(3),
 				List.of(OTHER_TREE));
 		List<FeedbackChange> reactions = List.of(feedback(1, FeedbackValue.LIKE, DAY_AFTER),
@@ -376,7 +377,7 @@ class InterestWindowTests {
 
 	@Test
 	void aTopWithoutAUserStorylineHasNoStorylineInterestButKeepsItsTopic() {
-		List<ExposureRow> exposures = List.of(exposure(1, DAY_AFTER));
+		List<DigestExposure> exposures = List.of(exposure(1, DAY_AFTER));
 		Map<EventId, List<StorylineId>> tops = Map.of(event(1), List.of(TREE));
 		List<FeedbackChange> dislike = List.of(feedback(1, FeedbackValue.DISLIKE, DAY_AFTER));
 		// 대조 — 묶음이 있으면 TREE = −1 ÷ 4
@@ -436,7 +437,7 @@ class InterestWindowTests {
 	}
 
 	/** 꼭대기 없는 재료 — 주제 관심만의 시험 */
-	private static InterestRecord record(List<ExposureRow> exposures, Map<EventId, Set<String>> subtopics,
+	private static InterestRecord record(List<DigestExposure> exposures, Map<EventId, Set<String>> subtopics,
 			List<FeedbackChange> feedback, List<TopicSubscriptionChange> topics,
 			List<StorylineSubscriptionChange> storylines, Map<StorylineId, StorylineId> storylineTops) {
 		return new InterestRecord(TAG_SET, exposures, subtopics, Map.of(), feedback, topics, storylines,
@@ -444,7 +445,7 @@ class InterestWindowTests {
 	}
 
 	/** 노출 사건의 꼭대기가 있는 재료 */
-	private static InterestRecord record(List<ExposureRow> exposures, Map<EventId, Set<String>> subtopics,
+	private static InterestRecord record(List<DigestExposure> exposures, Map<EventId, Set<String>> subtopics,
 			Map<EventId, List<StorylineId>> tops, List<FeedbackChange> feedback) {
 		return new InterestRecord(TAG_SET, exposures, subtopics, tops, feedback, List.of(), List.of(), Map.of(),
 				userStorylinesOf(tops.values().stream().flatMap(List::stream).toList()));
@@ -465,12 +466,12 @@ class InterestWindowTests {
 	}
 
 	/** 몫 1 인 노출 행 — 다이제스트는 노출 시각마다 다르다 */
-	private static ExposureRow exposure(long event, Instant at) {
+	private static DigestExposure exposure(long event, Instant at) {
 		return exposure(at.getEpochSecond(), event(event), at, 1.0);
 	}
 
-	private static ExposureRow exposure(long digest, EventId event, Instant at, double share) {
-		return new ExposureRow(digest, LocalDate.ofInstant(at, ZoneOffset.UTC), event, at, share);
+	private static DigestExposure exposure(long digest, EventId event, Instant at, double share) {
+		return new DigestExposure(digest, LocalDate.ofInstant(at, ZoneOffset.UTC), event, at, share);
 	}
 
 	/** 그대로인 사건의 이력 행 — 기록한 사건과 지금 사건이 같다 */

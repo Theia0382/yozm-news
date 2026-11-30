@@ -11,8 +11,6 @@ import java.util.Optional;
 import java.util.Set;
 
 import net.yozmnews.article.ArticleId;
-import net.yozmnews.digest.domain.exposure.ExposureRepository;
-import net.yozmnews.digest.domain.interest.ExposureRow;
 import net.yozmnews.digest.domain.interest.InterestFormula;
 import net.yozmnews.digest.domain.interest.InterestRecord;
 import net.yozmnews.digest.domain.interest.InterestSignals;
@@ -28,6 +26,8 @@ import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.tag.ActiveEvaluations;
 import net.yozmnews.tag.ArticleGroupFacts;
 import net.yozmnews.tag.TagSetId;
+import net.yozmnews.user.DigestExposure;
+import net.yozmnews.user.DigestExposures;
 import net.yozmnews.user.StorylineSubscriptionChange;
 import net.yozmnews.user.StorylineSubscriptionDirectory;
 import net.yozmnews.user.TopicSubscriptionChanges;
@@ -37,7 +37,7 @@ import net.yozmnews.user.UserStorylineView;
 import org.springframework.stereotype.Service;
 
 /**
- * 관심도의 재료를 범위 하나에서 읽는다 — 노출 행(자기 섹션 사건 행 · 다이제스트 날짜 · 몫) · 좋아요 / 싫어요 이력({@code feedback} — 행마다 지금
+ * 관심도의 재료를 범위 하나에서 읽는다 — 노출 행({@link DigestExposures} — 다이제스트 날짜 · 몫) · 좋아요 / 싫어요 이력({@code feedback} — 행마다 지금
  * 사건) · 주제 구독 변경 · 스토리라인 구독 변경({@code user}) · 노출 사건의 주제(소속 기사의 평가 — {@code tag}) · 노출 사건의 꼭대기와 구독
  * 스토리라인의 꼭대기({@code storyline}) · 사용자 스토리라인 묶음({@code user} 의 {@link UserStorylineDirectory} — 같은 범위의 신호로 낸
  * 것, 쓰지 않는다). 노출 행의 사건은 {@code event} 로 지금 사건으로 풀고, 지운 사건의 행은 버린다. 기준 시각마다 창으로 자르는 일은
@@ -49,7 +49,7 @@ import org.springframework.stereotype.Service;
 @Service
 class InterestMaterials {
 
-	private final ExposureRepository exposures;
+	private final DigestExposures exposures;
 
 	private final EventFeedback feedback;
 
@@ -65,7 +65,7 @@ class InterestMaterials {
 
 	private final UserStorylineDirectory userStorylines;
 
-	InterestMaterials(ExposureRepository exposures, EventFeedback feedback, ActiveEvaluations activeEvaluations,
+	InterestMaterials(DigestExposures exposures, EventFeedback feedback, ActiveEvaluations activeEvaluations,
 			TopicSubscriptionHistory topicHistory, StorylineSubscriptionDirectory storylineSubscriptions,
 			StorylineDirectory storylines, EventDirectory events, UserStorylineDirectory userStorylines) {
 		this.exposures = Objects.requireNonNull(exposures, "exposures");
@@ -88,9 +88,9 @@ class InterestMaterials {
 	Optional<InterestRecord> read(UserId user, TagSetId active, Instant from, Instant to) {
 		Objects.requireNonNull(user, "user");
 		Objects.requireNonNull(active, "active");
-		List<ExposureRow> exposed = current(this.exposures.exposures(user, from, to));
+		List<DigestExposure> exposed = current(this.exposures.of(user, from, to));
 		Optional<Map<EventId, Set<String>>> subtopics = subtopics(
-				exposed.stream().map(ExposureRow::event).distinct().toList(), active);
+				exposed.stream().map(DigestExposure::event).distinct().toList(), active);
 		if (subtopics.isEmpty()) {
 			return Optional.empty();
 		}
@@ -101,7 +101,7 @@ class InterestMaterials {
 		}
 		List<StorylineSubscriptionChange> storylineChanges = this.storylineSubscriptions.changes(user, from, to);
 		Map<EventId, List<StorylineId>> tops = StorylineTopsQueries.ofEvents(this.storylines,
-				exposed.stream().map(ExposureRow::event).toList());
+				exposed.stream().map(DigestExposure::event).toList());
 		Map<StorylineId, StorylineId> storylineTops = StorylineTopsQueries.ofStorylines(this.storylines,
 				InterestSignals.storylinesToRead(storylineChanges));
 		return Optional.of(new InterestRecord(active, exposed, subtopics.get(), tops, reactions, topics.changes(),
@@ -127,15 +127,15 @@ class InterestMaterials {
 	/**
 	 * 노출 행의 사건을 지금 사건으로 푼다 — {@link EventDirectory#MAX_RESOLVE_EVENTS} 씩 나눠 묻고, 지운 사건의 행은 버린다. 순서 그대로
 	 */
-	private List<ExposureRow> current(List<ExposureRow> rows) {
-		List<EventId> ids = rows.stream().map(ExposureRow::event).distinct().toList();
+	private List<DigestExposure> current(List<DigestExposure> rows) {
+		List<EventId> ids = rows.stream().map(DigestExposure::event).distinct().toList();
 		Map<EventId, EventId> current = new HashMap<>();
 		for (int i = 0; i < ids.size(); i += EventDirectory.MAX_RESOLVE_EVENTS) {
 			int end = Math.min(ids.size(), i + EventDirectory.MAX_RESOLVE_EVENTS);
 			current.putAll(this.events.currentOf(ids.subList(i, end)));
 		}
-		List<ExposureRow> resolved = new ArrayList<>(rows.size());
-		for (ExposureRow row : rows) {
+		List<DigestExposure> resolved = new ArrayList<>(rows.size());
+		for (DigestExposure row : rows) {
 			EventId now = current.get(row.event());
 			if (now != null) {
 				resolved.add(row.withEvent(now));

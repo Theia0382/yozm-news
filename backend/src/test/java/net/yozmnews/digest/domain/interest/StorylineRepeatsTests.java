@@ -10,6 +10,7 @@ import java.util.Set;
 
 import net.yozmnews.event.EventId;
 import net.yozmnews.storyline.StorylineId;
+import net.yozmnews.user.DigestExposure;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -84,7 +85,7 @@ class StorylineRepeatsTests {
 		// 갈라지기 전 꼭대기 TREE 는 묶음 0 · 1 에, 형제 갈래 OTHER 는 묶음 1 에만 — OTHER 를 3일 전에 본 뒤 TREE 의 첫 사건은
 		// 묶음 1 을 함께 가져 반복이다
 		Map<EventId, List<StorylineId>> tops = Map.of(EARLIER, List.of(OTHER), LATER, List.of(TREE));
-		List<ExposureRow> rows = List.of(row(10, D.minusDays(3), EARLIER), row(11, D, LATER));
+		List<DigestExposure> rows = List.of(row(10, D.minusDays(3), EARLIER), row(11, D, LATER));
 
 		assertThat(StorylineRepeats.repeated(tops,
 				new UserStorylines(Map.of(TREE, Set.of(0, 1), OTHER, Set.of(1)), Set.of()), rows))
@@ -98,7 +99,7 @@ class StorylineRepeatsTests {
 	@Test
 	void aLaterStorylineOfTheSameUserStorylineSeenWithinSevenDaysIsARepeat() {
 		Map<EventId, List<StorylineId>> tops = Map.of(EARLIER, List.of(TREE), LATER, List.of(OTHER));
-		List<ExposureRow> rows = List.of(row(10, D.minusDays(3), EARLIER), row(11, D, LATER));
+		List<DigestExposure> rows = List.of(row(10, D.minusDays(3), EARLIER), row(11, D, LATER));
 		// 대조 — 묶음이 없거나 서로 다른 묶음이면 꼭대기가 달라 반복이 아니다
 		assertThat(StorylineRepeats.repeated(tops, UserStorylines.NONE, rows)).isEmpty();
 		assertThat(StorylineRepeats.repeated(tops, new UserStorylines(Map.of(TREE, Set.of(0), OTHER, Set.of(1)), Set.of()), rows))
@@ -111,12 +112,12 @@ class StorylineRepeatsTests {
 			.containsExactly(LATER);
 	}
 
-	private static ExposureRow row(long digest, LocalDate date, EventId event) {
-		return new ExposureRow(digest, date, event, Instant.parse(date + "T00:00:00Z"), 1.0);
+	private static DigestExposure row(long digest, LocalDate date, EventId event) {
+		return new DigestExposure(digest, date, event, Instant.parse(date + "T00:00:00Z"), 1.0);
 	}
 
 	/** 사용자 스토리라인 묶음이 없는 재료 — 꼭대기 단위로 가른다 */
-	private static Set<EventId> repeated(Map<EventId, List<StorylineId>> tops, List<ExposureRow> rows) {
+	private static Set<EventId> repeated(Map<EventId, List<StorylineId>> tops, List<DigestExposure> rows) {
 		return StorylineRepeats.repeated(tops, UserStorylines.NONE, rows);
 	}
 

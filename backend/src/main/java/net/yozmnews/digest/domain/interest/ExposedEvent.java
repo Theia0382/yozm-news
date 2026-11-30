@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import net.yozmnews.feedback.FeedbackValue;
+import net.yozmnews.user.DigestExposure;
 
 /**
  * 관심도가 보는 노출 사건 하나 — 키 종류(주제 중분류 등)에 무관하다. docs/specs/digest.md §5
@@ -29,7 +30,7 @@ public record ExposedEvent<K>(Map<K, Double> keys, Instant exposedAt, double sha
 		});
 		Objects.requireNonNull(exposedAt, "exposedAt");
 		Objects.requireNonNull(reaction, "reaction");
-		Exposure.requireShare(share);
+		DigestExposure.requireShare(share);
 	}
 
 }

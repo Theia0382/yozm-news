@@ -10,6 +10,7 @@ import net.yozmnews.event.EventId;
 import net.yozmnews.feedback.FeedbackChange;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.tag.TagSetId;
+import net.yozmnews.user.DigestExposure;
 import net.yozmnews.user.StorylineSubscriptionChange;
 import net.yozmnews.user.TopicSubscriptionChange;
 
@@ -26,7 +27,7 @@ import net.yozmnews.user.TopicSubscriptionChange;
  * @param storylineTops 관심 신호로 셀 구독 행의 지금 스토리라인({@link InterestSignals#storylinesToRead}) → 그 꼭대기. 없는 스토리라인은 없다
  * @param userStorylines 사용자 스토리라인 묶음 — 스토리라인 관심의 키. 범위 전체의 신호로 낸 것 하나를 모든 기준 시각이 함께 쓴다
  */
-public record InterestRecord(TagSetId tagSet, List<ExposureRow> exposures, Map<EventId, Set<String>> subtopics,
+public record InterestRecord(TagSetId tagSet, List<DigestExposure> exposures, Map<EventId, Set<String>> subtopics,
 		Map<EventId, List<StorylineId>> tops, List<FeedbackChange> feedback, List<TopicSubscriptionChange> topicChanges,
 		List<StorylineSubscriptionChange> storylineChanges, Map<StorylineId, StorylineId> storylineTops,
 		UserStorylines userStorylines) {

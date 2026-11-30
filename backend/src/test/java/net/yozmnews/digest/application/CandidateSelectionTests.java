@@ -23,7 +23,6 @@ import net.yozmnews.digest.DigestRows;
 import net.yozmnews.digest.SelectionReason;
 import net.yozmnews.digest.domain.candidate.DigestCandidate;
 import net.yozmnews.digest.domain.digest.DigestPeriod;
-import net.yozmnews.digest.domain.exposure.ExposureRepository;
 import net.yozmnews.digest.domain.input.CandidateArticle;
 import net.yozmnews.digest.domain.input.DigestInput;
 import net.yozmnews.digest.domain.input.DigestProfile;
@@ -48,6 +47,7 @@ import net.yozmnews.tag.TagKeyMapping;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.tag.application.LineageActiveEvaluations;
+import net.yozmnews.user.DigestExposures;
 import net.yozmnews.user.DigestInterestsDirectory;
 import net.yozmnews.user.StorylineSubscriptionDirectory;
 import net.yozmnews.user.SummaryLength;
@@ -136,7 +136,7 @@ class CandidateSelectionTests {
 	EventFeedback feedback;
 
 	@Autowired
-	ExposureRepository exposures;
+	DigestExposures exposures;
 
 	@Autowired
 	TopicSubscriptionHistory topicHistory;

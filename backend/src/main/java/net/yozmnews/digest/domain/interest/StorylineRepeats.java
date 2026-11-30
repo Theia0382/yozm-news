@@ -12,6 +12,7 @@ import java.util.Set;
 
 import net.yozmnews.event.EventId;
 import net.yozmnews.storyline.StorylineId;
+import net.yozmnews.user.DigestExposure;
 
 /**
  * 다시 본 스토리라인(반복) 판정 — 정본 — docs/specs/digest.md §5
@@ -36,13 +37,13 @@ public final class StorylineRepeats {
 	 * @return 반복인 사건 — {@code rows} 에 나온 사건 가운데
 	 */
 	public static Set<EventId> repeated(Map<EventId, List<StorylineId>> tops, UserStorylines userStorylines,
-			Collection<ExposureRow> rows) {
+			Collection<DigestExposure> rows) {
 		Objects.requireNonNull(tops, "tops");
 		Objects.requireNonNull(userStorylines, "userStorylines");
 		Objects.requireNonNull(rows, "rows");
 		Map<EventId, LocalDate> firstSeen = new HashMap<>();
 		Map<StorylineKey, List<LocalDate>> datesOfKey = new HashMap<>();
-		for (ExposureRow row : rows) {
+		for (DigestExposure row : rows) {
 			firstSeen.merge(row.event(), row.digestDate(), (a, b) -> a.isBefore(b) ? a : b);
 			for (StorylineId top : topsOf(row.event(), tops)) {
 				for (StorylineKey key : StorylineKey.of(top, userStorylines)) {
