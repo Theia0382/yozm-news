@@ -1442,7 +1442,7 @@ sequenceDiagram
 
 관계 기준:
 
-- 기본값의 정본은 `RelationProperties` 의 `@DefaultValue` 다. 스토리라인 쌍을 직접 판정한 세트로 고른 값이다([흐름 평가하기](../operations/storyline-evaluation.md#관계를-쌍-판정으로-재기))
+- 기본값의 정본은 `RelationProperties` 의 `@DefaultValue` 다. 스토리라인 쌍을 직접 판정한 세트로 고른 값이다([흐름 품질 재기](../operations/storyline-quality.md#관계를-쌍-판정으로-재기))
 - 운영자는 환경 변수(`YOZMNEWS_STORYLINE_RELATION_PROBABILITY` · `YOZMNEWS_STORYLINE_RELATION_ONE_MATTER` · `YOZMNEWS_STORYLINE_RELATION_MIN_EVENTS` · `YOZMNEWS_STORYLINE_RELATION_CANDIDATE_SCORE` · `YOZMNEWS_STORYLINE_RELATION_WINDOW`)로 바꾼다
 - 아래 경우에는 기동하지 않는다
   - 확률 기준 · 후보 점수 기준이 0 보다 크고 1 이하가 아니다

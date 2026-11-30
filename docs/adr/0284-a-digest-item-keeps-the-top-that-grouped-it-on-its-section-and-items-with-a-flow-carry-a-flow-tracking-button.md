@@ -22,7 +22,7 @@
 
 - 이 결정보다 앞서 만든 다이제스트의 항목에는 버튼이 없다.
 - 저장한 꼭대기가 지워진 항목은 흐름을 다시 찾지 않는다.
-> 부분 대체 — [ADR-0365](0365-the-public-timeline-carries-no-flow-tracking-button.md). 지금 상태: [`web` web-R32](../specs/web.md#사건-흐름)
+> 부분 대체 — [ADR-0365](0365-the-public-timeline-carries-no-flow-tracking-button.md). 지금 상태: [`web` web-R33](../specs/web.md#사건-흐름)
 - 스토리라인 목록 · 타임라인 · 다이제스트 항목이 같은 버튼 · 같은 상태를 쓴다.
 - 항목의 흐름으로 가는 링크와 흐름의 정리는 개인 스토리라인 화면이 정한다.
 

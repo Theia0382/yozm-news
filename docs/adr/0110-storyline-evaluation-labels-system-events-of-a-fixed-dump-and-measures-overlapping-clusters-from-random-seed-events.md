@@ -1,6 +1,6 @@
 # ADR-0110: 스토리라인 평가는 고정 덤프의 시스템 사건에 라벨을 붙이고, 무작위 씨앗 사건과 그 스토리라인의 기간 전수로 겹치는 묶음을 잰다
 
-- 상태: 승인
+- 상태: 승인. 부분 대체 — 도구 위치([ADR-0362](0362-cluster-quality-tool-is-one-java-program-reading-json-sample-directories-with-a-port-of-cpython-random.md))
 - 날짜: 2026-11-11
 - 근거: [이슈 #120](https://github.com/Theia0382/yozm-news/issues/120) — 라벨 단위 · 표본 설계 · 지표 · 결과 입력을 조사해 정하고 도구를 구현(`df0cfae` · `0bc45cb`)
 - 관련: [ADR-0101](0101-shared-storylines-connect-events-and-the-personal-side-is-storyline-subscriptions-and-interests.md)(결정 "겹치는 묶음의 평가 지표는 스토리라인을 구현할 때 정한다" — 보충), [ADR-0098](0098-label-rule-2-samples-hold-no-big-event-gold-and-big-event-precision-is-not-measured-without-marks.md)(결정 "큰 사건 정답의 단위와 표시는 사건보다 큰 단위를 설계할 때 함께 정한다"의 표시 — 보충), [ADR-0103](0103-big-judgement-on-storylines-and-the-storyline-milestone-right-after-event-clustering-takes-over-big-events.md)(결과 "큰 판정 정답의 단위는 스토리라인이다"의 표시와 정밀도 — 보충), [ADR-0095](0095-event-clustering-evaluated-by-an-operator-tool-comparing-admin-api-results-with-full-day-labels.md)(시트에 시스템 사건을 싣지 않는 결정 — 사건 묶기 평가의 것이라 바꾸지 않는다), [ADR-0096](0096-instance-bound-evaluation-data-kept-out-of-the-public-repository-and-defaults-cite-only-the-evaluation-set.md)(평가 데이터의 자리), [ADR-0106](0106-provisional-storyline-linking-opens-only-with-a-partner-event-and-adds-the-single-best-storyline-without-removal.md)(기준선), [ADR-0111](0111-storyline-gold-links-by-matter-with-mixed-events-on-their-central-happening-and-events-without-a-happening-following-their-matter.md)(정답 스토리라인의 범위)
@@ -24,6 +24,7 @@
 
 ## 결과
 
+> 부분 대체(첫 문장) — [ADR-0362](0362-cluster-quality-tool-is-one-java-program-reading-json-sample-directories-with-a-port-of-cpython-random.md). 지금 상태: [흐름 품질 재기](../operations/storyline-quality.md)
 - 도구는 사건 묶기 평가 도구 옆에 둔다(`tools/event-eval/storyline_eval.py`). 지표 상수(먼 쌍의 일수 · 대응 하한 · 부트스트랩)는 측정 전 목표이고, 결과 기록에 함께 남는다.
 - 사건 묶기 기준이 바뀌면 새 덤프에 라벨을 다시 붙인다. 같은 덤프 안에서는 기간 · 씨앗을 늘려 보정한다.
 - 운영 인스턴스의 스토리라인 결과를 결과 파일로 내는 길은 아직 없다.
@@ -47,4 +48,4 @@
 
 ## 후속 기록
 
-- 2026-11-13: 결정의 층 보기와 관계 지표 — 시스템 쪽도 포함을 닫아 보기마다 견주고, 양 끝이 같은 정답에 대응된 관계는 판정에서 뺀다. 관계 품질은 시스템 스토리라인 쌍의 직접 판정으로 잰다 — [ADR-0133](0133-storyline-evaluation-closes-system-containment-per-layer-view-and-measures-relations-by-direct-pair-judgement.md), 지금 상태는 [스토리라인 평가하기](../operations/storyline-evaluation.md)
+- 2026-11-13: 결정의 층 보기와 관계 지표 — 시스템 쪽도 포함을 닫아 보기마다 견주고, 양 끝이 같은 정답에 대응된 관계는 판정에서 뺀다. 관계 품질은 시스템 스토리라인 쌍의 직접 판정으로 잰다 — [ADR-0133](0133-storyline-evaluation-closes-system-containment-per-layer-view-and-measures-relations-by-direct-pair-judgement.md), 지금 상태는 [스토리라인 평가하기](../operations/storyline-quality.md)

@@ -6,11 +6,11 @@ import { useDigestHome } from "@/features/digests/digestQueries";
 import {
   DIGEST_HOME_PATH,
   FAILED_DAY_LINK,
-  RETRY_AT_HOME_LINK,
+  RETRY_AT_DIGEST_HOME_LINK,
   failureCauseLinks,
   digestFailureCauseTexts,
   digestPath,
-  retryAtHome,
+  retryAtDigestHome,
 } from "@/features/digests/digestTexts";
 import { INTERESTS_PATH } from "@/features/interests/interestTexts";
 import { providers } from "@/features/keys/keyTexts";
@@ -234,8 +234,9 @@ function PasswordChangedBody({
 }
 
 /**
- * 다이제스트 실패 알림 — 날짜 화면과 갈래의 화면으로 잇는다. 다시 만들기 링크는 해결되지 않은 마지막 실패(홈 응답의 수동 생성 상태 —
- * digest-R40)의 알림에만 단다. 홈 응답은 홈 화면과 같은 조회(캐시 공유)이고, 읽지 못하면 다시 만들기 링크만 달지 않는다.
+ * 다이제스트 실패 알림 — 날짜 화면과 갈래의 화면으로 잇는다. 다시 만들기 링크는 해결되지 않은 마지막 실패(다이제스트 홈 응답의 수동 생성 상태 —
+ * digest-R40)의 알림에만 단다. 다이제스트 홈 응답은 다이제스트 홈 · 홈의 오늘 다이제스트 카드와 같은 조회(캐시 공유)이고, 읽지 못하면 다시
+ * 만들기 링크만 달지 않는다.
  */
 function DigestFailedBody({
   body,
@@ -265,10 +266,10 @@ function DigestFailedBody({
             {causeLink.label}
           </Link>
         )}
-        {retryAtHome[body.cause] &&
+        {retryAtDigestHome[body.cause] &&
           isUnresolved(body, home.data?.status?.unresolvedFailure) && (
             <Link to={DIGEST_HOME_PATH} className="underline">
-              {RETRY_AT_HOME_LINK}
+              {RETRY_AT_DIGEST_HOME_LINK}
             </Link>
           )}
       </p>

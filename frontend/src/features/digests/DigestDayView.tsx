@@ -1,11 +1,13 @@
 import type { ReactElement } from "react";
 import { Link } from "react-router";
-import type {
-  DigestAttempt,
-  DigestCitation,
-  DigestDay,
-  DigestSection,
-  ShownDigest,
+import {
+  type DigestAttempt,
+  type DigestCitation,
+  type DigestDay,
+  type DigestSection,
+  type ShownDigest,
+  hasNoContent,
+  isOverview,
 } from "@/features/digests/digestQueries";
 import { FeedbackButtons } from "@/features/digests/FeedbackButtons";
 import {
@@ -63,8 +65,8 @@ export function DigestDayView({ day }: { day: DigestDay }) {
   );
 }
 
-/** 가장 최근 시도의 상태 — 보이는 다이제스트와 다르면 그 시도가 어떻게 됐는지 알린다 */
-function AttemptNotice({
+/** 가장 최근 시도의 상태 — 보이는 다이제스트와 다르면 그 시도가 어떻게 됐는지 알린다. 홈의 오늘 다이제스트 카드도 쓴다 */
+export function AttemptNotice({
   shown,
   latest,
 }: {
@@ -145,7 +147,7 @@ function ShownContent({ shown }: { shown: ShownDigest }) {
       .map((s) => s.storylineId)
       .filter((id): id is number => id !== null),
   );
-  const overview = shown.sections.filter((s) => s.kind === "OVERVIEW");
+  const overview = shown.sections.filter(isOverview);
   const stories = shown.sections.filter((s) => s.kind === "TOP_STORY");
   const headlines = shown.sections.filter((s) => s.kind === "HEADLINE");
   const marked = shown.sections.some(
@@ -156,7 +158,7 @@ function ShownContent({ shown }: { shown: ShownDigest }) {
       <p className="text-sm text-muted-foreground tabular-nums">
         {periodText(shown.periodStart, shown.periodEnd)}
       </p>
-      {shown.sections.length === 0 && <p role="note">{NO_CONTENT_TEXT}</p>}
+      {hasNoContent(shown) && <p role="note">{NO_CONTENT_TEXT}</p>}
       {states.isError && (
         <p role="alert" className="text-sm">
           {FEEDBACK_STATES_FAILED}

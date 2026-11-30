@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router";
 import { digestPath } from "@/features/digests/digestTexts";
 import { FlowDiagram } from "@/features/storylines/FlowDiagram";
 import { needsDiagram } from "@/features/storylines/flowLayout";
+import { RecentLabel } from "@/features/storylines/RecentLabel";
 import { SubscribeButton } from "@/features/storylines/SubscribeButton";
 import { StorylineRequestError } from "@/features/storylines/storylineQueries";
 import { useTrackingView } from "@/features/storylines/subscriptionQueries";
@@ -161,8 +162,7 @@ function Parts({ tops }: { tops: UserStorylineTop[] }) {
             )}
             {top.recent !== null && (
               <p className="text-sm break-words">
-                <span className="font-medium">{summaryHeadings.recent}</span>{" "}
-                {top.recent}
+                <RecentLabel /> {top.recent}
               </p>
             )}
             <p className="text-sm text-muted-foreground">

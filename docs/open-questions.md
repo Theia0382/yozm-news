@@ -17,7 +17,7 @@
 | 10 | 보존 기간 ([data-model.md](data-model.md)) | 초안 값으로 시작. RSS 요약문은 결정됨(아래) |
 | 11 | 사용자 피드 추가 허용 | v1은 불가. 열 때는 사용자당 피드 수 상한, 피드 볼륨 상한, 운영자 승인 중 하나 이상이 필요하다 (Jev 비용이 운영자 부담이므로) |
 | 12 | 본문 추출 도입(아래 12번) | 보류한다. 지시 규칙([digest Spec](specs/digest.md#프롬프트-구성) digest-R26)과 요약문이 주요 뉴스 요약 하한보다 짧은 항목을 헤드라인으로 두는 규칙([digest Spec](specs/digest.md#항목-묶기와-가르기) digest-R145)으로 먼저 다루고, 그 뒤 요약문이 거의 없는 소스(제목만 주는 피드)부터 허용 소스 한정으로 검토 |
-| 20 | 사건의 최대 기간. 연 뒤 이만큼 지나면 새 기사가 있어도 닫는다. 기본값(측정 전)은 [event Spec §7](specs/event.md#7-설정)에 있다. 나머지 사건 묶기 값은 결정됨(아래) | 평가 세트의 다시 묶기는 며칠치라 이 길이를 담지 못한다. 운영 기록에서 연 뒤 오래 이어지는 사건이 보이면 정한다 |
+| 20 | 사건의 최대 기간. 연 뒤 이만큼 지나면 새 기사가 있어도 닫는다. 기본값(측정 전)은 [event Spec §7](specs/event.md#7-설정)에 있다. 나머지 사건 묶기 값은 결정됨(아래) | 라벨 세트의 다시 묶기는 며칠치라 이 길이를 담지 못한다. 운영 기록에서 연 뒤 오래 이어지는 사건이 보이면 정한다 |
 | 21 | 다이제스트의 큰 슬롯 수와 스토리라인 큰 판정 기준의 조정(아래 21번) | M6 측정에서는 큰 슬롯 수 · 행마다 사건 10 · 큰 판정 기준을 그대로 두었다(지금 값과 측정은 아래 21번) |
 | 24 | 관심도 · 구독 제안 · 관심사 히스토리 · 스토리라인 관심의 값(아래 24번) | 중립에서 시작해 M7 측정으로 정한다. 감쇠 · β · K · θ 와 스토리라인의 기준들은 처음 값 그대로이고 실측 인스턴스의 사용자 반응으로 다시 본다(측정과 정한 것은 아래 24번) |
 | 35 | 스토리라인 잇기의 점수가 같은 분야의 무관한 사건과 같은 사안을 가르지 못한다([storyline Spec §5](specs/storyline.md#잇기-규칙) · [띠 판정](specs/storyline.md#띠-판정) · [§7](specs/storyline.md#7-설정), 아래 35번) | 정한 값으로 실측 인스턴스를 올려 몇 주의 전개 · 하루 비용 · 처리량을 재고, 띠 밖의 분야 모음이 얼마나 남는지 본다 |
@@ -148,13 +148,13 @@
   - 세 층으로 이어진 포함 고리도 같은 사안의 조각에서 나왔다
   - 대기가 빈 뒤의 평소 판정량은 재지 못했다
   - 함께 볼 것
-    - 기간이 긴 평가 세트가 생기면 정답 관계로 재현율을 잰다
+    - 기간이 긴 라벨 세트가 생기면 정답 관계로 재현율을 잰다
     - 이어짐이 포함으로 맺어지는 경계는 관계 기준 · 판정 문구와 함께 본다. 운영자는 관계를 하나씩 고치지 않는다([ADR-0137](adr/0137-storyline-relations-are-not-edited-one-by-one-by-operators-and-are-tuned-through-relation-criteria.md))
     - 한 사안 기준은 잇기가 여는 스토리라인의 품질을 다시 볼 때 함께 본다
 - **37번 같은 원인에서 나온 나란한 스토리라인**
   - 관계 판정에 그 답이 없어 나란한 두 스토리라인은 관계 없이 따로 남는다. 상위가 이미 스토리라인으로 있을 때만 그 하위들로 드러난다
   - 같은 사안이 갈라진 것은 조각 답으로 합친다([ADR-0234](adr/0234-fragments-of-one-matter-are-recognised-by-the-relation-judgement-and-merged-above-a-merge-probability-without-a-way-back.md))
-  - 평가 인스턴스에서 나란한 스토리라인을 묶어 보았을 때 맞게 묶인 사안이 적었고, 합쳐야 할 조각을 나란한 스토리라인으로 받는 일이 있었다([ADR-0131](adr/0131-storyline-relations-are-explicit-links-with-containment-as-a-single-parent-tree-gathered-at-query-time.md))
+  - 덤프 인스턴스에서 나란한 스토리라인을 묶어 보았을 때 맞게 묶인 사안이 적었고, 합쳐야 할 조각을 나란한 스토리라인으로 받는 일이 있었다([ADR-0131](adr/0131-storyline-relations-are-explicit-links-with-containment-as-a-single-parent-tree-gathered-at-query-time.md))
 - **38번 같은 사안의 조각을 합치는 기준**([ADR-0234](adr/0234-fragments-of-one-matter-are-recognised-by-the-relation-judgement-and-merged-above-a-merge-probability-without-a-way-back.md))
   - 기준은 합치기 확률 기준이다([storyline Spec §7](specs/storyline.md#7-설정))
   - 확실한 조각만 합치는 쪽으로 정해, 조각인데 둘로 남는 쌍이 있다
@@ -251,7 +251,7 @@
 
 | # | 내용 | 반영 |
 |---|---|---|
-| 1 | 첫 체계의 태그 설명 · 중요도 기준 문구를 평가 세트로 정했다 — 주제 중분류 둘(의료·헬스케어 서비스 · 가족·관계)을 더하고, 설명은 제외 목록 없이 태그가 무엇인지만 짧게 쓴다. 중요도는 사안이 실제로 바꾸거나 일으킨 일의 크기와 영향 범위로 매긴다 | 기본 체계 파일 · [ADR-0099](adr/0099-importance-judged-by-what-the-matter-changes-and-its-reach-with-levels-written-as-reach-without-article-type-examples.md) |
+| 1 | 첫 체계의 태그 설명 · 중요도 기준 문구를 라벨 세트로 정했다 — 주제 중분류 둘(의료·헬스케어 서비스 · 가족·관계)을 더하고, 설명은 제외 목록 없이 태그가 무엇인지만 짧게 쓴다. 중요도는 사안이 실제로 바꾸거나 일으킨 일의 크기와 영향 범위로 매긴다 | 기본 체계 파일 · [ADR-0099](adr/0099-importance-judged-by-what-the-matter-changes-and-its-reach-with-levels-written-as-reach-without-article-type-examples.md) |
 | 7 | 주제 · 지역의 태그 기준 · 저장 기준은 표본 검수로 기본 체계 파일의 처음 값 그대로 둔다. 중요도 기준 문구는 1 과 같다 | 기본 체계 파일 |
 
 ## 결정됨 (2026-11-10)
@@ -283,7 +283,7 @@
   - 병합은 배정 때 이미 확률 기준 미만의 답을 받고 갈린 쌍을 묻지 않는다
   - 확률 기준의 기본값은 병합 판정의 정밀이 높은 값으로 다시 골랐다
   - 병합 판정의 품질이 더 필요해지면 사건 대 사건을 묻는 질문을 다음 대안으로 본다
-  - 판단의 이유와 평가 세트의 실측은 [ADR-0119](adr/0119-event-merge-does-not-ask-band-pairs-whose-prior-assignment-probability-is-below-the-probability-threshold.md) · [ADR-0120](adr/0120-event-membership-probability-threshold-default-chosen-by-merge-precision-among-values-indistinguishable-in-assignment.md) · [ADR-0109](adr/0109-event-clustering-defaults-chosen-on-the-evaluation-set-with-operator-review-and-closing-from-operating-records.md)에 있다
+  - 판단의 이유와 라벨 세트의 실측은 [ADR-0119](adr/0119-event-merge-does-not-ask-band-pairs-whose-prior-assignment-probability-is-below-the-probability-threshold.md) · [ADR-0120](adr/0120-event-membership-probability-threshold-default-chosen-by-merge-precision-among-values-indistinguishable-in-assignment.md) · [ADR-0109](adr/0109-event-clustering-defaults-chosen-on-the-evaluation-set-with-operator-review-and-closing-from-operating-records.md)에 있다
 
 ## 결정됨 (2026-11-18)
 

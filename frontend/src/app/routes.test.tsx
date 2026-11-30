@@ -23,6 +23,7 @@ import { ThresholdsPage } from "@/features/admin/ThresholdsPage";
 import { DigestDatesPage } from "@/features/digests/DigestDatesPage";
 import { DigestDayPage } from "@/features/digests/DigestDayPage";
 import { DigestHomePage } from "@/features/digests/DigestHomePage";
+import { HomePage } from "@/features/home/HomePage";
 import { InterestsPage } from "@/features/interests/InterestsPage";
 import { ReportPage } from "@/features/reports/ReportPage";
 import { ReportsPage } from "@/features/reports/ReportsPage";
@@ -60,21 +61,46 @@ function renderAt(
   return router;
 }
 
+const SIGNED_IN: components["schemas"]["MeResponse"] = {
+  result: "SIGNED_IN",
+  userId: 1,
+  email: "a@example.com",
+  displayName: "앨리스",
+  role: "USER",
+  passwordChangeRequired: false,
+  llmKeyRequired: false,
+};
+
 describe("routes", () => {
-  it("로그인한 사용자에게 루트 경로에서 오늘 다이제스트를 보여준다", async () => {
-    renderAt(
-      "/",
-      {
-        result: "SIGNED_IN",
-        userId: 1,
-        email: "a@example.com",
-        displayName: "앨리스",
-        role: "USER",
-        passwordChangeRequired: false,
-        llmKeyRequired: false,
-      },
-      { "GET /api/digests/latest": () => json({ day: null, status: null }) },
-    );
+  it("로그인한 사용자에게 루트 경로에서 홈을 보여준다", async () => {
+    renderAt("/", SIGNED_IN, {
+      "GET /api/digests/latest": () => json({ day: null, status: null }),
+      "GET /api/reports": () => json({ reports: [], next: null }),
+      "GET /api/user-storylines": () => json({ userStorylines: [] }),
+      "GET /api/topic-suggestions": () => json({ tagSetId: 1, topics: [] }),
+      "GET /api/interests/tags": () =>
+        json({
+          tagSet: { id: 1, number: 1, topics: [], regions: [], formats: [] },
+          preferences: {
+            topics: ["politics"],
+            excludedRegions: [],
+            excludedFormats: [],
+          },
+        }),
+    });
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "홈" }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText("아직 만든 다이제스트가 없습니다."),
+    ).toBeInTheDocument();
+  });
+
+  it("로그인한 사용자에게 /today 에서 오늘 다이제스트를 보여준다", async () => {
+    renderAt("/today", SIGNED_IN, {
+      "GET /api/digests/latest": () => json({ day: null, status: null }),
+    });
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "오늘 다이제스트" }),
@@ -85,11 +111,12 @@ describe("routes", () => {
   });
 
   it.each([
-    [undefined, DigestHomePage],
+    [undefined, HomePage],
+    ["today", DigestHomePage],
     ["digests", DigestDatesPage],
     ["digests/:date", DigestDayPage],
   ])(
-    "로그인 틀 아래 %s 경로가 다이제스트 화면을 내려받는다",
+    "로그인 틀 아래 %s 경로가 홈 · 다이제스트 화면을 내려받는다",
     async (path, page) => {
       const signedIn = routes[0]?.children?.find(
         (route) => route.path === undefined,

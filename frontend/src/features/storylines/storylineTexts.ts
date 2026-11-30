@@ -28,13 +28,16 @@ export const STORYLINES_INTRO =
 
 /** 정리된 사용자 스토리라인이 없다 */
 export const NO_USER_STORYLINES =
-  "아직 정리된 흐름이 없습니다. 다이제스트 항목에 좋아요를 누르거나 흐름을 추적하면, 다음 다이제스트를 받은 뒤 여기에 정리됩니다.";
+  "아직 정리된 흐름이 없습니다. 다이제스트 항목에 좋아요를 누르거나 흐름을 추적하면, 다음 다이제스트를 받은 뒤 정리됩니다.";
 
 /** 정리의 글 머리 */
 export const summaryHeadings = {
   summary: "흐름 요약",
   recent: "최근 전개",
 } as const;
+
+/** 사건 흐름 탭 카드의 펼치기 줄 — 펼치면 흐름 요약과 최근 전개가 보인다 */
+export const CARD_DETAILS = `${summaryHeadings.summary} · ${summaryHeadings.recent}`;
 
 /** 마지막으로 정리한 시각 한 줄 */
 export function summarizedAt(updatedAt: string): string {

@@ -20,7 +20,7 @@
 - **스토리라인 카드** — 스토리라인 ID 여럿 가운데 세션 사용자가 카드를 볼 수 있는 것의 표시 정보와 이름을 낸다. 추적 중인 사용자 스토리라인 목록처럼 ID 만 가진 화면이 쓴다(reader-R6 · R71)
 - **기사 정보** — 사용자 화면의 기사 한 줄을 정한다(reader-R7)
 - **관심사 히스토리** — 세션 사용자의 주제 관심과 정리된 사용자 스토리라인의 관심을 고른 기간(주 · 월)으로 낸다(reader-R8)
-- **다이제스트** — 세션 사용자의 홈 · 날짜 하나 · 날짜 목록을 내고 수동 생성 요청을 받는다. 항목을 묶은 스토리라인이 정리돼 있으면 그 정리의 제목을 붙인다(reader-R9 ~ R11)
+- **다이제스트** — 세션 사용자의 다이제스트 홈 · 날짜 하나 · 날짜 목록을 내고 수동 생성 요청을 받는다. 항목을 묶은 스토리라인이 정리돼 있으면 그 정리의 제목을 붙인다(reader-R9 ~ R11)
 - **구독 제안** — 세션 사용자에게 지금 제안할 주제 중분류를 이름과 함께 낸다(reader-R12). 수락 · 거절은 `user` 의 처리기가 받는다
 - **변화 리포트** — 세션 사용자의 종류 하나(주간 · 월간)의 리포트 목록과 리포트 한 편을 내고, 실패한 리포트를 다시 만들고, 생성 조건의 수를 낸다. 한 편의 인용 · 숫자 줄이 가리키는 스토리라인 · 사건에는 표시 이름을 붙인다(reader-R15 ~ R17)
 
@@ -71,7 +71,7 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 | `GET /api/user-storylines/{id}/items` | 그 사용자 스토리라인에 묶인 지난 다이제스트 항목 한 쪽. 질의는 다음 쪽 커서 `beforeDate` · `beforePosition` 이다 | reader-R44 ~ R46 |
 | `GET /api/storylines/{id}` | 스토리라인 하나의 타임라인 — 하위 · 합쳐진 ID 면 그 꼭대기의 것 | reader-R3 ~ R5 |
 | `GET /api/storyline-cards` | 스토리라인 ID 여럿의 카드. 질의는 `ids`(쉼표로 이은 ID)다 | reader-R6 |
-| `GET /api/digests/latest` | 세션 사용자의 홈 | reader-R9 |
+| `GET /api/digests/latest` | 세션 사용자의 다이제스트 홈 | reader-R9 |
 | `GET /api/digests/{date}` | 날짜 하나의 다이제스트 | reader-R9 |
 | `GET /api/digests` | 다이제스트가 있는 날짜 한 쪽. 질의는 `before` 이고 다음 쪽은 앞 응답의 `next` 다 | reader-R10 |
 | `POST /api/digests` | 수동 생성 요청 | reader-R11 |
@@ -123,7 +123,7 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 - **카드 여럿** — `GET /api/storyline-cards` 가 받은 ID 가운데 `user` 가 카드를 볼 수 있다고 한 것의 스토리라인을 한 번에 읽어 카드로 내고, 받은 ID 의 정리에서 이름을 고른다(reader-R6 · R71 · R72)
 - **정리된 사용자 스토리라인의 목록** — `user` 의 `shown` 결과를 카드로 옮긴다(reader-R38)
 - **개인 흐름 화면** — 사용자 스토리라인 하나를 찾아 추적 대상 꼭대기와 꼭대기마다의 한 걸음 고리를 읽고 흐름 밖 뒤 꼭대기에 정리된 흐름을 붙이거나, 그 추적 대상으로 지난 다이제스트 항목 한 쪽을 읽는다(reader-R13 · R14). 지난 항목은 커서를 검사한 뒤 사용자 스토리라인을 찾는다(reader-R46)
-- **날짜 보기** — 홈과 날짜 하나가 `digest` 의 날짜 보기를 읽고 인용 기사의 정보와 항목의 정리를 붙인다(reader-R9). 홈은 날짜 보기를 엮은 뒤 수동 생성 상태를 읽는다(reader-R47)
+- **날짜 보기** — 다이제스트 홈과 날짜 하나가 `digest` 의 날짜 보기를 읽고 인용 기사의 정보와 항목의 정리를 붙인다(reader-R9). 다이제스트 홈은 날짜 보기를 엮은 뒤 수동 생성 상태를 읽는다(reader-R47)
 - **날짜 목록 · 수동 생성** — `digest` 의 날짜 목록 · 수동 생성 요청을 한 번 부르고 결과를 옮긴다(reader-R10 · R11)
 - **관심사 히스토리** — `digest` 의 관심사 히스토리를 읽고 주제 이름과 정리된 사용자 스토리라인을 붙인다(reader-R8). `span` 의 열거 변환은 처리기 앞에서 한다(reader-R27)
 - **구독 제안** — `digest` 의 구독 제안을 읽고 주제 이름을 붙인다(reader-R12)
@@ -188,7 +188,7 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 - **reader-R23** — 앞 · 이어진 스토리라인은 `nearTopsOf` 에 세션 사용자의 멈출 꼭대기(`UserStorylineSummaries.summarizedMembers` — user-R146)를 넘겨 얻는다 — 꼭대기 사이 이어짐을 앞 · 뒤로 따라 볼 수 없는 꼭대기를 건너 처음 닿는 볼 수 있는 꼭대기다(storyline-R146).
   - 상대는 `findAll` 로 읽어 ID · 이름(reader-R72) · 상태를 싣고 ID 순이다
   - 그새 없어진 상대와 `summariesOf` 에 값이 없는 상대(걸은 뒤 그새 정리가 빠짐)는 뺀다
-  - 볼 수 없는 꼭대기는 싣지 않고 건넜다는 표시도 없다. 화면은 상대마다 링크를 단다([web-R32](web.md#사건-흐름)). 그 까닭은 [ADR-0360](../adr/0360-the-public-timeline-shows-only-tops-and-links-past-tops-the-user-cannot-view-to-the-nearest-viewable-ones.md)에 있다
+  - 볼 수 없는 꼭대기는 싣지 않고 건넜다는 표시도 없다. 화면은 상대마다 링크를 단다([web-R33](web.md#사건-흐름)). 그 까닭은 [ADR-0360](../adr/0360-the-public-timeline-shows-only-tops-and-links-past-tops-the-user-cannot-view-to-the-nearest-viewable-ones.md)에 있다
 - **reader-R24** — 타임라인은 판정 근거를 싣지 않는다
 - **reader-R69** — 세션 사용자가 볼 수 있는 스토리라인은 `UserStorylineSummaries.summariesOf` 가 그 스토리라인에 값을 내는 것이다 — 그 사용자의 정리된 사용자 스토리라인이 그 스토리라인의 지금 꼭대기를 추적 대상으로 가진다(user-R143). 판정은 `user` 의 것이고 이 모듈은 빈 값을 404 로 옮긴다(reader-R18). 그 까닭은 [ADR-0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md)에 있다
   - 꼭대기와 앞 · 이어진 상대를 모아 `UserStorylineSummaries.MAX_STORYLINES` 씩 한 번에 묻는다
@@ -200,7 +200,7 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
   | `title` | 사용자 스토리라인 전체의 제목 |
   | `topTitle` · `topSummary` | 그 꼭대기의 제목 · 흐름 요약. 글이 없으면 null 이다. 꼭대기의 최근 전개는 싣지 않는다 |
 
-- **reader-R72** — 볼 수 있는 스토리라인의 이름은 `StorylineNames` 가 고른다 — 그 스토리라인에 대한 `summariesOf` 의 값(사용자 스토리라인 ID 순)에서 꼭대기 글이 있는 첫 정리의 꼭대기 제목이다. 어느 정리에도 그 꼭대기의 글이 없거나 볼 수 없으면 이름이 없고(null) 화면이 ID 로 적는다([web-R32](web.md#사건-흐름)). 스토리라인은 대표 기사로 부르지 않는다. 그 까닭은 [ADR-0359](../adr/0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md)에 있다
+- **reader-R72** — 볼 수 있는 스토리라인의 이름은 `StorylineNames` 가 고른다 — 그 스토리라인에 대한 `summariesOf` 의 값(사용자 스토리라인 ID 순)에서 꼭대기 글이 있는 첫 정리의 꼭대기 제목이다. 어느 정리에도 그 꼭대기의 글이 없거나 볼 수 없으면 이름이 없고(null) 화면이 ID 로 적는다([web-R33](web.md#사건-흐름)). 스토리라인은 대표 기사로 부르지 않는다. 그 까닭은 [ADR-0359](../adr/0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md)에 있다
 
 이 주제의 규칙 reader-R21 · R22 는 폐지한 규칙이라 [폐지한 규칙](#폐지한-규칙) 절에 있다.
 
@@ -325,21 +325,21 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 
 판단의 이유는 [ADR-0237](../adr/0237-the-digest-home-shows-the-latest-date-and-every-date-has-its-own-page-and-a-list.md) · [ADR-0238](../adr/0238-a-digest-date-shows-the-visible-digest-with-the-latest-attempt-and-the-list-holds-every-date-with-a-state.md) · [ADR-0239](../adr/0239-digest-screens-show-tokens-of-the-visible-digest-and-the-sum-of-every-attempt-of-the-date-without-prices.md) · [ADR-0240](../adr/0240-digest-failures-show-the-cause-action-and-the-code-and-never-the-failure-message.md) · [ADR-0262](../adr/0262-chosen-events-are-grouped-into-items-by-containment-tree-top-code-splits-top-stories-and-headlines-the-llm-writes-per-item-and-an-item-has-one-badge.md)(항목마다 배지 하나 · 출처 기사 목록)에 있다.
 
-- **reader-R9** — 홈(`GET /api/digests/latest`)과 날짜 하나(`GET /api/digests/{date}`)의 날짜 보기를 덮는다. 화면 동작은 [web-R10](web.md#다이제스트)이고, 화면의 시각 표기와 실패 알림의 링크는 web-R10 · [web-R19](web.md#알림)이다.
-  - reader-R47 — 홈
+- **reader-R9** — 다이제스트 홈(`GET /api/digests/latest`)과 날짜 하나(`GET /api/digests/{date}`)의 날짜 보기를 덮는다. 화면 동작은 [web-R10](web.md#다이제스트)이고, 화면의 시각 표기와 실패 알림의 링크는 web-R10 · [web-R19](web.md#알림)이다.
+  - reader-R47 — 다이제스트 홈
   - reader-R48 — 날짜의 꼴
   - reader-R49 — 없는 날짜
   - reader-R50 — 날짜 보기의 칸
-  - reader-R51 — 홈의 수동 생성 상태
+  - reader-R51 — 다이제스트 홈의 수동 생성 상태
   - reader-R52 — 섹션의 칸
   - reader-R53 — 항목의 정리
   - reader-R54 — 인용
 - **reader-R10** — 날짜 목록(`GET /api/digests`)은 `DigestDirectory.dates` 를 한 쪽 30개 (측정 전)로 부르고, 날짜 · 상태 · 다음 쪽 `next` 를 그대로 낸다(digest-R39). 한 쪽의 정본은 `DigestScreenController.DATES_PAGE_SIZE` 이고 `DigestDirectory.MAX_DATES` 이하다.
   - 질의 `before` 는 reader-R48 의 날짜 꼴이어야 한다. 아니면 400 이다
-- **reader-R11** — 수동 생성 요청(`POST /api/digests`)을 덮는다. 홈의 수동 생성 상태는 reader-R51 이다.
+- **reader-R11** — 수동 생성 요청(`POST /api/digests`)을 덮는다. 다이제스트 홈의 수동 생성 상태는 reader-R51 이다.
   - reader-R55 — 결과 옮기기
   - reader-R56 — 요청 방어 표시 없음
-- **reader-R47** — 홈은 세션 사용자로 `DigestDirectory.latest`(가장 늦은 날짜의 날짜 보기)와 `requestStatus` 를 부른다. 날짜 보기가 없으면 날짜 보기 칸이 null 이고, 수동 생성 상태가 빈 값(계정 없음)이면 그 칸이 null 이다
+- **reader-R47** — 다이제스트 홈은 세션 사용자로 `DigestDirectory.latest`(가장 늦은 날짜의 날짜 보기)와 `requestStatus` 를 부른다. 날짜 보기가 없으면 날짜 보기 칸이 null 이고, 수동 생성 상태가 빈 값(계정 없음)이면 그 칸이 null 이다
 - **reader-R48** — 경로 `date` 는 연도 네 자리의 `YYYY-MM-DD` 꼴이고 달력의 날짜여야 한다(`ScreenRequests.date`). 아니면 400 이다
 - **reader-R49** — 날짜 하나는 세션 사용자로 `DigestDirectory.on` 을 부르고, 그 날짜의 다이제스트가 없으면 404 다
 - **reader-R50** — 날짜 보기는 아래 칸을 싣는다(digest-R38). 실패 메시지는 싣지 않는다.
@@ -358,7 +358,7 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
   - 토큰 · 끝낸 시각
   - 섹션(reader-R52)
 
-- **reader-R51** — 홈의 수동 생성 상태는 `DigestDirectory.requestStatus`(digest-R40)의 값에 아래를 함께 싣는다.
+- **reader-R51** — 다이제스트 홈의 수동 생성 상태는 `DigestDirectory.requestStatus`(digest-R40)의 값에 아래를 함께 싣는다.
   - 사용자 시간대(IANA 이름)
   - 오늘 일정 생성 시각. 아직 오지 않았을 때만 싣고, 아니면 null 이다
   - 해결되지 않은 마지막 실패의 날짜 · 끝낸 시각. 없으면 null 이다
@@ -480,7 +480,7 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 | [0241](../adr/0241-selection-reasons-mark-only-citations-outside-subscribed-topics-named-interest-and-big-topic.md) | 선정 이유는 구독 주제가 아닌 인용에만 표시하고, 화면 이름은 구독 주제 · 관심 반영 · 큰 화제다(인용에 표시하는 것은 ADR-0262 가 부분 대체) |
 | [0245](../adr/0245-a-topic-suggestion-is-made-when-the-current-interest-of-an-unsubscribed-subtopic-reaches-its-own-threshold.md) | 구독 제안은 구독하지 않은 활성 중분류의 지금 관심이 "관심 있음" 기준과 따로 둔 제안 기준 이상일 때 낸다 |
 | [0248](../adr/0248-the-digest-interests-and-topic-suggestion-queries-may-be-called-on-screen-paths-with-the-session-user.md) | 다이제스트가 읽는 관심 설정과 구독 제안의 조회는 화면 경로에서 세션 사용자로 부를 수 있다 |
-| [0249](../adr/0249-topic-suggestions-show-as-a-card-on-the-digest-home-and-accepting-uses-the-tag-preference-save.md) | 구독 제안은 다이제스트 홈에 카드로 보이고 수락은 태그 선호 저장을 쓴다 |
+| [0249](../adr/0249-topic-suggestions-show-as-a-card-on-the-digest-home-and-accepting-uses-the-tag-preference-save.md) | 구독 제안 카드의 수락은 태그 선호 저장을 쓴다 |
 | [0262](../adr/0262-chosen-events-are-grouped-into-items-by-containment-tree-top-code-splits-top-stories-and-headlines-the-llm-writes-per-item-and-an-item-has-one-badge.md) | 고른 사건은 포함 나무 꼭대기로 항목을 묶고, 주요 뉴스와 헤드라인은 코드가 가르며, LLM 은 항목마다 쓰고 배지는 항목에 하나다 |
 | [0265](../adr/0265-feedback-is-pressed-once-per-digest-item-and-recorded-on-each-event-of-the-item-the-screen-shows-the-item-value-and-signals-use-event-records.md) | 좋아요 / 싫어요는 다이제스트 항목에 한 번 누른다 — 섹션 응답이 항목의 사건 ID 를 싣는다 |
 | [0284](../adr/0284-a-digest-item-keeps-the-top-that-grouped-it-on-its-section-and-items-with-a-flow-carry-a-flow-tracking-button.md) | 다이제스트 항목은 묶은 꼭대기를 섹션에 남기고, 스토리라인이 있는 항목에 흐름 추적 버튼을 둔다 |

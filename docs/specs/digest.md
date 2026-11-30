@@ -328,7 +328,7 @@ public record TopicSubscriptionStep(Instant at, TopicSubscriptionAction action, 
 
 ### TopicSuggestions
 
-구독 제안이다. 구독하지 않은 주제 중분류 가운데 지금 관심이 제안 기준 이상이고 거절에 막히지 않은 것을 낸다(digest-R41 · R42). `reader` 가 다이제스트 홈의 제안 카드에 엮는다. 구현은 `application` 의 `TopicSuggestionService` 다.
+구독 제안이다. 구독하지 않은 주제 중분류 가운데 지금 관심이 제안 기준 이상이고 거절에 막히지 않은 것을 낸다(digest-R41 · R42). `reader` 가 홈의 제안 카드에 엮는다. 구현은 `application` 의 `TopicSuggestionService` 다.
 
 ```java
 public interface TopicSuggestions {

@@ -7,17 +7,16 @@ import {
   REPORTS_TITLE,
   kindLabels,
   periodText,
+  reportKinds,
   reportPath,
   statusLabels,
 } from "@/features/reports/reportTexts";
 import { Button } from "@/shared/ui/button";
 import { NARROW_WIDTH, PAGE_FRAME } from "@/shared/ui/widths";
 
-const KINDS = Object.keys(kindLabels) as ReportKind[];
-
 /** 주소의 종류 — 없거나 모르는 값이면 주간 */
 function readKind(value: string | null): ReportKind {
-  return KINDS.find((kind) => kind === value) ?? "WEEK";
+  return reportKinds.find((kind) => kind === value) ?? "WEEK";
 }
 
 /**
@@ -34,7 +33,7 @@ export function ReportsPage() {
         <p className="text-sm text-muted-foreground">{REPORTS_INTRO}</p>
       </header>
       <div role="group" aria-label="리포트 종류" className="flex gap-2">
-        {KINDS.map((choice) => (
+        {reportKinds.map((choice) => (
           <Button
             key={choice}
             variant={choice === kind ? "default" : "outline"}

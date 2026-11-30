@@ -7,6 +7,7 @@
 화면은 사용자에게 데이터를 보이고 사용자의 조작을 화면용 API 로 보낸다.
 
 - **독자 화면** — 로그인한 사용자가 쓰는 화면이다
+  - 홈(로그인 뒤 첫 화면)
   - 다이제스트와 사건 흐름
   - 관심사 히스토리와 변화 리포트
   - 알림
@@ -33,6 +34,7 @@
 
 | 화면 이름 | 쓰는 화면 | 개발 용어 |
 |---|---|---|
+| 홈 · 다이제스트 홈 | 홈은 로그인 뒤 첫 화면 `/` 이고 머리줄 링크는 "홈"이다. 다이제스트 홈은 `/today` 이고 화면 제목 · 머리줄 링크는 "오늘 다이제스트"다 | 다이제스트 홈은 `reader` 의 다이제스트 홈(`GET /api/digests/latest`, [reader-R47](reader.md#다이제스트))을 그린다. 홈에 맞는 서버 개념은 없다 |
 | 사건 흐름 · 흐름 | 탭 · 메뉴 · 화면 제목은 "사건 흐름", 본문은 "흐름". 독자 화면과 운영자 화면이 함께 쓴다 | 스토리라인(`storyline`). 독자 화면의 사건 흐름 탭은 정리된 사용자 스토리라인을 보인다 |
 | 개인 흐름 화면 | `/user-storylines/:id` | 정리된 사용자 스토리라인 하나 |
 | 흐름 요약 · 최근 전개 | 사건 흐름 탭 · 개인 흐름 화면 | 정리의 칸 `summary` · `recent` |
@@ -54,7 +56,8 @@
 
 | 경로 | 화면 | 기능 폴더 |
 |---|---|---|
-| `/` | 다이제스트 홈 | `digests` |
+| `/` | 홈 | `home` |
+| `/today` | 다이제스트 홈 | `digests` |
 | `/digests` | 다이제스트 날짜 목록 | `digests` |
 | `/digests/:date` | 날짜의 다이제스트 | `digests` |
 | `/notices` | 알림 | `notices` |
@@ -104,6 +107,7 @@
 | `session` | `/api/session` · `/api/me` |
 | `account` | `/api/sign-up-policy` · `/api/sign-ups` · `/api/invitation-checks` · `/api/invitation-acceptances` · `/api/account-recoveries` · `/api/account/password` · `/api/account/recovery-code` |
 | `humanCheck` | `/api/human-check` |
+| `home` | 없음 — 다른 기능 폴더의 조회를 쓴다(web-R32) |
 | `digests` | `/api/digests*` · `/api/feedback*` · `/api/topic-suggestions` · `/api/interests/declined-suggestions` |
 | `storylines` | `/api/user-storylines*` · `/api/storylines*` · `/api/storyline-cards` · `/api/storyline-subscriptions*` |
 | `interestHistory` | `/api/interest-history` |
@@ -121,7 +125,7 @@
 | 자리 | 책임 |
 |---|---|
 | `app` | 화면 경로(`routes.tsx`), 바깥 틀(`RootLayout`), 조회 캐시(`queryClient`) |
-| `features/{기능}` | 화면 하나 또는 몇 개와 그 조회 · 요청 · 문구. 폴더는 `account` · `admin` · `digests` · `humanCheck` · `interestHistory` · `interests` · `keys` · `notices` · `privacy` · `reports` · `session` · `storylines` 열두 개다 |
+| `features/{기능}` | 화면 하나 또는 몇 개와 그 조회 · 요청 · 문구. 폴더는 `account` · `admin` · `digests` · `home` · `humanCheck` · `interestHistory` · `interests` · `keys` · `notices` · `privacy` · `reports` · `session` · `storylines` 열세 개다 |
 | `shared/api` | 화면용 API 클라이언트(openapi-fetch)와 명세에서 만든 타입 |
 | `shared/lib` | 여러 기능이 쓰는 보조 함수 |
 | `shared/ui` | 공용 부품(shadcn/ui) |
@@ -165,6 +169,21 @@
   - 위젯 스크립트를 받지 못하면 제출할 수 없는 까닭을 말한다
 - **web-R9** — 처음 키를 등록하면 관심 설정(`/interests`)으로 보낸다. 구독 주제가 없으면 홈과 관심 설정 화면에 안내한다([user-R43](user.md#관심-설정))
 
+### 홈
+
+판단의 이유는 [ADR-0354](../adr/0354-the-first-screen-is-a-home-of-todays-digest-change-report-and-event-flow-cards-and-the-digest-home-moves-to-today.md)에 있다.
+
+- **web-R32** — 홈(`/`)은 다른 기능 폴더의 조회를 화면에서 엮고, 카드마다 자기 조회를 따로 불러 한 카드를 읽지 못해도 다른 카드는 그린다(읽지 못한 카드는 그 카드에 읽지 못했다고 적는다). 위에서부터 아래를 그린다.
+  - 구독 주제 없음 안내(web-R9)와 구독 제안 카드(web-R11). 각각 해당할 때만 그린다
+  - 오늘 다이제스트 카드 — 오늘 안내, 가장 최근 시도의 알림, 보이는 다이제스트의 개요를 다이제스트 홈과 같은 순서로 그린다. 날짜는 적지 않는다. 보이는 날짜가 오늘보다 앞서면 오늘 안내가 오늘 다이제스트를 언제 만드는지 알린다. 날짜의 상태를 하나로 접지 않고 다이제스트 화면과 같은 부품 · 문구로 그린다 — 가장 최근 시도의 알림은 다이제스트 홈 · 날짜 화면과 같은 `AttemptNotice`, 오늘 안내는 다이제스트 홈과 같은 `TodayNote` 다
+    - 개요는 전문을 보이고, 다이제스트 화면과 같이 글자로만 그린다
+    - 보이는 다이제스트의 섹션이 비었으면 개요 자리에 다이제스트 화면과 같은 안내를 적는다
+    - 다이제스트가 하나도 없으면 그렇게 적는다
+  - 변화 리포트 카드 — 종류(주간 · 월간)마다 가장 최근 한 편의 기간 링크와 상태(목록 화면과 같은 상태 이름, web-R16). 그 종류가 없으면 아직 없다고 적고, 두 종류 모두 없으면 목록 화면의 빈 안내를 적는다
+  - 사건 흐름 카드 — 정리된 사용자 스토리라인을 마지막으로 정리한 순으로 앞에서 몇 개(정본 `frontend/src/features/home/homeTexts.ts` 의 `HOME_STORYLINE_COUNT`), 제목(개인 흐름 화면 링크) · 최근 전개 · 정리 시각. 없으면 사건 흐름 탭의 빈 안내를 적는다(web-R12)
+  - 카드마다 맨 아래에 그 화면 전체(다이제스트 홈 · 리포트 목록 · 사건 흐름 탭)로 가는 링크를 둔다
+  - 머리줄은 알림 링크 바로 다음에 홈 링크를 둔다
+
 ### 다이제스트
 
 판단의 이유는 [ADR-0237](../adr/0237-the-digest-home-shows-the-latest-date-and-every-date-has-its-own-page-and-a-list.md) · [ADR-0238](../adr/0238-a-digest-date-shows-the-visible-digest-with-the-latest-attempt-and-the-list-holds-every-date-with-a-state.md) · [ADR-0239](../adr/0239-digest-screens-show-tokens-of-the-visible-digest-and-the-sum-of-every-attempt-of-the-date-without-prices.md) · [ADR-0241](../adr/0241-selection-reasons-mark-only-citations-outside-subscribed-topics-named-interest-and-big-topic.md) · [ADR-0249](../adr/0249-topic-suggestions-show-as-a-card-on-the-digest-home-and-accepting-uses-the-tag-preference-save.md) · [ADR-0262](../adr/0262-chosen-events-are-grouped-into-items-by-containment-tree-top-code-splits-top-stories-and-headlines-the-llm-writes-per-item-and-an-item-has-one-badge.md) · [ADR-0265](../adr/0265-feedback-is-pressed-once-per-digest-item-and-recorded-on-each-event-of-the-item-the-screen-shows-the-item-value-and-signals-use-event-records.md) · [ADR-0284](../adr/0284-a-digest-item-keeps-the-top-that-grouped-it-on-its-section-and-items-with-a-flow-carry-a-flow-tracking-button.md)에 있다.
@@ -177,7 +196,7 @@
   - 스토리라인이 있는 항목(`storylineId` 가 있는 주요 뉴스 · 헤드라인)의 머리에는 흐름 추적 버튼을 둔다. 사건 흐름 탭 · 개인 흐름 화면의 버튼과 같은 버튼이고, 누르는 대상은 `storylineId` 다. 추적 상태는 그 다이제스트의 `storylineId` 전부를 `user` 의 추적 상태 조회([user-R67](user.md#사용자-스토리라인))에 한 번 물어 읽는다. 버튼의 접근 이름은 항목 제목을 담는다
   - 정리가 있는 항목(`userStorylines` 가 비지 않은 것)은 제목 아래 한 줄에 정리의 제목들을 받은 순서대로 개인 흐름 화면 링크로 둔다. 이 줄은 제목 요소 밖이다
   - 헤드라인 항목은 머리글 하나 아래에 모은다. 사용량 줄의 후보 수는 사건 수다
-- **web-R11** — 구독 제안([reader-R12](reader.md#구독-제안)): 다이제스트 홈은 제안이 있을 때만 카드를 그린다.
+- **web-R11** — 구독 제안([reader-R12](reader.md#구독-제안)): 홈은 제안이 있을 때만 카드를 그린다.
   - 수락은 지금 태그 선호에 그 중분류를 더해 `user` 의 태그 선호 저장(`PUT /api/interests/tags`)으로 보낸다. 체계 버전은 제안 응답의 `tagSetId` 다
   - 거절은 `user` 의 `POST /api/interests/declined-suggestions`([user-R64](user.md#구독-제안-거절))로 보낸다
   - 선호와 제안의 체계 버전이 다르면 수락을 보내지 않고 둘을 다시 읽는다
@@ -187,11 +206,12 @@
 판단의 이유는 [ADR-0242](../adr/0242-the-storyline-subscription-list-lives-on-the-key-gated-storyline-screen.md) · [ADR-0290](../adr/0290-the-readers-storyline-tab-shows-the-users-summarized-flows-and-the-tracking-list-has-one-row-per-user-storyline.md) · [ADR-0291](../adr/0291-tokens-spent-on-a-summary-are-shown-on-the-personal-flow-screen-as-the-last-summary-and-the-running-total.md) · [ADR-0292](../adr/0292-reader-screens-call-a-storyline-an-event-flow.md) · [ADR-0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md) · [ADR-0357](../adr/0357-the-public-timeline-shows-the-top-text-of-each-summarized-flow-holding-its-top.md) · [ADR-0358](../adr/0358-the-personal-flow-screen-draws-its-tops-with-follows-descendant-counts-and-sibling-branches.md)에 있다.
 
 - **web-R12** — 사건 흐름 탭과 개인 흐름 화면([reader-R13](reader.md#정리된-사용자-스토리라인)):
-  - 사건 흐름 탭은 카드마다 아래를 그린다. 정리된 사용자 스토리라인이 없으면 어떻게 생기는지 안내한다
+  - 사건 흐름 탭은 카드마다 아래를 그린다. 카드는 접힌 채로 시작하고, 카드마다 펼치면 흐름 요약 · 최근 전개가 보인다. 화면을 새로 열면 다시 모두 접힌다. 제목 링크와 흐름 추적 버튼은 접힌 채로도 누를 수 있다. 정리된 사용자 스토리라인이 없으면 어떻게 생기는지 안내한다
     - 제목(개인 흐름 화면 링크)
-    - 흐름 요약 · 최근 전개 · 정리 시각
+    - 정리 시각
     - 꼭대기 수(둘 이상일 때, 화면 문구 "갈래 N개")
     - 흐름 추적 버튼
+    - 흐름 요약 · 최근 전개(펼쳤을 때)
   - 개인 흐름 화면은 사용자 스토리라인 전체의 정리, 꼭대기마다의 정리와 공용 타임라인 링크, 지난 다이제스트 항목을 그린다. 꼭대기가 하나면 링크만 두고, 글 없는 꼭대기는 대체 제목과 링크만 둔다
   - 꼭대기가 둘 이상이거나 흐름 밖으로 갈라지는 꼭대기가 있으면 갈래 절 위에 그림("흐름 그림")을 그린다([reader-R42](reader.md#정리된-사용자-스토리라인)). 배치의 정본은 `frontend/src/features/storylines/flowLayout.ts` 다
     - 꼭대기 상자를 흐름 안 이어짐의 가장 긴 길 층으로 위에서 아래로 놓고, 한 층 안은 스토리라인 ID 순이다. 이어짐은 화살표다. 꼭대기로 올린 이어짐의 순환에서 지금 걷는 길로 돌아가는 고리는 층 계산에서 빼고 상자 왼쪽으로 도는 곡선으로만 그린다
@@ -202,7 +222,7 @@
   - 흐름 추적 버튼은 헤드(`storylineId`)로 추적 · 해제하고 추적 상태를 읽는다. 헤드는 그 사용자 스토리라인에만 들어 해제가 다른 사용자 스토리라인을 끄지 않는다([user-R52 · R67](user.md#사용자-스토리라인))
 - **web-R13** — 개인 흐름 화면의 지난 다이제스트 항목은 그 날짜의 다이제스트 화면으로 잇는다([reader-R14](reader.md#정리된-사용자-스토리라인))
 - **web-R14** — 흐름 추적 목록과 추적 이력은 카드 조회로 줄을 채운다. 추적 목록의 줄은 정리의 제목이 있으면 개인 흐름 화면 링크이고, 없으면(정리 전) 링크 없이 카드의 스토리라인 ID(`흐름 {id}`)와 "다음 다이제스트를 받은 뒤 정리되면 흐름 화면이 열립니다." 안내를 둔다. 추적 이력의 줄은 카드가 타임라인을 볼 수 있다고 하면(`viewable` — [reader-R26](reader.md#스토리라인-카드)) 카드 줄의 이름(없으면 스토리라인 ID)으로 공용 타임라인 링크이고, 아니면 링크 없이 스토리라인 ID 다. 스토리라인은 대표 기사로 부르지 않는다([ADR-0359](../adr/0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md)). 추적 이력은 한 쪽의 줄을 카드 한 번으로 채운다. 흐름 추적 목록의 줄 수가 카드 처리기 한 번의 상한(`StorylineDirectory.MAX_PAGE_SIZE`)보다 많을 수 있어 카드를 상한씩 나눠 묻는다([user-R63](user.md#스토리라인-구독))
-- **web-R32** — 공용 타임라인([reader-R4](reader.md#스토리라인-타임라인)):
+- **web-R33** — 공용 타임라인([reader-R4](reader.md#스토리라인-타임라인)):
   - 머리는 제목(스토리라인 ID `흐름 {id}`)과 상태 · 기간 · 사건 수 · 기사 수 한 줄이다. 흐름은 아래 "내 흐름의 정리"로 알아보고([ADR-0359](../adr/0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md)), 흐름 추적은 개인 흐름 화면 · 사건 흐름 탭 · 다이제스트 항목의 버튼이 한다([ADR-0365](../adr/0365-the-public-timeline-carries-no-flow-tracking-button.md))
   - 머리 아래에 "내 흐름의 정리" 절을 두고, 그 꼭대기를 가진 정리된 흐름마다 흐름 제목(개인 흐름 화면 링크)과 그 꼭대기의 제목 · 흐름 요약을 그린다. 꼭대기 글이 없으면 흐름 제목 링크만이다([reader-R70](reader.md#스토리라인-타임라인))
   - 서버가 낸 꼭대기의 ID 가 주소와 다르면(합쳐졌거나 하위인 ID) 주소를 꼭대기로 바꾼다([reader-R19](reader.md#스토리라인-타임라인))
@@ -262,7 +282,7 @@
 - **web-R19** — 다이제스트 실패 알림([user-R62](user.md#화면-내-알림)):
   - 실패 원인마다 할 일 문구(다이제스트 화면과 같은 문구)를 보이고 그 날짜의 다이제스트 화면으로 잇는다
   - 실패 원인마다 가 볼 화면으로도 잇는다. `KEY` 면 LLM 키 화면, `OUTPUT` 이면 관심 설정의 모델 절이다
-  - 다시 만들기가 할 일인 실패 원인(`TEMPORARY` · `OUTPUT`)의 알림이 해결되지 않은 마지막 실패면 다시 만들기 버튼이 있는 홈으로도 잇는다. 해결되지 않은 마지막 실패는 `digest` 의 수동 생성 상태([digest-R40](digest.md#다이제스트-조회))가 정한다. 화면은 실패 알림 본문이 홈 응답을 읽어 날짜와 실패 시각이 같은 알림에만 그 링크를 단다. 실패 알림이 없으면 홈 응답을 읽지 않고, 읽지 못하면 그 링크만 달지 않는다
+  - 다시 만들기가 할 일인 실패 원인(`TEMPORARY` · `OUTPUT`)의 알림이 해결되지 않은 마지막 실패면 다시 만들기 버튼이 있는 다이제스트 홈으로도 잇는다. 해결되지 않은 마지막 실패는 `digest` 의 수동 생성 상태([digest-R40](digest.md#다이제스트-조회))가 정한다. 화면은 실패 알림 본문이 다이제스트 홈 응답을 읽어 날짜와 실패 시각이 같은 알림에만 그 링크를 단다. 실패 알림이 없으면 다이제스트 홈 응답을 읽지 않고, 읽지 못하면 그 링크만 달지 않는다
 - **web-R20** — 리포트 실패 알림([user-R75](user.md#화면-내-알림))은 종류 · 기간 날짜 · 실패 원인마다 할 일 문구 · 실패 시각을 보이고 그 리포트 화면으로 잇는다.
   - 할 일 문구는 리포트용 표이고 다이제스트의 문구와 따로 둔다. 할 일이 다시 만들기인 실패 원인은 리포트 화면의 다시 만들기(web-R17)를 말한다
   - 실패 원인마다 가 볼 화면으로도 잇는다. `KEY` 면 LLM 키 화면, `OUTPUT` 이면 관심 설정의 모델 절이다
@@ -316,7 +336,7 @@
 | [0241](../adr/0241-selection-reasons-mark-only-citations-outside-subscribed-topics-named-interest-and-big-topic.md) | 선정 이유의 화면 이름은 구독 주제 · 관심 반영 · 큰 화제다 |
 | [0242](../adr/0242-the-storyline-subscription-list-lives-on-the-key-gated-storyline-screen.md) | 흐름 추적 목록은 키가 있어야 가는 화면에 둔다 |
 | [0243](../adr/0243-the-subscription-history-on-the-subscription-screen-shows-only-the-users-own-subscribe-and-unsubscribe.md) | 구독 이력은 사용자가 직접 한 구독 · 해제만 보인다 |
-| [0249](../adr/0249-topic-suggestions-show-as-a-card-on-the-digest-home-and-accepting-uses-the-tag-preference-save.md) | 구독 제안은 다이제스트 홈의 카드이고 수락은 태그 선호 저장이다 |
+| [0249](../adr/0249-topic-suggestions-show-as-a-card-on-the-digest-home-and-accepting-uses-the-tag-preference-save.md) | 구독 제안 카드의 수락은 태그 선호 저장이다 |
 | [0262](../adr/0262-chosen-events-are-grouped-into-items-by-containment-tree-top-code-splits-top-stories-and-headlines-the-llm-writes-per-item-and-an-item-has-one-badge.md) | 다이제스트 항목의 배지는 하나다 |
 | [0265](../adr/0265-feedback-is-pressed-once-per-digest-item-and-recorded-on-each-event-of-the-item-the-screen-shows-the-item-value-and-signals-use-event-records.md) | 반응은 항목에 한 번 누르고 화면은 항목에 누른 값을 보인다 |
 | [0284](../adr/0284-a-digest-item-keeps-the-top-that-grouped-it-on-its-section-and-items-with-a-flow-carry-a-flow-tracking-button.md) | 스토리라인이 있는 항목에 흐름 추적 버튼을 둔다 |
@@ -335,6 +355,7 @@
 | [0339](../adr/0339-change-report-kinds-are-tracked-flows-and-interest-changes-and-it-leaves-out-subscribed-topic-coverage.md) | 변화 리포트는 구독 주제 보도량을 다루지 않는다 |
 | [0341](../adr/0341-a-monthly-report-does-not-compare-flow-coverage-with-the-previous-monthly-and-shows-the-flow-state-kept-at-generation.md) | 월간 리포트는 흐름 보도량을 견주지 않고 생성 때의 흐름 상태를 보인다 |
 | [0348](../adr/0348-each-round-leaves-a-round-record-in-platform-and-the-operator-screen-shows-backlog-and-recent-throughput-per-round.md) | 운영자 화면 처리 현황이 회차마다 밀린 수와 최근 1시간 처리량을 보인다 |
+| [0354](../adr/0354-the-first-screen-is-a-home-of-todays-digest-change-report-and-event-flow-cards-and-the-digest-home-moves-to-today.md) | 첫 화면은 카드를 모은 홈이고 다이제스트 홈은 `/today` 다 |
 | [0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md) | 공용 타임라인은 그 사용자의 정리된 흐름에 든 스토리라인만 열리고, 카드는 추적 목록 · 이력의 스토리라인까지 연다 |
 | [0357](../adr/0357-the-public-timeline-shows-the-top-text-of-each-summarized-flow-holding-its-top.md) | 공용 타임라인은 그 꼭대기를 가진 정리된 흐름마다 꼭대기의 글을 보인다 |
 | [0358](../adr/0358-the-personal-flow-screen-draws-its-tops-with-follows-descendant-counts-and-sibling-branches.md) | 개인 흐름 화면은 꼭대기와 이어짐 · 하위 수 · 형제 갈래를 그림으로 보인다 |
