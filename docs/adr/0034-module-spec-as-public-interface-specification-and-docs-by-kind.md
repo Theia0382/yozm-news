@@ -1,6 +1,6 @@
 # ADR-0034: 모듈 Spec 은 모듈 공개 인터페이스의 명세로 코드보다 먼저 쓰고, 설계 문서는 종류 · 독자별 갈래로 나눈다
 
-- 상태: 승인. 부분 대체 — Spec 이 담는 것 · 클래스 구조의 자리 · 절 목록과 번호 고정([ADR-0036](0036-module-spec-holds-internal-structure-and-port-declarations-in-eight-sections.md)) · 규칙 식별자의 앞말 · 화면 이름의 자리([ADR-0328](0328-the-frontend-has-one-screen-spec-web-holding-screen-names-routes-and-screen-behavior.md)) · 용어의 자리([ADR-0333](0333-a-term-is-defined-in-the-spec-of-the-module-owning-the-concept-and-only-cross-cutting-terms-go-to-the-overview.md))
+- 상태: 승인. 부분 대체 — Spec 이 담는 것 · 클래스 구조의 자리 · 절 목록과 번호 고정([ADR-0036](0036-module-spec-holds-internal-structure-and-port-declarations-in-eight-sections.md)) · 규칙 식별자의 앞말([ADR-0328](0328-the-frontend-has-one-screen-spec-web-holding-screen-names-routes-and-screen-behavior.md)) · 모듈 사이 의존의 자리([ADR-0361](0361-module-dependencies-live-in-the-other-modules-table-of-the-depending-spec-and-the-overview-map-keeps-layers-and-layer-rules.md)) · 화면 이름의 자리([ADR-0328](0328-the-frontend-has-one-screen-spec-web-holding-screen-names-routes-and-screen-behavior.md)) · 용어의 자리([ADR-0333](0333-a-term-is-defined-in-the-spec-of-the-module-owning-the-concept-and-only-cross-cutting-terms-go-to-the-overview.md))
 - 날짜: 2026-10-29
 - 근거: [이슈 #41](https://github.com/Theia0382/yozm-news/issues/41) — 기점 `cfd13e3` 에서 코드가 있는 세 모듈(`source` · `article` · `platform`)의 지식이 놓인 문서 · 코드 · ADR 을 대조
 - 관련: [ADR-0013](0013-architecture-patterns.md)(모듈 구조 · 모듈 문서 자동 생성 — 손으로 쓰는 Spec 은 그 생성물을 대체하지 않는다), [ADR-0020](0020-screen-api-contract-from-committed-openapi-spec.md)(화면용 API 형식의 정본은 `api/openapi.json` — Spec 은 엔드포인트만 적는다)
@@ -26,6 +26,7 @@
 > 부분 대체(첫 문장의 앞말) — [ADR-0328](0328-the-frontend-has-one-screen-spec-web-holding-screen-names-routes-and-screen-behavior.md). 지금 상태: [`specs/README` §3](../specs/README.md#3-쓰는-규칙) 규칙 2
 - **규칙 · 불변식에는 식별자 `{모듈}-R{번호}` 를 단다.** 테스트가 자기가 지키는 규칙을 이 식별자로 가리킨다. 지운 규칙의 번호는 다시 쓰지 않는다.
 - **아직 구현되지 않은 설계도 Spec 에 담고 `(미구현)` 으로 표시한다.** 구현하는 변경이 표시를 지운다.
+> 부분 대체(둘째 문장의 의존 · 이벤트 · 셋째 문장) — [ADR-0361](0361-module-dependencies-live-in-the-other-modules-table-of-the-depending-spec-and-the-overview-map-keeps-layers-and-layer-rules.md). 지금 상태: [`overview` §5](../overview.md#5-모듈-지도) · [`specs/README` §2](../specs/README.md#2-공통-구조)
 - **1층 `overview` 는 v1 전체의 시스템 지도다.** 아직 코드가 없는 모듈 · 의존 · 이벤트도 담고, 설계되지 않은 부분은 `(미설계)` 로 표시한다. **모듈 사이 의존의 정본은 `overview` §5** 이고, Spec 은 그 모듈이 내놓는 것(공개 인터페이스 · 발행 이벤트)만 정본으로 갖는다.
 - **모듈 테이블은 그 모듈 Spec 의 데이터 절이 서술한다.** 주요 컬럼 · 의미 · 제약의 뜻을 적고, 컬럼 타입 · 인덱스 · 제약 문면의 정본은 Flyway 마이그레이션이다(주요 컬럼은 사본). 모듈 사이 관계 · 보존 정책 · 프레임워크 테이블은 `data-model.md` 가 갖는다.
 > 부분 대체 — 화면 용어는 [ADR-0328](0328-the-frontend-has-one-screen-spec-web-holding-screen-names-routes-and-screen-behavior.md), 그 밖의 용어의 자리는 [ADR-0333](0333-a-term-is-defined-in-the-spec-of-the-module-owning-the-concept-and-only-cross-cutting-terms-go-to-the-overview.md). 지금 상태: [`specs/README` §2](../specs/README.md#2-공통-구조) · [web Spec §2](../specs/web.md#2-용어)
@@ -43,6 +44,8 @@
 - 모듈 Spec 이 생기면 `data-model` · `security` 의 모듈 부분과 `pipeline` 의 단계 절은 그 Spec 을 가리키는 제목과 링크만 남는다.
 
 ## 검토한 대안
+
+> 부분 대체("모듈 의존을 각 Spec 의 절로 옮긴다 / 두 곳에 다 둔다" 행의 앞 대안) — [ADR-0361](0361-module-dependencies-live-in-the-other-modules-table-of-the-depending-spec-and-the-overview-map-keeps-layers-and-layer-rules.md). 지금 상태: [`specs/README` §2](../specs/README.md#2-공통-구조)
 
 | 대안 | 기각 이유 |
 |---|---|

@@ -23,7 +23,7 @@
 - 알림을 남기지 않는다. 이벤트를 받은 `user` 가 남긴다
 - 키 등록 · 다시 검증 경로의 요청 제한을 세지 않는다. 두 처리기에 `platform` 의 요청 제한 표시(`@RequestLimited(LLM_KEY_CHECK)`)를 달 뿐이고, 세고 거부하는 것은 `account` 의 요청 방어다([account Spec](account.md#요청-방어) account-R30 · R32)
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -72,8 +72,8 @@ public interface LlmKeys {
 
 - 계약
   - `present` 는 그 사용자에게 키가 있는지다(credential-R46)
-  - `providers` 는 그 사용자의 저장한 키가 있는 공급자다(credential-R46). `user` 의 모델 고르기가 쓴다
-  - `usable` 은 그 사용자의 쓸 수 있는 키의 공급자다(credential-R47). `user` 의 쓸 모델 판정이 쓴다([ADR-0178](../adr/0178-the-llm-model-to-use-is-decided-at-query-time-from-the-chosen-model-the-allowed-list-and-key-status.md))
+  - `providers` 는 그 사용자의 저장한 키가 있는 공급자다(credential-R46)
+  - `usable` 은 그 사용자의 쓸 수 있는 키의 공급자다(credential-R47, [ADR-0178](../adr/0178-the-llm-model-to-use-is-decided-at-query-time-from-the-chosen-model-the-allowed-list-and-key-status.md))
   - 집합은 공급자 선언 순으로 돈다(`EnumSet`). 키가 없으면 빈 집합이다
   - 부르는 쪽의 트랜잭션이 있으면 거기에 들고, 없으면 조회 하나로 끝난다
 
@@ -298,8 +298,6 @@ sequenceDiagram
 
 포트는 없다. 이 모듈은 외부 서비스를 부르지 않고, 공급자에 닿는 일은 `llm` 의 공개 API 로 한다. 주인 잠금(`JdbcKeyOwnerLock`)은 DB 의 트랜잭션 advisory 잠금이다.
 
-`llm` 이 선언한 공급 인터페이스 `StoredKeySource`([llm Spec](llm.md#storedkeysource))는 `StoredKeys` 가 구현한다. 이것은 외부 의존을 가리는 포트가 아니다. `llm` 이 저장한 키를 받으려고 선언하고 이 모듈이 구현하는 모듈 사이의 인터페이스다.
-
 신뢰할 수 없는 입력과 그 방어 규칙:
 
 | 입력 | 규칙 |
@@ -307,6 +305,13 @@ sequenceDiagram
 | 사용자가 넣은 키 | credential-R10 · R19 |
 | KEK 파일 | credential-R5 |
 | 저장된 암호문 | credential-R4 |
+
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `llm` | 키 검증과 저장한 키의 길 `LlmClientFactory` · 공급자 `Provider` · 실패 종류 `LlmFailureKind` · 검증 결과 타입 · 공급 인터페이스 [`StoredKeySource`](llm.md#storedkeysource) · `StoredKey` 구현 | 키를 등록 · 다시 검증할 때 `llm` 으로 검증한다. `llm` 이 선언한 공급 인터페이스를 `StoredKeys` 가 구현해 저장한 키를 건네고 결과를 받는다. 이것은 외부 의존을 가리는 포트가 아니라 `llm` 이 저장한 키를 받으려고 선언한 모듈 사이의 인터페이스이고, 이 모듈에만 열린 명명 인터페이스라 `llm` 은 이 모듈을 모른다([ADR-0157](../adr/0157-credential-depends-on-llm-and-stored-keys-reach-llm-through-a-supply-interface-that-llm-declares-and-credential-implements.md)) |
+| `platform` | 사용자 식별자 `UserId` · 비밀 값 래퍼 `SecretValue` · 키 없이 허용 표시 `@AllowedWithoutLlmKey` · 요청 방어 표시 `@RequestLimited` · `GuardedAction` | 키 화면 처리기가 세션 사용자를 받고, 키 없이도 열리며, 요청 제한을 건다. 키 평문을 비밀 값 래퍼로 다룬다 |
 
 ## 5. 규칙과 불변식
 

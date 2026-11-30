@@ -28,7 +28,7 @@
   - 조회 기간의 스토리라인 목록 · 큰 스토리라인 · 소속 없는 사건
   - 스토리라인 집합마다의 기간 집계
   - 스토리라인의 관계
-- **운영자 조회** — 운영자 화면이 판정 근거를 읽는다(`StorylineReview`, storyline-R34). 읽는 것은 아래다
+- **운영자 조회** — 운영자용 공개 조회가 판정 근거를 낸다(`StorylineReview`, storyline-R34). 읽는 것은 아래다
   - 스토리라인과 그 하위의 소속마다 판정 근거. 합치기로 옮겨 온 소속은 어디서 왔는지도 읽는다
   - 관계의 확률 · 판정 원본 ID · 기준
   - 물은 기록
@@ -59,7 +59,7 @@
 
 기본값을 고른 근거는 [ADR-0195](../adr/0195-storyline-linking-band-and-probability-defaults-chosen-for-precision-by-simulator-grid-evaluation-instance-and-operator-sample-review.md)(잇기 기준) · [ADR-0174](../adr/0174-big-judgement-criterion-first-value-kept-by-operator-daily-preview-review-where-the-evaluation-set-cannot-separate-neighbours.md)(큰 판정 기준) · [ADR-0121](../adr/0121-storyline-linking-scores-centroid-cosine-plus-idf-weighted-key-term-overlap-without-time-decay-jev-or-topic-tags.md)(핵심 말 가중치) · [ADR-0132](../adr/0132-storyline-relations-are-judged-by-jev-on-candidate-pairs-and-linked-only-above-a-probability-threshold.md)(관계 기준) · [ADR-0234](../adr/0234-fragments-of-one-matter-are-recognised-by-the-relation-judgement-and-merged-above-a-merge-probability-without-a-way-back.md)(합치기 확률 기준)에 있다. 값은 §5 · §7 에 있다.
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -111,7 +111,7 @@
 | 서술 사건 | 관계 판정에 제목(일부는 요약문)을 싣는 사건. 직접 소속 가운데 기사 수가 많은 순으로 고른다(storyline-R117) |
 | 물은 기록 | 쌍마다 마지막으로 물은 결말(`storyline_relation_asked` 한 행). 그때의 작은 쪽 사건 수 · 결말 · 판정 원본 · 기준을 두고, 다시 물을 때를 정한다(storyline-R124 · R125) |
 | 관계 기준 | 관계 판정에 쓰는 설정(`yozmnews.storyline-relation.*`, §7). 판정에 쓴 값은 관계 기준 이력(`storyline_relation_criteria`)에 남는다(storyline-R112 · R120 · R127) |
-| 운영자 조회 | 운영자 화면이 읽는 판정 근거(`StorylineReview`, storyline-R34). 사용자 쪽 공개 조회(`StorylineDirectory`)는 판정 근거를 싣지 않는다(storyline-R92) |
+| 운영자 조회 | 운영자용 판정 근거(`StorylineReview`, storyline-R34). 사용자 쪽 공개 조회(`StorylineDirectory`)는 판정 근거를 싣지 않는다(storyline-R92) |
 
 ## 3. 공개 인터페이스
 
@@ -119,9 +119,9 @@
 
 - 공개 조회 셋: `StorylineDirectory` 와 운영자 조회 `StorylineReview` · 처리 현황 `StorylineProcessing`
 - 공개 운영 API 둘: `StorylineLinkingAdministration` · `BigStorylineAdministration`
-- 이벤트 하나: `StorylinesRetired`. `user` 가 받아 스토리라인 구독을 따른다
+- 이벤트 하나: `StorylinesRetired`
 
-잇기의 띠 판정은 `evaluation` 의 공개 API `StorylineMembership` 을, 관계 판정은 `StorylineRelation` 을 부른다. `StorylineDirectory` 는 `digest` · `report` · `admin` · `user` · `reader` 가 쓴다. `StorylineReview` · `StorylineProcessing` 과 운영 API 는 `admin` 이 운영자 요청으로 부른다([ADR-0045](../adr/0045-admin-module-serves-operator-api-over-module-public-operation-apis.md)).
+받는 이벤트와 부르는 다른 모듈의 공개 API 는 [§4 다른 모듈](#다른-모듈)에 있다. `StorylineReview` · `StorylineProcessing` 과 운영 API 의 운영자 처리기는 `admin` 이 낸다([ADR-0045](../adr/0045-admin-module-serves-operator-api-over-module-public-operation-apis.md)).
 
 ### StorylineLinkingAdministration · LinkingFillResult
 
@@ -260,7 +260,7 @@ public record UnlinkedEvents(int events, int articles) {}
 
 ### StorylinesRetired · RetiredStoryline
 
-정돈이나 조각 합치기가 합치거나 정돈이 지운 스토리라인의 알림. `user` 가 받아 사용자 스토리라인과 스토리라인 구독을 따른다(storyline-R35).
+정돈이나 조각 합치기가 합치거나 정돈이 지운 스토리라인의 알림(storyline-R35).
 
 ```java
 public record StorylinesRetired(List<RetiredStoryline> storylines) {}  // 비었거나 같은 스토리라인이 두 번이면 IllegalArgumentException
@@ -279,7 +279,7 @@ public record RetiredStoryline(StorylineId id, @Nullable EventId remainingEvent)
 
 ### StorylineReview · StorylineMembershipView · LinkScore · LinkedBy · StorylineLinkingCriteria · StorylineRelationDetail · StorylineRelationAsked · RelationOutcome · StorylineRelationCriteria · MergedStoryline
 
-운영자 조회. 운영자 화면이 스토리라인의 판정 근거를 읽는다(storyline-R34). 구현은 `application` 의 `StorylineReviewService` 다.
+운영자 조회. 스토리라인의 판정 근거를 낸다(storyline-R34). 운영자 처리기는 `admin` 이 낸다. 구현은 `application` 의 `StorylineReviewService` 다.
 
 ```java
 public interface StorylineReview {
@@ -348,7 +348,7 @@ public record MergedStoryline(StorylineId id, Instant mergedAt, @Nullable Relati
 
 ### BigStorylineAdministration · BigStorylineCriteria · BigStorylineCriteriaChange · BigStorylineCriteriaChangeResult
 
-큰 판정 기준의 운영(storyline-R20). 운영자 화면이 부른다. 구현은 `application` 의 `BigStorylineAdministrationService` 다.
+큰 판정 기준의 운영(storyline-R20). 운영자 처리기는 `admin` 이 낸다. 구현은 `application` 의 `BigStorylineAdministrationService` 다.
 
 ```java
 public interface BigStorylineAdministration {
@@ -724,11 +724,11 @@ sequenceDiagram
 | `EventsChanged` 리스너 | `StorylineLinkingListener`(`application`) | `event` 의 `EventsChanged`. 비동기 · 새 트랜잭션이다(Spring Modulith `@ApplicationModuleListener`) | 다시 처리해도 다시 알림 수만 는다. 판정은 지금 상태를 읽는다(storyline-R1) | 이벤트 발행 레지스트리에 기록되고, 실패한 발행은 `platform` 의 이벤트 재처리 작업이 다시 처리한다 |
 | 잇기 대기 반복 작업 | `LinkStorylinesJob`(`adapter/in/job`, 작업 역할) | JobRunr 반복 작업 `storyline-linking`, 1분마다 | 이전 실행이 대기 · 처리 중이면 건너뛴다. 대기 행은 점유로 나눈다(storyline-R39) | 재시도 없음. 아래 목록 |
 | 관계 대기 반복 작업 | `RelateStorylinesJob`(`adapter/in/job`, 작업 역할) | JobRunr 반복 작업 `storyline-relation`, 1분마다. 잇기 작업과 따로 돈다 | 이전 실행이 대기 · 처리 중이면 건너뛴다. 대기 행은 점유로 나눈다(storyline-R127) | 재시도 없음. 일시 실패는 미루고 그 뭉치 뒤에 회차를 끝내고(storyline-R130), 그 밖은 회차를 멈춘다(storyline-R132) |
-| 처리 현황 | `StorylineProcessingService`(`application`) | `admin` 의 `StorylineProcessing` 호출. 두 역할 공통 | 읽기만 한다(storyline-R144) | 예외는 부르는 쪽으로 나간다 |
-| 채우기 | `StorylineLinkingAdministrationService`(`application`) | `admin` 의 운영자 요청(`StorylineLinkingAdministration.fill`). 두 역할 공통 | 이미 대기에 있는 사건은 다시 알림으로 센다(storyline-R15) | 예외는 부르는 쪽으로 나간다 |
+| 처리 현황 | `StorylineProcessingService`(`application`) | 공개 조회 `StorylineProcessing` 호출. 두 역할 공통 | 읽기만 한다(storyline-R144) | 예외는 부르는 쪽으로 나간다 |
+| 채우기 | `StorylineLinkingAdministrationService`(`application`) | 공개 운영 API `StorylineLinkingAdministration.fill` 호출. 두 역할 공통 | 이미 대기에 있는 사건은 다시 알림으로 센다(storyline-R15) | 예외는 부르는 쪽으로 나간다 |
 | 스토리라인 조회 | `StorylineDirectoryService`(`application`) | 다른 모듈의 `StorylineDirectory` 호출. 두 역할 공통 | 읽기만 한다 | 예외는 부르는 쪽으로 나간다 |
-| 운영자 조회 | `StorylineReviewService`(`application`) | `admin` 의 `StorylineReview` 호출. 두 역할 공통 | 읽기만 한다 | 예외는 부르는 쪽으로 나간다 |
-| 큰 판정 기준 운영 | `BigStorylineAdministrationService`(`application`) | `admin` 의 운영자 요청(`BigStorylineAdministration`). 두 역할 공통 | 변경은 지금 값 행의 잠금으로 줄 선다(storyline-R87) | 예외는 부르는 쪽으로 나간다 |
+| 운영자 조회 | `StorylineReviewService`(`application`) | 공개 조회 `StorylineReview` 호출. 두 역할 공통 | 읽기만 한다 | 예외는 부르는 쪽으로 나간다 |
+| 큰 판정 기준 운영 | `BigStorylineAdministrationService`(`application`) | 공개 운영 API `BigStorylineAdministration` 호출. 두 역할 공통 | 변경은 지금 값 행의 잠금으로 줄 선다(storyline-R87) | 예외는 부르는 쪽으로 나간다 |
 | 큰 판정 기준 처음 값 | `BigStorylineCriteriaSeeding`(`application`) | 기동(`SmartInitializingSingleton`). 두 역할 공통 | 지금 값이 없을 때만 넣는다(storyline-R86) | 예외면 기동하지 않는다 |
 
 잇기 대기 반복 작업의 실패 처리:
@@ -828,13 +828,16 @@ sequenceDiagram
 
 ### 나가는 쪽
 
-포트가 없다. Jev 는 `evaluation` 의 공개 API `StorylineMembership`([evaluation Spec](evaluation.md#스토리라인-소속-판정)) · `StorylineRelation`([evaluation Spec](evaluation.md#관계-판정))으로 묻는다. `event` 는 공개 조회 `EventDirectory` 로 읽는다.
+포트가 없다.
 
-- 잇기: `find` · `profiles` · `neighbors` · `termCounts` · `lastArticleSince`
-- 조회: `find` · `views` · `articleCountsIn` · `tallies`
-- 관계 판정: `views` · `representativesOfAll` · `termCounts`
+#### 다른 모듈
 
-`article` 은 기사 ID 타입(`ArticleId`)만 쓴다. 받아서 넘긴다.
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `article` | `ArticleId` | `event` 의 대표 기사 ID 를 받아 스토리라인 소속 판정 · 관계 판정에 넘기기만 하고 저장하지 않는다. 스토리라인은 사건 ID 만 가리키고 기사를 읽지 않는다. 기사 삭제는 `event` 가 사건을 줄이거나 지워 알리는 것으로 따른다([ADR-0105](../adr/0105-storylines-link-incrementally-from-event-change-notifications-and-events-publish-changed-event-ids.md)) |
+| `evaluation` | 스토리라인 소속 판정 `StorylineMembership`([evaluation Spec](evaluation.md#스토리라인-소속-판정)) · 관계 판정 `StorylineRelation`([evaluation Spec](evaluation.md#관계-판정))과 그 값 · 결과 타입 · 평가기 시간 `EvaluatorTiming` | 잇기 회차가 띠 안 후보를(판정할 사건의 대표 기사 ID 와 후보마다 서술 기사 ID) 작업 역할에서 트랜잭션 밖으로 묻고, 소속 · 잇기 물은 기록이 판정 원본 ID 를 가리킨다([ADR-0194](../adr/0194-storyline-linking-asks-jev-only-for-band-candidates-and-reuses-recorded-probabilities-until-either-side-doubles.md)). 관계 회차가 후보 쌍의 두 스토리라인(스토리라인 ID 와 서술 사건의 대표 기사 ID · 시각)을 작업 역할에서 트랜잭션 밖으로 묻고, 관계와 물은 기록이 판정 원본 ID 를 가리킨다([ADR-0132](../adr/0132-storyline-relations-are-judged-by-jev-on-candidate-pairs-and-linked-only-above-a-probability-threshold.md)) |
+| `event` | 이벤트 `EventsChanged` · `EventId` · [`EventDirectory`](event.md#eventdirectory) | 바뀐 사건 알림을 받아 사건을 잇기 대기에 넣는다(→ 들어오는 쪽, [ADR-0105](../adr/0105-storylines-link-incrementally-from-event-change-notifications-and-events-publish-changed-event-ids.md)). 잇기는 `find` · `profiles` · `neighbors` · `termCounts` · `representativesOfAll`, 채우기는 `lastArticleSince`, 병합은 `profiles`, 조회는 `find` · `views` · `articleCountsIn` · `tallies` · `total`, 관계 판정은 `views` · `representativesOfAll` · `termCounts` 를 읽는다. 큰 판정의 재료인 기간 집계는 `event` 가 세고 이 모듈은 구성 사건 ID 만 넘긴다([ADR-0117](../adr/0117-big-judgement-materials-are-tallied-by-event-per-group-of-events-and-storyline-passes-only-event-ids.md)) |
+| `platform` | `ProbabilityRange` · 회차 실행 `RoundRunner` · `RoundBatch` · 회차 기록 `RoundActivity` · `RoundSummary` · `RoundQueue` · `ChangeActor` · 벡터의 pgvector 텍스트 표현 `VectorText` · 앱 시계 `AppClock` | 확률 값의 범위를 확인한다. 회차가 뭉치를 되풀이하고, 처리 현황 조회가 회차 기록을 붙여 낸다. 큰 판정 기준 이력의 행위자 종류를 적는다. 벡터를 pgvector 텍스트로 쓴다. 지금 시각을 앱 시계로 읽는다 |
 
 #### 저장소 구현
 
@@ -1132,7 +1135,6 @@ sequenceDiagram
   - 같은 사건을 한 번만 세고, 기사는 사건 하나에만 배정되므로 기사도 한 번이다
   - 받은 스토리라인을 storyline-R104 대로 풀고, 스토리라인 집합마다 그 합집합을 `EventDirectory.tallies` 의 사건 집합 하나로 넘긴다
   - 포함 관계의 상위와 그 하위를 함께 넣으면 하위의 사건이 상위의 집합에 이미 있어 한 번만 세어진다
-  - 변화 리포트의 스토리라인 보도량이 쓴다([report Spec](report.md#재료) report-R16)
 - **storyline-R97** — 보도량: 스토리라인의 보도량은 닫은 사건 집합의 조회 기간 안 기사 수다. 기간 집계의 기사 수이고 중요도로 무게를 주지 않는다
   - 상위의 보도량은 하위의 것을 품는다. 상위와 하위의 보도량은 그대로 더하지 않고 합집합으로 센다(storyline-R96)
   - 기간 안 기사는 사건 배정의 발행 시각으로 고른다(storyline-R93). 주제별 보도량은 기사의 첫 평가 시각으로 기간에 넣으므로([tag Spec](tag.md)) 두 보도량의 기간 시각이 다르다

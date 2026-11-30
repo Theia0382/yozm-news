@@ -4,7 +4,7 @@
 
 - **담는 것**: Spec 목록(§1), 모든 Spec 이 따르는 공통 구조(§2), 쓰는 규칙(§3)
 - **담지 않는 것**
-  - 모듈 사이의 의존과 주고받는 이벤트: [overview.md §5](../overview.md#5-모듈-지도)
+  - 모듈 사이의 층과 층 규칙: [overview.md §5](../overview.md#5-모듈-지도)
   - 주인을 한 모듈로 정할 수 없는 횡단 용어: [overview.md §8](../overview.md#8-용어)
   - 판단의 이유: [adr/](../adr/README.md)
   - 개발 인프라와 운영: [development/](../development/README.md) · [operations/](../operations/README.md)
@@ -39,7 +39,7 @@
 
 | § | 절 | 담는 것 | 담지 않는 것 |
 |---|---|---|---|
-| 1 | 책임과 범위 | 모듈의 책임과 이 모듈이 하지 않는 것. 모듈 책임의 정본이다 | 다른 모듈과의 의존(→ [overview.md §5](../overview.md#5-모듈-지도)) |
+| 1 | 책임과 범위 | 모듈의 책임과 이 모듈이 하지 않는 것. 모듈 책임의 정본이다 | 다른 모듈과의 의존(→ §4 "다른 모듈") |
 | 2 | 용어 | 이 모듈이 소유한 개념의 용어. 다른 모듈이 같은 말을 써도 정의는 여기 있다 | 주인을 한 모듈로 정할 수 없는 횡단 용어(→ [overview.md §8](../overview.md#8-용어)) |
 | 3 | 공개 인터페이스 | 모듈 최상위 패키지의 공개 타입 · 이벤트와 모듈이 내는 HTTP 엔드포인트. 아래 "§3 공개 인터페이스"를 따른다 | 내부 타입(→ §4 · Javadoc), HTTP 요청 · 응답 형식(→ `api/openapi.json`, [ADR-0020](../adr/0020-screen-api-contract-from-committed-openapi-spec.md)) |
 | 4 | 내부 구조 | 패키지와 구성 요소, 그 협력, 트랜잭션 경계, 포트 선언. 아래 "§4 내부 구조"를 따른다 | 아래 "§4 내부 구조"의 "담지 않는 것" |
@@ -69,6 +69,7 @@
   - 저장 단위: aggregate · 상태 객체 · 저장소와 쓰기 경로
   - 판단의 정본: §5 규칙의 정규화와 검증, 판정, 상태 전이와 일정
 - **나가는 쪽** — 밖으로 나가는 의존과 그 방어. 규칙 자체는 §5 에 쓴다
+  - 다른 모듈 — 하위 절 `#### 다른 모듈` 의 표(모듈 · 쓰는 것 · 쓰임). 의존받는 모듈 하나가 한 행이고, 받는 이벤트와 다른 모듈이 선언한 인터페이스의 구현도 그 행에 쓴다. 행 순서는 의존받는 모듈의 층(공유 → 사용자 → `platform`)과 [overview.md §5](../overview.md#5-모듈-지도) 모듈 표의 순서다. 이 표가 모듈 사이 의존의 정본이고, §3 에는 받는 이벤트를 다시 적지 않는다. 의존이 없으면 표 대신 그 사실을 한 문장으로 쓴다. 하위 절은 나가는 쪽의 첫 하위 절이고, 나가는 쪽에 다른 하위 절이 없으면 나가는 쪽 끝에 둔다([ADR-0361](../adr/0361-module-dependencies-live-in-the-other-modules-table-of-the-depending-spec-and-the-overview-map-keeps-layers-and-layer-rules.md))
   - 포트 선언과 계약
   - v1 구현과 로컬 대체물
   - 저장소 구현
@@ -136,5 +137,6 @@
 6. **다이어그램** — 시퀀스 · 상태 다이어그램(Mermaid)을 쓸 수 있다. 트랜잭션 경계 · 외부 호출 · 실패 갈림 · 잠금 가운데 하나라도 있는 과정은 시퀀스 다이어그램으로 그린다. 다만 단계가 하나뿐인 과정, 곧 참가자 사이 호출이 하나이고 갈림도 하나 이하인 과정은 그리지 않는다. 쓰기 · 잠금 · 외부 호출 · 실패 처리(결과에 따라 다시 하거나 다르게 처리하는 것) 없이 읽기만 하는 조회 과정은 공개 조회를 여럿 엮거나 요청 검사가 있어도 그리지 않는다. 저장하지 않는 미리보기도 읽기다. 그림은 설명이고 규범은 §5 의 규칙이다. 둘이 다르면 규칙이 맞고 그림을 고친다. 그림의 단계 · 전이에는 해당 규칙 식별자를 단다. 클래스 다이어그램은 쓰지 않는다
 7. **하위 제목** — §3 · §4 의 하위 제목은 같은 Spec 의 §5 하위 제목과 이름이 겹치지 않게 한다. 겹치면 먼저 나오는 쪽이 앵커를 가져, §5 하위 절을 가리키던 링크가 깨지지 않은 채 다른 절을 가리킨다
 8. **화면 동작** — 모듈 Spec 의 규칙은 서버가 지키는 것만 쓴다. 화면이 무엇을 언제 그리고 부르는지는 화면 Spec 에 쓰고, 모듈 Spec 의 규칙은 그 `web-R` 식별자를 가리킨다([ADR-0328](../adr/0328-the-frontend-has-one-screen-spec-web-holding-screen-names-routes-and-screen-behavior.md))
+9. **쓰는 모듈** — 의존받는 쪽 Spec 은 자기 공개 타입 · 기능 · 이벤트를 어느 모듈이 쓰는지 적지 않는다. 쓰는 모듈과 그 쓰임은 쓰는 쪽 Spec 의 §4 "다른 모듈" 표가 갖는다. 상대가 있어야 성립하는 계약만 상대를 적는다 — 선언 · 구현 짝, 받는 쪽이 선언한 이벤트, 부르는 쪽과의 트랜잭션 · 잠금 · 순서, ID 의 소속, HTTP 엔드포인트의 자리, 경계(하지 않는 것과 그것을 가진 모듈), 명명 인터페이스의 상대, 변경 결합(이 모듈의 값 · 버전을 바꾸면 상대에서 함께 바뀌거나 고쳐야 하는 자리)([ADR-0361](../adr/0361-module-dependencies-live-in-the-other-modules-table-of-the-depending-spec-and-the-overview-map-keeps-layers-and-layer-rules.md))
 
 공통 구조와 이 규칙을 정한 결정은 [ADR-0034](../adr/0034-module-spec-as-public-interface-specification-and-docs-by-kind.md) · [ADR-0036](../adr/0036-module-spec-holds-internal-structure-and-port-declarations-in-eight-sections.md) · [ADR-0328](../adr/0328-the-frontend-has-one-screen-spec-web-holding-screen-names-routes-and-screen-behavior.md) · [ADR-0329](../adr/0329-a-large-rule-is-split-into-one-judgement-each-and-its-identifier-stays-as-a-group-head-covering-the-sub-rules.md) · [ADR-0330](../adr/0330-spec-rules-sit-in-number-order-within-topic-subsections-retired-rules-go-to-a-last-subsection-and-rules-get-no-anchors.md) · [ADR-0333](../adr/0333-a-term-is-defined-in-the-spec-of-the-module-owning-the-concept-and-only-cross-cutting-terms-go-to-the-overview.md)에 있다.

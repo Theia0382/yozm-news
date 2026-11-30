@@ -17,7 +17,7 @@
 - **자체 로그인** — 로그인 · 로그아웃 · 로그인 상태 조회를 맡는다. 로그인 실패는 계정 유무와 무관하게 같은 응답을 주고, 제출된 이메일마다 연속 실패에 지연을 늘린다
 - **요청 방어** — `platform` 의 요청 방어 표시가 있는 처리기의 요청을 처리기 앞에서 클라이언트 주소 · 세션 사용자로 센다. 세는 단위는 PostgreSQL 에 둔 고정 창이고, 한도를 넘으면 429 로 거부한다. 봇 차단을 켠 인스턴스에서는 로그인 · 복구 · 공개 가입의 사람 확인 토큰을 봇 차단 서비스(Turnstile, 포트 `HumanVerifier`)로 확인한다. 클라이언트 주소는 배포 proxy 가 덮어쓴 헤더 하나에서 읽는다
 - **지우기** — 만료 세션, 오래된 실패 기록(로그인 · 복구), 끝난 요청 제한 창의 기록을 지운다
-- **계정의 사실 알리기** — 계정이 생기면(`AccountCreated`) · 사용자가 비밀번호를 바꾸면(`PasswordChanged`) 그 사실을 이벤트로 알린다. 받는 쪽을 모른다. 관심 설정 기본값 · 비밀번호 알림은 받는 `user` 가 쓴다(account-R35 · R36)
+- **계정의 사실 알리기** — 계정이 생기면(`AccountCreated`) · 사용자가 비밀번호를 바꾸면(`PasswordChanged`) 그 사실을 이벤트로 알린다. 받는 쪽을 모른다(account-R35 · R36)
 - **계정 공개 조회** — 다른 모듈이 계정의 있음 · 쓰는 계정 · 쓰는 운영자 · 계정 목록을 읽는 공개 조회(`AccountDirectory`)를 낸다. 다른 모듈은 계정 표를 읽지 않고 이 조회로 읽는다(account-R37)
 
 하지 않는 것:
@@ -31,7 +31,7 @@
 - LLM 키를 보관하거나 키의 상태를 정하지 않는다. 그것은 `credential` 의 것이고, 이 모듈은 키 관문 · 로그인 상태 조회에서 키 유무를 묻기만 한다
 - 관심 설정 · 화면 내 알림을 갖지 않는다. 그것은 `user` 의 것이다. 계정을 만드는 트랜잭션 · 비밀번호를 바꾸는 트랜잭션은 다른 모듈의 표를 쓰지 않고, 그 사실을 이벤트로 알리기만 한다([ADR-0309](../adr/0309-account-facts-are-published-after-commit-and-user-writes-interest-defaults-and-password-notices-from-them.md))
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다. 모듈의 경계를 정한 이유는 [ADR-0308](../adr/0308-account-authentication-and-security-live-in-the-account-module-while-interests-and-notices-stay-in-user.md)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다. 모듈의 경계를 정한 이유는 [ADR-0308](../adr/0308-account-authentication-and-security-live-in-the-account-module-while-interests-and-notices-stay-in-user.md)에 있다.
 
 ## 2. 용어
 
@@ -106,7 +106,7 @@ public enum PasswordProblem { TOO_SHORT, TOO_LONG }
 
 ### AccountAdministration
 
-운영자 계정 운영이다. `admin` 이 운영자 경로로 낸다. 길이 상수는 운영자 응답의 거부 설명이 읽고, 정본은 표시 이름 · 비밀번호 규칙이다.
+운영자 계정 운영이다. `admin` 이 운영자 경로로 낸다. 길이 상수의 정본은 표시 이름 · 비밀번호 규칙이다.
 
 ```java
 public interface AccountAdministration {
@@ -178,7 +178,7 @@ public record SignUpPolicyChange(@Nullable Boolean previousOpen, boolean open, C
 
 ### AccountCreated
 
-계정이 생겼다는 사실이다. 계정을 만드는 정본(`AccountProvisioning`)이 계정을 쓴 트랜잭션에서 낸다. `user` 가 받아 관심 설정 기본값을 쓴다([ADR-0309](../adr/0309-account-facts-are-published-after-commit-and-user-writes-interest-defaults-and-password-notices-from-them.md)).
+계정이 생겼다는 사실이다. 계정을 만드는 정본(`AccountProvisioning`)이 계정을 쓴 트랜잭션에서 낸다([ADR-0309](../adr/0309-account-facts-are-published-after-commit-and-user-writes-interest-defaults-and-password-notices-from-them.md)).
 
 ```java
 public record AccountCreated(UserId user, Instant createdAt) {}
@@ -197,7 +197,7 @@ public record AccountCreated(UserId user, Instant createdAt) {}
 
 ### PasswordChanged
 
-사용자가 고른 비밀번호로 바꿨다는 사실이다. 비밀번호 변경 · 복구 재설정이 자격을 바꾼 트랜잭션에서 낸다. `user` 가 받아 비밀번호 알림을 남긴다([ADR-0309](../adr/0309-account-facts-are-published-after-commit-and-user-writes-interest-defaults-and-password-notices-from-them.md)).
+사용자가 고른 비밀번호로 바꿨다는 사실이다. 비밀번호 변경 · 복구 재설정이 자격을 바꾼 트랜잭션에서 낸다([ADR-0309](../adr/0309-account-facts-are-published-after-commit-and-user-writes-interest-defaults-and-password-notices-from-them.md)).
 
 ```java
 public record PasswordChanged(UserId user, PasswordChangeMethod method, Instant changedAt) {}
@@ -293,7 +293,7 @@ public interface AccountDirectory {
 - **가입** — 공개 가입 · 초대 가입이 한 트랜잭션에서 칸 · 가입 정책이나 초대를 본 뒤 `AccountProvisioning` 으로 계정을 만들고, 커밋 뒤 새 세션으로 로그인한다(account-R21 · R24 · R26, 그림 "가입")
 - **운영자 계정 생성** — `OperatorAccountService` 가 칸의 형식을 본 뒤 한 트랜잭션에서 `AccountProvisioning` 으로 `USER` · 강제 변경 계정을 만든다(account-R28, 그림 "운영자 계정 생성")
 - **첫 운영자** — 기동 단계에서 `FirstAdminBootstrap` 이 잠금 안에서 판정하고 `AccountProvisioning` 으로 만들거나, 경고하거나, 기동을 멈춘다(account-R27, 그림 "첫 운영자")
-- **가입 정책 · 초대 운영** — `admin` 이 부른 운영 API 를 `SignUpPolicyService` · `InvitationService` 가 받고, 가입 정책의 변경과 초대의 취소는 그 행을 잠그고 한다(account-R82 · R79, 그림 "가입 정책 변경 · 초대 취소"). 가입 정책의 처음 값은 기동 때 `SignUpPolicySeeding` 이 넣는다(account-R81)
+- **가입 정책 · 초대 운영** — 공개 운영 API 호출을 `SignUpPolicyService` · `InvitationService` 가 받고, 가입 정책의 변경과 초대의 취소는 그 행을 잠그고 한다(account-R82 · R79, 그림 "가입 정책 변경 · 초대 취소"). 가입 정책의 처음 값은 기동 때 `SignUpPolicySeeding` 이 넣는다(account-R81)
 - **비밀번호 변경 · 복구 코드 재발급** — 세션 사용자의 요청을 한 트랜잭션에서 `CurrentPasswordCheck` 로 확인한 뒤 자격을 바꾸거나 복구 코드를 새로 준다. 변경은 마지막으로 다른 세션을 지운다(account-R22 · R23, 그림 "비밀번호 변경 · 복구 코드 재발급")
 - **복구 재설정** — 로그인하지 않은 사람의 요청을 한 트랜잭션에서 복구 실패 기록에 걸어 복구 코드로 대조하고, 비밀번호를 바꾼 뒤 그 사용자의 세션을 모두 지운다. 커밋 뒤 새 세션으로 로그인한다(account-R23, 그림 "복구 재설정")
 - **초기 비밀번호 다시 정하기** — 운영자의 요청을 한 트랜잭션에서 받아 강제 변경 계정의 자격만 바꾸고 그 사용자의 세션을 모두 지운다(account-R28, 그림 "초기 비밀번호 다시 정하기")
@@ -634,7 +634,7 @@ sequenceDiagram
 | 세션 사용자 인자 | `UserWebConfiguration` · `SessionUserArgumentResolver` | 처리기 인자 `UserId` | 요청의 세션 사용자로 채운다(account-R6) |
 | 가입 · 초대 | `SignUpController` | `GET /api/sign-up-policy`, `POST /api/sign-ups` · `/api/invitation-checks` · `/api/invitation-acceptances` | account-R24 ~ R26 |
 | 복구 · 비밀번호 | `AccountController` | `POST /api/account-recoveries`, `PUT /api/account/password`, `POST /api/account/recovery-code` | account-R22 · R23 |
-| 운영 API | `OperatorAccountService` · `InvitationService` · `SignUpPolicyService` | `admin` 의 운영자 경로 | §3 의 운영 API 셋의 구현(account-R24 · R25 · R28) |
+| 운영 API | `OperatorAccountService` · `InvitationService` · `SignUpPolicyService` | 공개 운영 API 호출 | §3 의 운영 API 셋의 구현(account-R24 · R25 · R28) |
 | 가입 정책 처음 값 | `SignUpPolicySeeding` | 기동 | 지금 값이 없으면 닫힘을 이력과 함께 넣는다(account-R81) |
 | 첫 운영자 | `FirstAdminBootstrap` | 기동 단계(`AccountStartup.PHASE`, 웹 서버 앞) | 설정 `yozmnews.first-admin.*` 로 첫 운영자를 판정 · 생성하거나 경고 · 기동 실패(account-R27) |
 | 만료 세션 지우기, 반복 작업 ID `expire-sessions` | `ExpireSessionsJob` | 10분마다 | 만료 세션을 지운다(account-R12). 재시도하지 않고, 다음 회차가 이어 지운다 |
@@ -734,7 +734,7 @@ public interface HumanVerifier {
 | `SignUpPolicyRepository` | `JdbcSignUpPolicy` |
 | `FirstAdminLock` | `JdbcFirstAdminLock` |
 
-세션 지우기(`OtherSessions`)는 세션 저장소의 사용자 이름 색인을 쓴다. 세션 사용자의 키 유무는 `credential` 의 공개 조회 `LlmKeys` 로 읽는다([overview §5](../overview.md#5-모듈-지도)).
+세션 지우기(`OtherSessions`)는 세션 저장소의 사용자 이름 색인을 쓴다.
 
 신뢰할 수 없는 입력과 그 방어 규칙:
 
@@ -750,6 +750,13 @@ public interface HumanVerifier {
 | 사람 확인 토큰 헤더 · Turnstile 검증 응답 본문 | account-R33 |
 | 운영자 입력(메모 · 계정 생성 칸) | account-R24 · R28 |
 | 첫 운영자 설정 값 | account-R27 |
+
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `credential` | 키 유무 조회 `LlmKeys` | 세션 체인의 키 관문과 로그인 상태 조회가 세션 사용자의 키 유무를 읽는다 |
+| `platform` | 화면용 API 경로 규약 `ApiPaths` · 공개 처리기 표시 `@PublicApi` · 변경 전 허용 표시 `@AllowedBeforePasswordChange` · 키 없이 허용 표시 `@AllowedWithoutLlmKey` 와 그 판정 `PublicApis` · 문제 응답 `ProblemResponses` · `ApiProblem` · 사용자 식별자 `UserId` · 요청 방어 표시 `@RequestLimited` · `@HumanChecked` · 동작 이름 `GuardedAction` · 처리기 앞 걸기 `HandlerGuards` · 비밀 값 래퍼 `SecretValue` · 외부 API 클라이언트 구성 `ExternalHttpClients` · 응답 본문 상한 `CappedBody` · 로컬 개발 표시 `@LocalDevelopment` · 운영 설정 이력의 행위자 종류 `ChangeActor` · 코드 포인트 자르기 `CodePoints` | 보안 구성은 이 모듈이 갖고, 경로 규약과 공개 표시는 `platform` 의 공개 타입이라 `platform` 은 이 모듈을 모른다([ADR-0124](../adr/0124-security-configuration-lives-in-the-user-module-and-platform-keeps-only-the-screen-api-path-convention.md) · [ADR-0308](../adr/0308-account-authentication-and-security-live-in-the-account-module-while-interests-and-notices-stay-in-user.md) · [ADR-0125](../adr/0125-screen-api-handlers-need-a-session-unless-marked-public-and-take-the-user-only-as-a-session-filled-argument.md)). 요청 방어를 처리기 앞에 건다. 봇 차단 비밀 키를 비밀 값 래퍼로 다루고, 검증 서비스의 클라이언트를 공용 구성으로 만들고 응답을 상한으로 다룬다. 로컬 대체물을 등록한다. 가입 정책 이력의 행위자 종류를 적는다. 표시 이름을 코드 포인트로 자른다 |
 
 ## 5. 규칙과 불변식
 
@@ -1162,8 +1169,8 @@ public interface HumanVerifier {
 
 - **account-R35** — 계정 생김(§3 [AccountCreated](#accountcreated))은 계정을 만드는 네 길(account-R21) 모두 계정 · 자격(· 복구 코드)을 쓴 트랜잭션에서 낸다. `createdAt` 은 계정 행의 만든 시각이다. 횟수와 받는 때는 §3 의 계약이다.
   - 발행은 이벤트 발행 레지스트리에 같은 트랜잭션으로 남는다
-  - 계정을 만드는 트랜잭션은 다른 모듈의 표를 쓰지 않는다. 관심 설정 기본값은 받는 쪽([user Spec](user.md#관심-설정) user-R43)이 쓴다
-- **account-R36** — 비밀번호 바뀜(§3 [PasswordChanged](#passwordchanged))은 강제 변경이 아닌 비밀번호 변경(account-R22)과 복구 재설정(account-R23)이 자격을 바꾼 트랜잭션에서 하나 낸다. 방법은 변경 `CHANGE` · 복구 `RECOVERY` 이고, `changedAt` 은 자격의 바꾼 시각이다. 내지 않는 때는 §3 의 계약이다. 비밀번호 알림은 받는 쪽([user Spec](user.md#화면-내-알림) user-R74)이 남긴다
+  - 계정을 만드는 트랜잭션은 다른 모듈의 표를 쓰지 않는다. 그 사실은 이벤트로만 알린다(account-R35)
+- **account-R36** — 비밀번호 바뀜(§3 [PasswordChanged](#passwordchanged))은 강제 변경이 아닌 비밀번호 변경(account-R22)과 복구 재설정(account-R23)이 자격을 바꾼 트랜잭션에서 하나 낸다. 방법은 변경 `CHANGE` · 복구 `RECOVERY` 이고, `changedAt` 은 자격의 바꾼 시각이다. 내지 않는 때는 §3 의 계약이다
 
 ### 계정 공개 조회
 

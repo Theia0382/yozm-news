@@ -7,13 +7,13 @@
 `evaluation` 은 기사를 운영자 비용의 모델로 평가하는 관문이다. 판정마다 공개 API 하나를 두고, 그 판정의 모델 요청을 조립해 부르고, 결과를 대조하고, 판정 원본을 기록한다. 기사 임베딩도 이 관문의 연산이다. 임베딩은 결과를 확인하지만 기록하지 않는다. 판정 · 임베딩 결과를 받아들이고 쌓는 일은 부르는 모듈이 한다.
 
 - **관문** — 모델을 부르는 포트 `ArticleEvaluator` 를 둔다. Jev 를 부르는 포트는 이것 하나다. 운영 구현은 `JevArticleEvaluator`, 로컬 대체물은 `FakeArticleEvaluator` 다. 작업 역할은 평가기 없이 운영하지 않는다(evaluation-R43)
-- **태그 판정** — 기사 하나를 넘긴 태그 질문(주제 · 지역 · 형식 · 중요도)으로 평가하는 공개 API `ArticleTagging` 을 `tag` 에 낸다. 기사 ID 로 기사 내용과 피드 맥락을 읽어 요청을 만들고, 결과를 태그 질문과 대조해 판정 원본을 남기고, 그 ID 와 분포를 돌려준다. 남긴 원본을 태그 질문으로 다시 읽고(빠진 태그 채움), 원본의 평가기 · 모델 버전 · 입력 토큰을 낸다(evaluation-R17 · R40 ~ R42)
-- **사건 소속 판정** — 기사 하나가 후보 사건마다 그 사건을 다루는지 평가기에 묻는 공개 API `EventMembership` 을 사건 묶기에 낸다. 판정할 기사와 후보 사건의 서술 기사를 ID 로 받아 질문을 만들고, 성공한 판정의 원본을 남겨 그 ID 를 결과에 싣는다(evaluation-R37 · R38)
-- **스토리라인 소속 판정** — 기사 하나가 후보마다 같은 사안의 전개인지 평가기에 묻는 공개 API `StorylineMembership` 을 `storyline` 의 잇기에 낸다. 요청 · 결과의 꼴은 사건 소속 판정과 같고, 문구와 판정 원본이 다르다(evaluation-R51 · R52)
-- **관계 판정** — 두 스토리라인이 어떤 관계인지 평가기에 묻는 공개 API `StorylineRelation` 을 `storyline` 에 낸다. 스토리라인 ID 와 서술 사건의 대표 기사 ID · 시각을 받아 제목 · 요약문으로 요청을 만들고, 성공한 판정의 원본을 남겨 그 ID 와 답마다의 확률을 돌려준다. 답에는 같은 사안의 조각이 있다(evaluation-R48 · R49)
-- **기사 임베딩** — 텍스트 목록을 벡터로 바꾸는 공개 API `TextEmbedding` 을 사건 묶기에 낸다. 텍스트는 부르는 쪽이 만들어 넘긴다. 관문은 결과의 수 · 차원을 확인해 돌려주고, 결과를 기록하지 않는다(evaluation-R45)
+- **태그 판정** — 기사 하나를 넘긴 태그 질문(주제 · 지역 · 형식 · 중요도)으로 평가하는 공개 API `ArticleTagging` 을 낸다. 기사 ID 로 기사 내용과 피드 맥락을 읽어 요청을 만들고, 결과를 태그 질문과 대조해 판정 원본을 남기고, 그 ID 와 분포를 돌려준다. 남긴 원본을 태그 질문으로 다시 읽고, 원본의 평가기 · 모델 버전 · 입력 토큰을 낸다(evaluation-R17 · R40 ~ R42)
+- **사건 소속 판정** — 기사 하나가 후보 사건마다 그 사건을 다루는지 평가기에 묻는 공개 API `EventMembership` 을 낸다. 판정할 기사와 후보 사건의 서술 기사를 ID 로 받아 질문을 만들고, 성공한 판정의 원본을 남겨 그 ID 를 결과에 싣는다(evaluation-R37 · R38)
+- **스토리라인 소속 판정** — 기사 하나가 후보마다 같은 사안의 전개인지 평가기에 묻는 공개 API `StorylineMembership` 을 낸다. 요청 · 결과의 꼴은 사건 소속 판정과 같고, 문구와 판정 원본이 다르다(evaluation-R51 · R52)
+- **관계 판정** — 두 스토리라인이 어떤 관계인지 평가기에 묻는 공개 API `StorylineRelation` 을 낸다. 스토리라인 ID 와 서술 사건의 대표 기사 ID · 시각을 받아 제목 · 요약문으로 요청을 만들고, 성공한 판정의 원본을 남겨 그 ID 와 답마다의 확률을 돌려준다. 답에는 같은 사안의 조각이 있다(evaluation-R48 · R49)
+- **기사 임베딩** — 텍스트 목록을 벡터로 바꾸는 공개 API `TextEmbedding` 을 낸다. 텍스트는 부르는 쪽이 만들어 넘긴다. 관문은 결과의 수 · 차원을 확인해 돌려주고, 결과를 기록하지 않는다(evaluation-R45)
 - **임베더** — 임베더 포트 `ArticleEmbedder` 를 둔다. 운영 구현은 앱 안 로컬 모델(기본)과 OpenAI 호환 외부 API 이고, 로컬 대체물은 `FakeArticleEmbedder` 다. 작업 역할은 임베더 없이 운영하지 않는다(evaluation-R46 · R47)
-- **판정 원본 조회** — 운영자 화면에 공개 조회로 낸다(evaluation-R39 · R50)
+- **판정 원본 조회** — 운영자용 공개 조회로 낸다(evaluation-R39 · R50)
   - 사건 소속 판정 원본(`EventJudgementLog`) — 판정 시각이 기간 안인 것과 ID 로 찾는 것. 판정의 쓰임과 결과는 `event` 가 낸다
   - 관계 판정 원본(`RelationJudgementLog`) — ID 로 찾는다. 원본 응답을 평가기가 다시 읽어 답마다의 확률을 낸다
 - **지운 기사 따르기** — `article` 이 기사를 지우면 그 기사의 판정 원본(사건 소속 · 스토리라인 소속 · 태그)을 지운다(evaluation-R44)
@@ -36,7 +36,7 @@
 - 기사를 수집하거나 저장하지 않는다. 기사 내용과 출처 이름 · 피드 섹션은 `article` · `source` 의 공개 조회로 읽는다
 - 인증을 모른다. 운영자 요청인지는 부르는 쪽(`admin`)이 정해 넘긴다
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -73,13 +73,13 @@
 | 평가기 시간 | `EvaluatorTiming` | — |
 | 기사 임베딩 | `TextEmbedding` | `EmbedderInfo` · `Embedding` · `EmbeddingResult` · `Embeddings` · `EmbeddingFailure`, 임베딩 실패 종류 `EmbedderFailureKind` |
 
-받는 이벤트는 `article` 의 `ArticlesRemoved` 이고, 판정의 입력은 `article` 의 공개 조회 `ArticleDirectory.findAll` 과 `source` 의 공개 조회 `FeedLabels` 로 읽는다([article Spec §3](article.md#3-공개-인터페이스) · [source Spec §3](source.md#3-공개-인터페이스)).
+받는 이벤트와 판정의 입력을 읽는 다른 모듈의 공개 조회는 [§4 다른 모듈](#다른-모듈)에 있다.
 
 HTTP 엔드포인트는 없다. 운영자 HTTP API 는 `admin` 이 이 모듈의 공개 조회를 불러 낸다([ADR-0045](../adr/0045-admin-module-serves-operator-api-over-module-public-operation-apis.md)).
 
 ### TagQuestions · TopicCategory · AskedTag · FormatChoice · FormatOption · ImportanceScale · ImportanceLevel
 
-태그 판정의 태그 질문. `tag` 의 `TagSetView` 가 이 타입으로 체계 내용을 담고 `questions()` 로 태그 질문을 낸다([tag Spec §3](tag.md#3-공개-인터페이스)).
+태그 판정의 태그 질문이다.
 
 ```java
 public record TagQuestions(List<TopicCategory> topics, List<AskedTag> regions, FormatChoice format,
@@ -107,14 +107,14 @@ public record ImportanceLevel(int level, String description) {}
 | `TopicCategory` | 주제 대분류의 키 · 이름 · 설명과 그 중분류. 대분류는 묻지 않는다 | — |
 | `AskedTag` | 묻는 태그(주제 중분류 · 지역)의 키 · 이름 · 설명과 질문 문장. 중분류의 키는 전체 키다 | `question` 은 `tag` 가 질문 틀에 설명을 끼운 문장이다([tag-R9](tag.md#체계-파일-형식과-검증)) |
 | `FormatChoice` | 형식 Choice 질문과 그 선택지 | — |
-| `FormatOption.excludedByDefault` | 기본 제외 형식인가. 이 모듈은 쓰지 않는 `tag` 의 값이고, `user` 가 계정을 만들 때와 그 형식이 새로 생긴 버전을 켤 때 사용자의 제외로 넣는다 | — |
-| `ImportanceScale` | 중요도 Score 질문과 수준 순의 수준별 기준. `MIN_LEVEL` · `MAX_LEVEL` 은 가장 낮은 수준과 가장 높을 수 있는 수준의 정본이다. `tag` 의 체계 검증이 이 범위를 쓰고, 체계마다 수준 수는 다를 수 있다([tag-R7](tag.md#체계-파일-형식과-검증)) | — |
+| `FormatOption.excludedByDefault` | 기본 제외 형식인가. 이 모듈은 쓰지 않는 `tag` 의 값이다 | — |
+| `ImportanceScale` | 중요도 Score 질문과 수준 순의 수준별 기준. `MIN_LEVEL` · `MAX_LEVEL` 은 가장 낮은 수준과 가장 높을 수 있는 수준의 정본이다. 체계마다 수준 수는 다를 수 있다([tag-R7](tag.md#체계-파일-형식과-검증)) | — |
 
 관련 규칙: evaluation-R40.
 
 ### ArticleTagging · TaggingQuery · TaggingJudgement · TagAnswers · TagReread · TagJudgementId · TagJudgementView
 
-태그 판정. `tag` 의 평가 회차 · 빠진 태그 채움 · 평가 현황 · 검수가 부른다. 구현은 `application` 의 `ArticleTaggingService` 다.
+태그 판정. 구현은 `application` 의 `ArticleTaggingService` 다.
 
 ```java
 public interface ArticleTagging {
@@ -171,7 +171,7 @@ public record TagJudgementView(TagJudgementId id, ArticleId articleId, String ev
 
 ### EventMembership · MembershipQuery · EventDescriptor · MembershipJudgement · EvaluatorFailureKind
 
-사건 소속 판정. 사건 묶기가 기사 하나를 후보 사건마다 그 사건을 다루는지 평가기로 판정한다. 구현은 `application` 의 `EventMembershipService` 다.
+사건 소속 판정. 기사 하나를 후보 사건마다 그 사건을 다루는지 평가기로 판정한다. 구현은 `application` 의 `EventMembershipService` 다.
 
 ```java
 public interface EventMembership {
@@ -223,15 +223,11 @@ public enum EvaluatorFailureKind { TRANSIENT, ARTICLE_REJECTED, EVALUATOR_UNAVAI
 
 종류마다 무엇을 할지는 부르는 쪽이 정한다.
 
-- 태그 평가 작업: [tag-R20](tag.md#평가-대기와-평가-작업)
-- 사건 배정: [event-R16](event.md#사건-배정)
-- 사건 병합: [event-R13](event.md#사건-정리)
-
 관련 규칙: evaluation-R37 · evaluation-R38 · evaluation-R44.
 
 ### StorylineMembership · StorylineMembershipQuery · StorylineCandidate · StorylineMembershipJudgement · StorylineMembershipJudgementId
 
-스토리라인 소속 판정. `storyline` 의 잇기가 판정할 사건의 대표 기사 하나를 두고, 그 기사가 후보마다 같은 사안의 전개인지 평가기로 판정한다([ADR-0194](../adr/0194-storyline-linking-asks-jev-only-for-band-candidates-and-reuses-recorded-probabilities-until-either-side-doubles.md)). 구현은 `application` 의 `StorylineMembershipService` 다. 요청 · 결과의 꼴과 실패 종류는 사건 소속 판정과 같고, 질문 문구와 판정 원본이 다르다.
+스토리라인 소속 판정. 판정할 사건의 대표 기사 하나를 두고, 그 기사가 후보마다 같은 사안의 전개인지 평가기로 판정한다([ADR-0194](../adr/0194-storyline-linking-asks-jev-only-for-band-candidates-and-reuses-recorded-probabilities-until-either-side-doubles.md)). 구현은 `application` 의 `StorylineMembershipService` 다. 요청 · 결과의 꼴과 실패 종류는 사건 소속 판정과 같고, 질문 문구와 판정 원본이 다르다.
 
 ```java
 public interface StorylineMembership {
@@ -271,7 +267,7 @@ public record StorylineMembershipJudgementId(long value) {}
 
 ### StorylineRelation · RelationQuery · StorylineDescriptor · StorylineHappening · RelationAnswer · RelationJudgement · RelationJudgementId
 
-관계 판정. `storyline` 이 두 스토리라인의 관계를 평가기로 판정한다. 구현은 `application` 의 `StorylineRelationService` 다.
+관계 판정. 두 스토리라인의 관계를 평가기로 판정한다. 구현은 `application` 의 `StorylineRelationService` 다.
 
 ```java
 public interface StorylineRelation {
@@ -339,7 +335,7 @@ public record RelationJudgementId(long value) {}             // 1 이상 — 아
 
 ### EventJudgementLog · EventJudgementId · EventJudgementView · JudgedEvent · EventJudgementCursor · EventJudgementPage
 
-사건 소속 판정 원본 조회. 운영자 화면이 기간의 판정 원본을 훑고, 배정이 가리키는 판정 원본을 ID 로 찾는다. 구현은 `application` 의 `EventJudgementLogService` 다.
+사건 소속 판정 원본 조회. 기간의 판정 원본과, ID 로 찾은 판정 원본 하나를 낸다. 운영자 처리기는 `admin` 이 낸다. 구현은 `application` 의 `EventJudgementLogService` 다.
 
 ```java
 public interface EventJudgementLog {
@@ -376,7 +372,7 @@ public record EventJudgementPage(List<EventJudgementView> judgements, @Nullable 
 
 ### RelationJudgementLog · RelationJudgementView · RelationReading
 
-관계 판정 원본 조회. 운영자 화면이 관계 · 물은 기록이 가리키는 판정 원본을 ID 로 찾는다. 구현은 `application` 의 `RelationJudgementLogService` 다.
+관계 판정 원본 조회. 판정 원본을 ID 로 찾아 낸다. 운영자 처리기는 `admin` 이 낸다. 구현은 `application` 의 `RelationJudgementLogService` 다.
 
 ```java
 public interface RelationJudgementLog {
@@ -464,7 +460,7 @@ public final class EvaluatorTiming {
 
 ### TextEmbedding · EmbedderInfo · Embedding · EmbeddingResult · Embeddings · EmbeddingFailure · EmbedderFailureKind
 
-기사 임베딩. 사건 묶기가 표현 텍스트 목록을 벡터로 바꾸고, 지금 임베더의 모델 버전을 묻는다. 구현은 `application` 의 `TextEmbeddingService` 다.
+기사 임베딩. 텍스트 목록을 벡터로 바꾸고, 지금 임베더의 모델 버전을 낸다. 구현은 `application` 의 `TextEmbeddingService` 다.
 
 ```java
 public interface TextEmbedding {
@@ -501,7 +497,7 @@ public enum EmbedderFailureKind { TRANSIENT, INPUT_REJECTED, EMBEDDER_UNAVAILABL
 | `Embedding` | 벡터 하나. 같은 값이면 같다(`equals`). `normalized` 는 L2 정규화의 정본이고, 합 · 나눗셈은 `double`, 결과는 `float` 이다 | 길이 1 이상, 값은 모두 유한한 `float`. 어기면 `IllegalArgumentException`(`normalized` 는 영벡터도) |
 | `Embeddings.vectors` | 넘긴 텍스트마다 벡터 하나. `embed` 의 성공은 넘긴 텍스트 수만큼의 `info().dimensions()` 차원 벡터다 | 복사해 받는다, null 원소 없음 |
 | `EmbeddingFailure.message` | 운영자용 문구 | 비어 있지 않다. 비밀 값 · 응답 본문 · 입력 텍스트를 담지 않는다 |
-| `EmbedderFailureKind` | 임베딩 실패 종류. 값마다의 뜻은 아래 목록이다. 종류마다 무엇을 할지는 부르는 쪽이 정하고, 사건 묶기는 [event-R6](event.md#사건-묶기-대기와-회차) 이다 | — |
+| `EmbedderFailureKind` | 임베딩 실패 종류. 값마다의 뜻은 아래 목록이다. 종류마다 무엇을 할지는 부르는 쪽이 정한다 | — |
 
 - 계약
   - 임베딩은 외부 호출이라 부르는 자리가 정해져 있다(evaluation-R102). 어기면 `IllegalStateException` 이고 부르는 쪽 결함이다([ADR-0115](../adr/0115-embedding-api-in-both-roles-looks-up-the-embedder-on-call-and-a-worker-startup-check-requires-one.md))
@@ -546,14 +542,14 @@ public enum EmbedderFailureKind { TRANSIENT, INPUT_REJECTED, EMBEDDER_UNAVAILABL
 
 과정마다의 협력:
 
-- **태그 판정** — `tag` 의 회차가 `ArticleTagging.judge` 를 부르면 `ArticleTaggingService` 가 기사와 피드 맥락을 읽어 포트에 묻고, 태그 질문과 대조한 판정 원본을 짧은 트랜잭션으로 쓴다(evaluation-R40 · R41). 순서는 아래 "태그 판정의 순서"다
-- **태그 판정 다시 읽기** — `tag` 의 빠진 태그 채움이 `ArticleTagging.reread` 를 부르면 `ArticleTaggingService` 가 저장된 원본을 읽고, 포트로 다시 읽어 태그 질문과 대조한다. 포트가 모델을 부르지 않아 `reread` 는 부르는 쪽 트랜잭션 안에서도 부를 수 있다. 원본이 없거나 읽지 못하면 읽지 못한 까닭을 돌려준다(evaluation-R42 · R64 · R65). 원본 조회 `find` 는 저장소를 한 번 읽는다
+- **태그 판정** — `ArticleTagging.judge` 호출을 받은 `ArticleTaggingService` 가 기사와 피드 맥락을 읽어 포트에 묻고, 태그 질문과 대조한 판정 원본을 짧은 트랜잭션으로 쓴다(evaluation-R40 · R41). 순서는 아래 "태그 판정의 순서"다
+- **태그 판정 다시 읽기** — `ArticleTagging.reread` 호출을 받은 `ArticleTaggingService` 가 저장된 원본을 읽고, 포트로 다시 읽어 태그 질문과 대조한다. 포트가 모델을 부르지 않아 `reread` 는 부르는 쪽 트랜잭션 안에서도 부를 수 있다. 원본이 없거나 읽지 못하면 읽지 못한 까닭을 돌려준다(evaluation-R42 · R64 · R65). 원본 조회 `find` 는 저장소를 한 번 읽는다
 - **사건 소속 · 스토리라인 소속 판정** — 두 서비스가 패키지 비공개 `MembershipCall` 하나로 판정한다. 판정마다 다른 값만 바꿔 넘기고(그 값은 아래 그림 밑에 있다), 포트 메서드는 같은 `ArticleEvaluator.judgeMembership` 이다(evaluation-R37 · R38 · R51 · R52). 순서는 아래 "사건 소속 판정의 순서"다
 - **사건 소속 판정 원본 조회** — `EventJudgementLogService` 가 쪽 크기를 판정하고 한 건 더 읽어 다음 쪽 커서를 만든다(evaluation-R39). ID 로 찾기는 저장소에 맡긴다
-- **관계 판정** — `storyline` 이 `StorylineRelation.judge` 를 부르면 `StorylineRelationService` 가 두 스토리라인의 서술 기사를 읽어 포트에 묻고, 지금 문구 버전의 답과 대조한 판정 원본을 짧은 트랜잭션으로 쓴다(evaluation-R48 · R49). 판정할 기사가 따로 없어 커밋 뒤에 다시 보지 않는다. 순서는 아래 "관계 판정의 순서"다
+- **관계 판정** — `StorylineRelation.judge` 호출을 받은 `StorylineRelationService` 가 두 스토리라인의 서술 기사를 읽어 포트에 묻고, 지금 문구 버전의 답과 대조한 판정 원본을 짧은 트랜잭션으로 쓴다(evaluation-R48 · R49). 판정할 기사가 따로 없어 커밋 뒤에 다시 보지 않는다. 순서는 아래 "관계 판정의 순서"다
 - **관계 판정 원본 조회** — `RelationJudgementLogService` 가 원본을 한 번에 읽고, 원본마다 그 문구 버전으로 포트를 불러 다시 읽는다. 포트는 모델을 부르지 않는다. 다시 읽지 못한 원본은 읽지 못한 까닭과 나머지 값을 낸다(evaluation-R50 · R95 ~ R97)
 - **임베딩** — `TextEmbeddingService` 가 포트 `ArticleEmbedder` 에 텍스트 목록을 한 번에 넘기고 수 · 차원을 확인해 돌려준다(evaluation-R45). 저장소를 쓰지 않는다. 순서는 아래 "임베딩의 순서"다
-- **지운 기사 따르기** — `JudgementRemovalListener` 가 `ArticlesRemoved` 를 받아 한 트랜잭션에서 그 기사의 판정 원본을 지운다(evaluation-R44). 순서는 아래 "지운 기사 따르기의 순서"다
+- **지운 기사 따르기** — `JudgementRemovalListener` 가 `ArticlesRemoved` 를 받아 한 트랜잭션에서 그 기사의 태그 판정 원본 · 사건 소속 판정 원본 · 스토리라인 소속 판정 원본을 지운다(evaluation-R44). 관계 판정 원본은 판정할 기사가 없어 따르지 않는다. 순서는 아래 "지운 기사 따르기의 순서"다
 
 포트에 구현을 등록하는 결선은 아래와 같다. 설정 값은 §7 에 있다.
 
@@ -673,7 +669,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    participant C as 부르는 쪽 (event 의 사건 묶기)
+    participant C as 부르는 쪽
     participant S as TextEmbeddingService
     participant E as ArticleEmbedder
 
@@ -830,6 +826,14 @@ OpenAI 호환 외부 임베딩의 판단이다. 스프링 없이 단위 시험�
 
 외부 의존은 판정의 모델 포트 `ArticleEvaluator` 와 임베딩의 포트 `ArticleEmbedder` 둘이다.
 
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `source` | `FeedLabels.labels` · `FeedId` · `FeedLabel`([source Spec §3](source.md#3-공개-인터페이스)) | 판정의 입력에 싣는 피드의 출처 이름 · 섹션을 읽는다 |
+| `article` | 이벤트 `ArticlesRemoved` · `ArticleId` · `ArticleDirectory.findAll`(내용 `ArticleContent` · 엔트리 `ArticleEntryView`, [article Spec §3](article.md#3-공개-인터페이스)) | 판정의 입력인 기사의 제목 · 요약문 · 엔트리(판정할 기사와 서술 기사 포함)를 읽는다. 지운 기사를 따른다(→ 들어오는 쪽) |
+| `platform` | 코드 포인트 자르기 `CodePoints` · `ProbabilityRange` · `DayRange` · 응답 본문 상한 `CappedBody` · 외부 API 클라이언트 구성 `ExternalHttpClients` · 헤더에 실을 값의 꼴 `HeaderValueShape` · 로컬 개발 표시 `@LocalDevelopment` | 길이 상한을 코드 포인트로 자른다. 확률 값의 범위를 확인한다. 날짜 범위를 판정 원본 조회 기간의 시각 범위로 옮긴다. Jev · 외부 임베딩의 클라이언트를 공용 구성으로 만들고 응답 본문을 상한으로 다룬다. Jev 키 · 임베딩 키의 꼴을 본다. 로컬 대체물을 로컬 개발 표시로 등록한다 |
+
 #### `ArticleEvaluator`
 
 태그 판정 · 사건 소속 판정 · 스토리라인 소속 판정 · 관계 판정의 포트다. Jev 를 부르는 유일한 포트이고, 사용자 정보를 받지 않는다. 패키지는 `domain/evaluator` 다.
@@ -930,7 +934,7 @@ public record Relation(Map<RelationAnswer, Double> probabilities, double firstOn
 | `Evaluation.evaluator` · `modelVersion` | 평가기 이름 · 모델 버전 | 공백뿐이 아니다 |
 | `Evaluation.inputTokens` | 입력 토큰 수 | 0 이상 |
 | `Evaluation.rawResponse` | 원본 응답(JSON 텍스트) | — |
-| `EvaluationFailure.kind` | 실패 종류 `EvaluatorFailureKind`(§3). 태그 평가 작업의 종류별 처리는 [tag-R20](tag.md#평가-대기와-평가-작업) 이다 | — |
+| `EvaluationFailure.kind` | 실패 종류 `EvaluatorFailureKind`(§3). 종류별 처리는 부르는 쪽이 정한다 | — |
 | `EvaluationFailure.message` | 운영자용 문구 | 공백뿐이 아니고 비밀 값을 담지 않는다 |
 | `RereadFailure.Kind` | 다시 읽기의 실패 종류. 값마다의 뜻은 아래 목록이다 | — |
 | `RereadFailure.message` | 운영자용 문구 | 공백뿐이 아니고 비밀 값 · 원본 응답 원문을 담지 않는다 |
@@ -978,7 +982,7 @@ public record Relation(Map<RelationAnswer, Double> probabilities, double firstOn
   - 외부 호출을 하므로 부르는 쪽은 DB 트랜잭션 밖에서 부른다. 구현은 트랜잭션을 열지 않는다
   - 형식 · 중요도는 분포만 돌려준다. 대표값 고르기 · 저장 기준 거르기 · `low_confidence` 는 `tag` 의 규칙이다([tag-R15](tag.md#공유-평가))
 
-포트 입력 · 결과는 내부 타입이고, 부르는 모듈은 공개 API(§3)를 거친다. `tag` 는 `ArticleTagging`, `event` 는 `EventMembership`, `storyline` 은 `StorylineMembership` · `StorylineRelation` 을 부른다. 사건 소속 판정의 공개 값은 사건 ID · 기사 ID · 확률 · 실패 종류와 판정 원본 ID 를 담는다. 원본 응답 · 모델 버전 · 입력 토큰은 판정 결과가 아니라 판정 원본 조회 `EventJudgementLog` 가 낸다([ADR-0094](../adr/0094-event-membership-judgements-identified-by-id-read-by-operators-and-referenced-by-the-records-that-apply-them.md)). 인자 · 반환 타입은 `evaluation` 이 소유한다([ADR-0026](../adr/0026-event-clustering-with-local-embeddings-and-jev.md) · [ADR-0071](../adr/0071-event-membership-judged-from-article-ids-with-questions-built-in-evaluation.md)).
+포트 입력 · 결과는 내부 타입이고, 부르는 모듈은 공개 API(§3)를 거친다. 사건 소속 판정의 공개 값은 사건 ID · 기사 ID · 확률 · 실패 종류와 판정 원본 ID 를 담는다. 원본 응답 · 모델 버전 · 입력 토큰은 판정 결과가 아니라 판정 원본 조회 `EventJudgementLog` 가 낸다([ADR-0094](../adr/0094-event-membership-judgements-identified-by-id-read-by-operators-and-referenced-by-the-records-that-apply-them.md)). 인자 · 반환 타입은 `evaluation` 이 소유한다([ADR-0026](../adr/0026-event-clustering-with-local-embeddings-and-jev.md) · [ADR-0071](../adr/0071-event-membership-judged-from-article-ids-with-questions-built-in-evaluation.md)).
 
 요청의 state 와 질문 꼴은 판정마다 아래다.
 
@@ -1021,7 +1025,7 @@ public record Relation(Map<RelationAnswer, Double> probabilities, double firstOn
   | 5 | `same` | `SAME_MATTER` |
   | 6 | `none` | `NONE` |
 
-태그 평가 작업(대기 · 회차)은 `tag` 가 갖고 `ArticleTagging` 을 부른다. 그 동시성과 재시도는 [tag Spec](tag.md) tag-R18 ~ R20 이다.
+태그 평가 작업(대기 · 회차)은 `tag` 가 갖는다. 그 동시성과 재시도는 [tag Spec](tag.md) tag-R18 ~ R20 이다.
 
 #### 구현과 로컬 대체물
 
@@ -1060,7 +1064,7 @@ public record Relation(Map<RelationAnswer, Double> probabilities, double firstOn
     - 겹침이 없으면 해당 없음이 가장 높다
     - 겹치면 서술 사건이 적은 스토리라인이 많은 스토리라인의 부분이다
     - 서술 사건 수가 같으면 같은 사안의 조각이다. 조각 답이 없는 문구 버전이면 second 가 first 의 부분이다
-    - 고른 답의 확률은 겹침이 클수록 높다. 지금 합치기 확률 기준의 기본값(0.65, [storyline Spec §7](storyline.md#7-설정))에서는 겹침이 작은 조각 쌍은 합쳐지지 않고 큰 쌍은 합쳐진다
+    - 고른 답의 확률은 겹침이 클수록 높다. 지금 합치기 확률 기준의 기본값([storyline Spec §7](storyline.md#7-설정))에서는 겹침이 작은 조각 쌍은 합쳐지지 않고 큰 쌍은 합쳐진다
     - 한 사안 확률은 그 스토리라인 서술 제목끼리의 조각 겹침이다
   - 다시 읽기 — 평가기 이름이 `fake` 가 아니면 `OTHER_EVALUATOR` 이고, 맞으면 자기 원본 응답에서 넘긴 태그 질문의 키마다 확률을 읽는다(중요도 키는 수준의 문자열). 모델 버전은 원본의 값이고, 입력 토큰은 원본에 없어 0 이다. 키가 없거나 확률이 0 ~ 1 유한값이 아니면 `UNREADABLE` 이다
   - 관계 판정 다시 읽기 — 평가기 이름이 `fake` 가 아니면 `OTHER_EVALUATOR` 이고, 맞으면 자기가 쓴 원본 응답에서 넘긴 문구 버전의 답 이름마다 확률과 한 사안 확률 둘을 읽는다. 쓰기와 읽기가 같은 키 상수를 쓴다. 모델 버전은 원본의 값이고 입력 토큰은 0 이다. 키가 없거나 확률이 0 ~ 1 유한값이 아니면 `UNREADABLE` 이다
@@ -1260,7 +1264,7 @@ evaluation-R54 · R58 · R59 는 태그 판정만이 아니라 모든 판정(태
   - 물은 후보(판정 당시 사건 ID · 서술 기사 ID · 확률, 요청 순서)
   - 평가기 · 모델 버전 · 문구 버전
   - 입력 토큰 · 판정 시각
-- **evaluation-R80** — 사건 소속 판정 원본을 ID 로 찾는 조회는 원본 하나를 목록과 같은 값으로 낸다. 운영자 화면이 배정이 가리키는 원본(event-R22)을 찾는다
+- **evaluation-R80** — 사건 소속 판정 원본을 ID 로 찾는 조회는 원본 하나를 목록과 같은 값으로 낸다.
   - 지운 원본(evaluation-R67)은 목록에 나오지 않고, ID 로 찾으면 빈 값이다
   - 판정 원본의 보존 기간은 [data-model 보존 정책](../data-model.md#보존-정책)에 있다
 
@@ -1296,7 +1300,7 @@ evaluation-R54 · R58 · R59 는 태그 판정만이 아니라 모든 판정(태
     - 원본 응답 · 입력 토큰 · 판정 시각
   - 후보 ID 는 부르는 쪽이 정한 스토리라인이나 이웃 사건의 ID 다
   - 무엇을 위해 물었는지와 그 판정을 반영했는지는 부르는 쪽이 원본 ID 로 기록한다([storyline-R14 · R36](storyline.md#띠-판정))
-- **evaluation-R85** — 스토리라인 소속 판정 원본의 조회 API 는 없다. 운영자 화면은 `storyline` 의 운영자 조회가 내는 확률 · 원본 ID 를 보인다
+- **evaluation-R85** — 스토리라인 소속 판정 원본의 조회 API 는 없다. 확률 · 원본 ID 는 `storyline` 의 운영자 조회가 낸다
 
 ### 관계 판정
 
@@ -1364,11 +1368,7 @@ evaluation-R54 · R58 · R59 는 태그 판정만이 아니라 모든 판정(태
 
 - **evaluation-R53** — 평가기 시간의 정본은 `EvaluatorTiming` 이다. 하위 규칙: evaluation-R98 · R99 · R100
 - **evaluation-R98** — 평가기 요청 하나의 마감은 15초(측정 전)이고, 상수는 `REQUEST_DEADLINE` 이다. 판정 한 번은 요청을 많아야 둘(본 요청 · 문맥 초과의 확인 요청) 보내고 다시 보내지 않으므로, 판정 한 번이 평가기를 기다리는 가장 긴 시간은 30초(측정 전)이고, 상수는 `LONGEST_JUDGEMENT` 다
-- **evaluation-R99** — 판정을 부르는 회차는 점유 기간을 `LONGEST_JUDGEMENT` × 뭉치 크기 × 항목마다 판정 수 + 여유로 계산한다. 점유는 뭉치마다다([platform-R130](platform.md#반복-회차)). 그런 회차는 아래다
-  - 평가 대기: [tag-R19](tag.md#평가-대기와-평가-작업)
-  - 사건 배정: [event-R16](event.md#사건-배정)
-  - 스토리라인 잇기: [storyline-R3](storyline.md#잇기-대기와-회차)
-  - 관계: [storyline-R31](storyline.md#스토리라인-사이-관계)
+- **evaluation-R99** — 판정을 부르는 회차는 점유 기간을 `LONGEST_JUDGEMENT` × 뭉치 크기 × 항목마다 판정 수 + 여유로 계산한다. 점유는 뭉치마다다([platform-R130](platform.md#반복-회차)).
 - **evaluation-R100** — 판정이 일시 실패로 끝나 다시 묻는 쪽은 그 대상의 일시 실패 수로 `retryDelay` 뒤에 묻는다. 간격은 `min(FIRST_RETRY × 2^(transientFailures − 1), MAX_RETRY)` 이고, 1분(측정 전)부터 두 배씩 늘어 1시간(측정 전)에서 멈춘다
   - 상한에 이르면 더 곱하지 않아 수가 커도 넘치지 않는다
   - 다시 물을지와 상한을 둘지는 부르는 쪽이 정한다(`EvaluatorFailureKind`)
@@ -1474,8 +1474,8 @@ evaluation-R54 · R58 · R59 는 태그 판정만이 아니라 모든 판정(태
 
 - `article_id` 는 `article` 의 기사를 가리킨다. 그 기사를 지우면 행을 함께 지운다(evaluation-R67)
 - `article_event_judgements` 의 사건 ID 는 `event` 의 사건을 가리킨다. 배정 결과는 `event` 가 갖는다
-- `article_tag_judgements` 의 행은 `tag` 의 평가 행(`article_evaluations.judgement_id`)이 ID 로 가리킨다. 이 테이블이 생기기 전에 있던 평가는 평가 ID 와 같은 ID 의 원본을 갖는다
-- `storyline_membership_judgements` 의 행은 `storyline` 의 소속(`storyline_members.judgement_id`) · 잇기 물은 기록이 ID 로 가리킨다
+- `article_tag_judgements` 의 행은 다른 모듈이 판정 원본 ID 로 가리킨다. 이 테이블이 생기기 전에 있던 평가는 평가 ID 와 같은 ID 의 원본을 갖는다
+- `storyline_membership_judgements` 의 행은 다른 모듈이 판정 원본 ID 로 가리킨다
 - `storyline_relation_judgements` 의 스토리라인 ID 는 `storyline` 의 스토리라인을 가리킨다. 반영한 관계 · 물은 기록은 `storyline` 이 갖는다
 
 기사 임베딩은 테이블이 없다. 결과를 기록하지 않는다(evaluation-R106). 보존 기간은 [data-model.md "보존 정책"](../data-model.md#보존-정책)에 있다.
@@ -1508,7 +1508,6 @@ evaluation-R54 · R58 · R59 는 태그 판정만이 아니라 모든 판정(태
 - 주소 · 입력 앞 문자열
 - 차원 · 차원 요청 여부
 
-모델 버전이 바뀐 뒤를 부르는 쪽(사건 묶기)이 어떻게 다루는지는 [event Spec §7](event.md#7-설정)에 있다.
 
 ## 8. 결정
 

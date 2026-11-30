@@ -29,7 +29,7 @@
 - 주제를 인용하지 않는다. 주제의 값은 통계 스냅숏에 둔다([ADR-0274](../adr/0274-change-reports-cite-only-storylines-and-events-and-keep-topics-in-the-stats-snapshot.md))
 - 그 사용자와 관계없는 것을 재료로 삼지 않는다. 공용 큰 스토리라인 · 주제별 보도량을 읽지 않는다([ADR-0339](../adr/0339-change-report-kinds-are-tracked-flows-and-interest-changes-and-it-leaves-out-subscribed-topic-coverage.md) · [ADR-0303](../adr/0303-a-change-report-covers-only-what-relates-to-the-user-in-three-sections-tracked-flows-subscribed-topic-coverage-and-interest-changes.md))
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -183,7 +183,7 @@ public enum InterestShift { ENTERED, LEFT, NONE }
 
 ### ReportRequests · ReportRegenerationOutcome
 
-리포트 다시 만들기. 실패한 리포트 하나를 같은 행으로 다시 생성을 기다리게 하고 생성 작업을 등록한다(report-R32). 구현은 `application` 의 `ReportRequestsService` 다. 화면용 처리기는 `reader` 가 세션 사용자로 부른다([reader Spec](reader.md#변화-리포트) reader-R16).
+리포트 다시 만들기. 실패한 리포트 하나를 같은 행으로 다시 생성을 기다리게 하고 생성 작업을 등록한다(report-R32). 구현은 `application` 의 `ReportRequestsService` 다. 화면용 처리기는 `reader` 가 낸다([reader Spec](reader.md#변화-리포트) reader-R16).
 
 ```java
 public interface ReportRequests {
@@ -502,8 +502,8 @@ sequenceDiagram
 
 ### 들어오는 쪽
 
-- 공개 조회 `ReportDirectory`(report-R11 · R12 · R25 · R26) — `reader` 의 변화 리포트 처리기가 세션 사용자로 부르고([reader Spec](reader.md#변화-리포트) reader-R15 · R16), 재료 조립이 직전 리포트 글을 읽을 때 부른다(report-R109)
-- 공개 API `ReportRequests`(report-R32) — `reader` 의 다시 만들기 처리기가 세션 사용자로 부른다. 생성 조건의 값 `ReportConditions.current`(report-R149)는 `reader` 의 조건 처리기가 부른다
+- 공개 조회 `ReportDirectory`(report-R11 · R12 · R25 · R26) — 화면용 처리기가 세션 사용자로 부르고([reader Spec](reader.md#변화-리포트) reader-R15 · R16), 재료 조립이 직전 리포트 글을 읽을 때 부른다(report-R109)
+- 공개 API `ReportRequests`(report-R32) — 화면용 처리기가 세션 사용자로 부른다. 생성 조건의 값 `ReportConditions.current`(report-R149)도 화면용 처리기가 부른다
 - 반복 작업 둘과 생성 작업 — 모두 작업 역할(`@WorkerRole`)이고 재시도하지 않는다. JobRunr 가 다른 패키지에서 반사로 부르므로 클래스가 public 이다
 
   | 작업 | ID · 주기 | 부르는 것 |
@@ -562,6 +562,19 @@ sequenceDiagram
 - `ReportViews` — 리포트 조회의 판단(report-R11 · R12 · R25 · R26)
 
 ### 나가는 쪽
+
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `article` | 기사 ID 타입 `ArticleId` · [`ArticleDirectory`](article.md#3-공개-인터페이스)`.headlines` | 재료 조립이 기사 제목을 읽는다 |
+| `tag` | [`TagSetDirectory`](tag.md#3-공개-인터페이스) | 재료 조립이 활성 체계 · 이름을 읽는다 |
+| `event` | 인용 ID 타입 `EventId` · [`EventDirectory`](event.md#eventdirectory)`.tallies` · `representativesOfAll` · `currentOf` | 재료 조립이 사건 집합의 기간 집계 · 대표 기사를 읽는다. 리포트 조회가 합쳐진 사건을 `currentOf` 로 푼다. 사건의 이벤트를 받지 않고, 합쳐지거나 지워진 것은 조회가 푼다([ADR-0275](../adr/0275-report-citations-resolve-removed-and-merged-events-and-storylines-when-read-and-a-section-that-lost-every-citation-is-hidden.md)) |
+| `storyline` | 인용 ID 타입 `StorylineId` · 스토리라인 상태 `StorylineState` · [`StorylineDirectory`](storyline.md#storylinedirectory)`.findAll` · `events` · `tallies` · `topsOfStorylines` | 스토리라인 상태로 사용자 스토리라인 재료와 섹션 숫자의 사용자 스토리라인 줄을 가린다. 재료 조립이 사건 · 스토리라인 집합의 기간 집계 · 꼭대기를 읽는다. 리포트 조회가 합쳐진 스토리라인을 `findAll` 로 푼다. 스토리라인의 이벤트를 받지 않는다([ADR-0275](../adr/0275-report-citations-resolve-removed-and-merged-events-and-storylines-when-read-and-a-section-that-lost-every-citation-is-hidden.md)) |
+| `digest` | [`ReadyDigestDays`](digest.md#readydigestdays) · [`InterestHistory`](digest.md#interesthistory)`.at` | 일정이 READY 다이제스트 날짜 수를 읽는다([ADR-0322](../adr/0322-a-weekly-report-needs-three-ready-digest-days-a-monthly-report-two-ready-weeklies-wholly-inside-and-a-monthly-waits-for-unfinished-weeklies.md)). 재료 조립이 관심사 히스토리를 읽는다 |
+| `llm` | 쓸 모델 · 종료 사유 · 추론 강도 `LlmModel` · `Provider` · `GenerationStop` · `ReasoningEffort` · 입력 토큰 어림 [`TokenEstimate`](llm.md#tokenestimate) · 저장한 키의 생성 호출 `LlmClientFactory.generateStored` · `GenerationRequest` · `StoredGeneration` · `GenerationResult` · `LlmFailureKind` | 쓸 모델을 담고 생성의 종료 사유 · 추론 강도를 다룬다. 입력을 토큰 어림으로 맞춘다. 실제 생성기가 사용자의 키로 생성한다 |
+| `user` | `user` 가 선언한 이벤트 `ReportFailed` 와 실패 원인 `GenerationFailureCause` · 리포트 일정 목록 · 쓸 모델 [`ReportScheduleDirectory`](user.md#reportscheduledirectory) · `ReportModelDirectory` · 사용자 시간대 [`UserTimezones`](user.md#usertimezones) · 관심 설정 · 사용자 스토리라인 · 그 정리 · 추적 이력 `DigestInterestsDirectory` · `UserStorylineDirectory` · `UserStorylineSummaries` · `StorylineSubscriptionDirectory` | 실패를 끝낼 때 받는 쪽이 선언한 이벤트로 알린다([ADR-0324](../adr/0324-report-failures-become-notices-through-an-event-declared-by-the-receiving-user-module-like-digest-failures.md)). 일정 · 생성 작업 · 다시 만들기가 일정 목록 · 쓸 모델을 읽는다([ADR-0321](../adr/0321-change-report-periods-end-at-the-digest-time-of-the-chosen-weekday-or-day-are-made-within-two-hours-and-a-changed-setting-makes-a-whole-new-period.md)). 조회 · 시작하지 않은 끝내기가 생성을 기다리는 리포트 · 끝낼 때의 기간 날짜를 사용자 시간대로 적는다([ADR-0318](../adr/0318-change-report-period-days-are-written-in-the-users-zone-at-start-and-the-row-keeps-that-zone.md)). 재료 조립이 관심 설정 · 사용자 스토리라인 · 그 정리 · 추적 이력을 읽는다([ADR-0303](../adr/0303-a-change-report-covers-only-what-relates-to-the-user-in-three-sections-tracked-flows-subscribed-topic-coverage-and-interest-changes.md) · [ADR-0305](../adr/0305-a-change-report-describes-flows-by-the-user-storyline-summary-and-events-by-the-representative-article-title-and-cites-a-flow-by-its-head.md)) |
+| `platform` | 사용자 식별자 `UserId` · 로컬 개발 표시 `@LocalDevelopment` · LLM 출력 읽기 `OutputShape` · `StructuredOutputReader` · `StructuredOutputSchema` · 앱 시계 `AppClock` · 코드 포인트 자르기 `CodePoints` | 사용자를 식별한다. 로컬 대체물을 등록한다. 생성기의 출력을 읽는다. 지금 시각을 앱 시계로 읽는다. 길이 상한을 코드 포인트로 자른다 |
 
 #### ReportGenerator
 
@@ -623,22 +636,7 @@ public interface ReportJobQueue {
 - `JdbcReportOwnerLock` — `ReportOwnerLock` 의 PostgreSQL 구현. 트랜잭션 advisory 잠금이고 이름 공간은 `REPORT_OWNER_LOCK_NAMESPACE`, 둘째 키는 사용자 ID 의 해시다. 해시가 겹치면 차례가 늘 뿐 결과는 같다
 - 상태 · 내용 저장소는 Spring Data JDBC 다. 시작의 기록(스냅숏 · 직전 리포트 · 사용자 시간대)은 상태 저장소의 쓰기 하나(`writeStart`)가 쓴다(report-R37)
 
-다른 모듈의 공개 조회:
-
-| 모듈 | 공개 조회 | 쓰는 과정 |
-|---|---|---|
-| `user` | `ReportScheduleDirectory` · `ReportModelDirectory`([user Spec](user.md#reportscheduledirectory)) | 일정 · 생성 작업 · 다시 만들기 |
-| `user` | `UserTimezones`([user Spec](user.md#usertimezones)) | 시작하지 않은 끝내기, 시작 전 리포트의 기간 날짜 |
-| `user` | `DigestInterestsDirectory` · `UserStorylineDirectory` · `UserStorylineSummaries` · `StorylineSubscriptionDirectory`([user Spec](user.md#3-공개-인터페이스)) | 재료 조립 |
-| `digest` | `ReadyDigestDays`([digest Spec](digest.md#readydigestdays)) | 일정 |
-| `digest` | `InterestHistory.at`([digest Spec](digest.md#interesthistory)) | 재료 조립 |
-| `tag` | `TagSetDirectory`([tag Spec](tag.md#3-공개-인터페이스)) | 재료 조립 |
-| `storyline` | `StorylineDirectory.findAll` · `events` · `tallies` · `topsOfStorylines`([storyline Spec](storyline.md#storylinedirectory)) | 재료 조립, 리포트 조회의 풀기(`findAll`) |
-| `event` | `EventDirectory.tallies` · `representativesOfAll` · `currentOf`([event Spec](event.md#eventdirectory)) | 재료 조립, 리포트 조회의 풀기(`currentOf`) |
-| `article` | `ArticleDirectory.headlines`([article Spec](article.md#3-공개-인터페이스)) | 재료 조립 |
-| `report` | `ReportDirectory.find` | 재료 조립의 직전 리포트 글 |
-| `llm` | `TokenEstimate`([llm Spec](llm.md#tokenestimate)) | 입력 맞추기 |
-| `llm` | `LlmClientFactory.generateStored`([llm Spec](llm.md#llmclientfactory)) | 실제 생성기 |
+재료 조립의 직전 리포트 글은 이 모듈의 `ReportDirectory.find` 로 읽는다.
 
 실패는 `user` 가 선언한 `ReportFailed`([user Spec](user.md#reportfailed))로 낸다.
 

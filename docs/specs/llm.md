@@ -23,7 +23,7 @@
 - 요청 제한을 걸지 않는다. 키 검증 경로의 요청 제한은 그 경로를 가진 쪽의 것이다
 - Spring AI · 공급자 SDK 의 타입을 밖으로 내지 않는다(llm-R15)
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -116,7 +116,7 @@ public interface LlmModels {
 
 - 계약
   - `all` 은 공급자 선언 순(`Provider` 의 순서)이고, 공급자 안에서는 파일에 적힌 순이다
-  - `all` 의 순서는 `user` 의 쓸 모델 판정에서 고른 모델을 쓸 수 없을 때의 대체 순서다. 공급자마다 첫 모델이 대체 모델이다([ADR-0178](../adr/0178-the-llm-model-to-use-is-decided-at-query-time-from-the-chosen-model-the-allowed-list-and-key-status.md))
+  - `all` 의 순서는 고른 모델을 쓸 수 없을 때의 대체 순서다. 공급자마다 첫 모델이 대체 모델이다([ADR-0178](../adr/0178-the-llm-model-to-use-is-decided-at-query-time-from-the-chosen-model-the-allowed-list-and-key-status.md))
   - `of` 는 그 공급자의 모델이고, 없으면 빈 목록이다
   - `find` 는 목록에 없는 모델에 빈 값을 낸다. 목록이 바뀌어 빠진 모델을 가리키는 쪽이 이것으로 안다
   - 목록은 기동 때 정해지고 실행 중에 바뀌지 않는다(llm-R32)
@@ -139,7 +139,7 @@ public interface LlmClientFactory {
 
 - 계약
   - `GENERATION_DEADLINE` 은 생성 호출의 요청 하나 마감이다(llm-R41)
-  - `LONGEST_GENERATION_CALL` 은 다시 보내기를 다 겪은 생성 호출 한 번의 가장 긴 시간이다(llm-R76). 부르는 쪽이 멈춘 생성을 가를 때 쓴다(다이제스트의 임대, [digest Spec](digest.md#거두기) digest-R32)
+  - `LONGEST_GENERATION_CALL` 은 다시 보내기를 다 겪은 생성 호출 한 번의 가장 긴 시간이다(llm-R76). 부르는 쪽이 멈춘 생성을 가를 때 쓴다
   - 세 메서드 모두 두 역할 공통이다. 트랜잭션 안에서 부르면 요청을 보내지 않고 `IllegalStateException` 이다(llm-R5)
   - `validate` 는 그 키로 공급자에 가벼운 요청 하나를 보내 결과를 낸다(llm-R38). 예상한 실패는 예외가 아니라 `KeyValidationResult.Rejected` 다
   - `validateStored` 는 그 사용자 · 공급자의 저장한 키로 같은 확인을 하고 결과를 그 키에 알린 뒤 낸다(llm-R64). 저장한 키가 없으면 요청을 보내지 않고 `StoredKeyValidation.Missing` 이다
@@ -387,7 +387,7 @@ public final class TokenEstimate {
 
 - 계약
   - 공급자 · 모델과 무관한 한 비율이다
-  - 입력을 모델의 입력 토큰 예산(llm-R35) 안으로 자르는 과제 모듈이 쓴다. 다이제스트의 후보 선별 · 프롬프트 구성과 변화 리포트의 입력 맞추기가 그렇다
+  - 입력을 모델의 입력 토큰 예산(llm-R35) 안으로 자르는 과제 모듈이 쓴다
 
 관련 규칙: llm-R4
 
@@ -628,6 +628,12 @@ v1 구현(`adapter/out/sdk`):
 | 공급자의 응답 | llm-R8 · R9 · R13 · R22 |
 | 생성 호출의 지시 · 사용자 구획과 응답 본문(사용자 정보가 든다) | 로그에 남기지 않는다(llm-R50 · R24) |
 
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `platform` | 비밀 값 평문의 래퍼 `SecretValue` · 헤더에 실을 값의 꼴 `HeaderValueShape` · YAML 원문 읽기 `YamlTextReader` · `StrictYamlBinding` · 응답 본문 상한 `CappedBody` · 외부 API 클라이언트 구성 `ExternalHttpClients` · 사용자 식별자 `UserId` · 로컬 개발 표시 `@LocalDevelopment` · 앱 시계 `AppClock` | 키 평문을 감싸 다루고 헤더에 실을 키의 꼴을 본다. 허용 모델 목록 파일을 공통 거부로 읽는다([ADR-0056](../adr/0056-platform-reads-yaml-text-and-applies-common-rejection.md)). 공급자 전송의 클라이언트를 공용 구성으로 만들고 응답 본문을 상한으로 다룬다. 로컬 대체물을 등록한다. 지금 시각을 앱 시계로 읽는다. 이 밖의 모듈에는 의존하지 않는다 |
+
 ## 5. 규칙과 불변식
 
 ### 공급자와 허용 모델 목록
@@ -675,7 +681,7 @@ v1 구현(`adapter/out/sdk`):
 - **llm-R34** — 목록을 읽지 못하면 기동하지 않는다. 기본 목록으로 조용히 떨어지지 않는다.
   - 기동하지 않는 경우: 설정 값이 비었다, 설정이 가리키는 파일이 없거나 읽지 못하거나 형식이 틀렸다, 기본 파일이 틀렸다
   - 실패 문구에는 설정 이름 · 환경 변수 이름과 문제 목록이 있다
-- **llm-R35** — 입력 토큰 예산은 그 모델로 하는 생성 한 번의 입력 상한이고, 모델의 문맥 한도가 아니라 안전 상한이다. 평소 분량은 과제가 정한다. 다이제스트는 최대 후보 수([user Spec](user.md#관심-설정) user-R56)가, 변화 리포트는 이 예산과 견줘 작은 값을 쓰는 주간 · 월간 리포트 상한([report Spec](report.md#입력-맞추기) report-R22)이 정한다([ADR-0272](../adr/0272-the-input-token-budget-is-a-safety-ceiling-and-the-maximum-candidate-steps-set-the-digest-volume.md))
+- **llm-R35** — 입력 토큰 예산은 그 모델로 하는 생성 한 번의 입력 상한이고, 모델의 문맥 한도가 아니라 안전 상한이다. 평소 분량은 과제가 정한다([ADR-0272](../adr/0272-the-input-token-budget-is-a-safety-ceiling-and-the-maximum-candidate-steps-set-the-digest-volume.md))
 - **llm-R36** — 예산과 견줄 토큰은 `TokenEstimate` 로 어림한다
 - **llm-R37** — 기본 파일은 모든 모델에 입력 토큰 예산 120,000 을 둔다. 그 값은 모델의 문맥 한도가 입력과 출력 상한을 함께 받는 안이어야 한다([ADR-0272](../adr/0272-the-input-token-budget-is-a-safety-ceiling-and-the-maximum-candidate-steps-set-the-digest-volume.md) · [open-questions.md](../open-questions.md) "운영하면서 결정" 9번)
 

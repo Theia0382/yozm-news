@@ -9,7 +9,7 @@
 - **태그 체계** — 주제(대분류 · 중분류) · 지역 · 형식 태그와 중요도 기준, 질문 문구를 버전으로 저장한다. 버전 내용은 만든 뒤 바꾸지 않는다(tag-R4)
 - **첫 기동 적재** — 저장소의 기본 체계 파일을 기동 때 검증하고, 버전이 하나도 없으면 버전 1 로 들인다(tag-R1 · R2)
 - **태그 기준 · 저장 기준** — 주제 · 지역마다 태그 기준 · 저장 기준을 두고 운영자의 변경을 이력과 함께 받는다. 앱은 태그 기준 · 저장 기준의 관계를 막지 않고, 이전 기사와 어긋날 수 있는 변경에 경고한다. 바꾸기 전에 고른 기간의 평가로 미리 보이고, 지금 값의 어긋난 상태를 낸다(tag-R10 ~ R13 · R35 · R36)
-- **활성 체계 조회** — 평가 · 후보 선별이 쓰는 활성 버전과 태그 기준 · 저장 기준을 공개 API `TagSetDirectory` 로 낸다
+- **활성 체계 조회** — 활성 버전과 태그 기준 · 저장 기준을 공개 API `TagSetDirectory` 로 낸다
 - **공유 평가** — 새 기사를 평가 대기에 넣고 1분마다 대기를 점유해 평가한다. 기사마다 `evaluation` 의 태그 판정(`ArticleTagging.judge`)에 기사 ID 와 활성 버전의 태그 질문을 넘기고, 돌려받은 태그 · 형식 · 중요도 분포를 판정 원본 ID 와 함께 저장한다(tag-R14 · R15 · R18 ~ R20). 요청 조립 · 모델 호출 · 판정 원본 기록은 `evaluation` 이 한다
 - **평가 결과 조회** — 기사의 붙은 태그 · 형식 · 중요도를 조회 시점의 태그 기준 · 저장 기준으로 판정해 공개 API `ArticleEvaluations` 로 낸다(tag-R15). 대기 · 일시 실패를 겪은 대기 · 실패 건수는 공개 운영 API `EvaluationAdministration` 으로 낸다(tag-R20)
 - **평가 검수** — 공개 운영 API `EvaluationReview` 로 아래를 낸다(tag-R33 · R34)
@@ -31,7 +31,7 @@
 - 모델을 부르지 않고 기사 내용을 읽지 않는다. 태그 판정의 입력(기사 제목 · 요약 · 피드 맥락)은 `evaluation` 이 기사 ID 로 읽는다. 요청 조립 · 모델 호출 · 판정 원본(원본 응답 · 평가기 · 모델 버전 · 입력 토큰)도 `evaluation` 이 갖는다([evaluation Spec](evaluation.md)). 이 모듈은 질문 문장을 체계 데이터로 넘긴다
 - 기사를 수집하거나 같은 기사를 판정하지 않는다. `source` · `article` 이 한다
 
-다른 모듈과의 의존과 주고받는 이벤트는 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
+다른 모듈과의 의존은 [§4 다른 모듈](#다른-모듈)에, 모듈 사이 층 규칙은 [overview.md §5](../overview.md#5-모듈-지도)에 있다.
 
 ## 2. 용어
 
@@ -45,7 +45,7 @@
 | 공유 평가 | 사용자와 무관하게 기사마다 한 번만 하는 평가(태그 · 형식 · 중요도). 비용은 운영자가 부담한다(tag-R14) |
 | 버전 | 태그 체계 한 벌(`tag_sets` 한 행과 그 태그 · 기준). 번호는 1 부터 늘고, 활성 버전은 언제나 하나다 |
 | 대분류 · 중분류 | 주제 태그의 두 단계. 대분류는 모델에 묻지 않고, 중분류가 붙으면 그 대분류도 붙은 것으로 본다(tag-R53) |
-| 태그 키 | 태그를 가리키는 값. 대분류 · 지역 · 형식은 조각 하나(`politics` · `domestic` · `straight`)이고, 중분류는 대분류 키를 붙인 전체 키(`politics.executive`)다(tag-R6). 사용자 선호와 평가 결과가 이 키로 태그를 가리킨다 |
+| 태그 키 | 태그를 가리키는 값. 대분류 · 지역 · 형식은 조각 하나(`politics` · `domestic` · `straight`)이고, 중분류는 대분류 키를 붙인 전체 키(`politics.executive`)다(tag-R6). 평가 결과와 다른 모듈의 기록이 이 키로 태그를 가리킨다 |
 | 질문 틀 | 주제 · 지역의 Yes/No 질문 문장의 틀. 자리표시자 `{description}` 에 태그 설명을 끼워 태그마다 질문을 만든다(tag-R9) |
 | 태그 기준 | 주제 · 지역 태그가 기사에 붙었는지 가르는 확률 값. 조회할 때 적용하므로 바꿔도 다시 평가하지 않는다(tag-R77) |
 | 저장 기준 | 평가 때 태그 확률을 저장할지 가르는 값. 이 값 이상인 확률만 저장한다(tag-R74) |
@@ -53,13 +53,13 @@
 | 덮는 범위 | 채움 하나가 다루는 평가 시각 `[요청 시각 − 일수 × 24시간, 요청 시각)`(tag-R158) |
 | 채울 저장 기준 | 채움을 요청한 순간 버전마다의 지금 저장 기준. 요청이 기록하고, 실행은 이 값까지 채운다(tag-R159) |
 | 저장 바닥 | 평가 시각 t 의 평가에 저장돼 있다고 볼 수 있는 확률의 하한. 그때 쓰였을 수 있는 저장 기준과 t 를 덮은 끝난 채움의 채울 저장 기준 가운데 작은 것이다(tag-R32) |
-| 기본 제외 | 형식 태그의 속성이고, 사용자의 형식 제외의 초깃값이다. 계정을 만들 때 활성 버전의 기본 제외 형식이 형식 제외로 들어가고, 그 형식이 새로 생긴 버전을 켤 때 기존 사용자의 형식 제외에 더해진다. 이미 있던 형식의 기본 제외가 바뀌어도 기존 사용자의 제외는 바뀌지 않는다([user Spec](user.md#관심-설정) user-R82 · R89). 다이제스트 후보 선별이 형식 제외에 든 형식의 기사를 뺀다([digest Spec](digest.md#후보-선별) digest-R114). 배경은 [ADR-0010](../adr/0010-tag-taxonomy.md) · [ADR-0177](../adr/0177-formats-newly-excluded-by-default-on-activation-are-added-to-existing-users-exclusions.md) |
+| 기본 제외 | 형식 태그의 속성이고, 사용자의 형식 제외의 초깃값이다. 초깃값을 형식 제외에 넣는 때는 [user Spec](user.md#관심-설정) user-R82 · R89 가 정한다. 배경은 [ADR-0010](../adr/0010-tag-taxonomy.md) · [ADR-0177](../adr/0177-formats-newly-excluded-by-default-on-activation-are-added-to-existing-users-exclusions.md) |
 | 기본 체계 파일 | 저장소의 `backend/src/main/resources/tag-sets/default.yaml`. 첫 기동에 버전 1 로 들어간다(tag-R1 · R2). 첫 체계의 바탕은 [조사 초안](../research/2026-10-news-categories.md) 3.2 이고, 중요도 문구의 판단 원칙은 [ADR-0099](../adr/0099-importance-judged-by-what-the-matter-changes-and-its-reach-with-levels-written-as-reach-without-article-type-examples.md) · [ADR-0285](../adr/0285-importance-asks-what-the-matter-now-changes-and-levels-run-to-society-wide-in-four-steps-without-field-words.md)에 있다 |
 | 첫 기동 적재 | 버전이 하나도 없을 때 기본 체계 파일을 버전 1 로 저장하는 기동 시 동작(tag-R2) |
 | 행위자 | 태그 기준 · 저장 기준을 정하거나 버전을 만든 주체의 종류. 시스템(첫 기동 적재)과 운영자(공개 운영 API)다(tag-R68) |
 | 기준 버전 | 새 버전을 대조하는 버전. 확인 · 활성화 때의 활성 버전이다. 버전은 만들 때 바로 활성이 되므로 버전 n 의 기준 버전은 n − 1 이다(tag-R118) |
 | 태그 키 계보 | 기준 버전의 키가 새 버전의 어느 키로 이어지는지의 기록. 종류는 이름 변경(`rename`, 하나 → 하나) · 분할(`split`, 하나 → 여럿) · 병합(`merge`, 여럿 → 하나)이다. 운영자 원문의 `lineage` 절에 적고 새 버전과 함께 저장한다(tag-R22 · R23) |
-| 계보 없이 지운 키 | 기준 버전에 있고 새 버전에 없으며 어느 계보 항목의 이전 키도 아닌 키. 사용자 선호의 해제 대상이다(tag-R127) |
+| 계보 없이 지운 키 | 기준 버전에 있고 새 버전에 없으며 어느 계보 항목의 이전 키도 아닌 키(tag-R127) |
 | 확인 | 운영자 원문을 검증하고 기준 버전과 대조해 변경 목록과 재평가 대상 기사 수를 돌려주는 연산. 아무것도 쓰지 않는다(tag-R115) |
 | 활성화 | 운영자 원문을 확인과 같은 판정으로 대조해 새 버전으로 저장하고 활성으로 바꾸는 연산(tag-R116) |
 | 재평가 기간 | 활성화 요청이 정하는 일수. 활성화 시각에서 그 일수 안에 처음 본 기사를 재평가 대기에 넣는다(tag-R25) |
@@ -101,13 +101,13 @@
 
 내는 이벤트는 활성 전환 `TagSetActivated` 하나다. 평가 결과를 알리는 이벤트는 두지 않는다 — 평가를 쓰는 모듈은 공개 조회로 읽는다([ADR-0342](../adr/0342-there-is-no-article-evaluated-event-and-modules-using-evaluations-read-them-by-query.md)).
 
-받는 이벤트는 `article` 의 `ArticleStored` · `ArticlesRemoved` 이고, 재평가 대상은 `article` 의 공개 조회 `ArticleDirectory.firstSeenSince` 로 읽는다([article Spec §3](article.md#3-공개-인터페이스)). 태그 판정은 `evaluation` 의 공개 API `ArticleTagging` 으로 한다([evaluation Spec §3](evaluation.md#3-공개-인터페이스)). 태그 질문(`TagQuestions`)과 그 값 타입(`TopicCategory` · `AskedTag` · `FormatChoice` · `FormatOption` · `ImportanceScale` · `ImportanceLevel`)은 `evaluation` 의 공개 타입이고, 이 모듈의 `TagSetView` 가 그것으로 체계 내용을 담는다. 태그 기준 · 저장 기준의 이력과 버전의 행위자 종류는 `platform` 의 `ChangeActor` 다.
+받는 이벤트와 부르는 다른 모듈의 공개 API 는 [§4 다른 모듈](#다른-모듈)에 있다. 태그 질문(`TagQuestions`)과 그 값 타입(`TopicCategory` · `AskedTag` · `FormatChoice` · `FormatOption` · `ImportanceScale` · `ImportanceLevel`)은 `evaluation` 의 공개 타입이고, 이 모듈의 `TagSetView` 가 그것으로 체계 내용을 담는다. 태그 기준 · 저장 기준의 이력과 버전의 행위자 종류는 `platform` 의 `ChangeActor` 다.
 
 HTTP 엔드포인트는 없다. 운영자 HTTP API 는 `admin` 이 이 모듈의 공개 운영 API 를 불러 낸다([ADR-0045](../adr/0045-admin-module-serves-operator-api-over-module-public-operation-apis.md)).
 
 ### TagSetDirectory
 
-활성 체계 · 버전 내용 조회. 평가 · 후보 선별 · 사용자 선호가 쓴다. 구현은 `application` 의 `TagSetDirectoryService` 다.
+활성 체계 · 버전 내용 조회. 구현은 `application` 의 `TagSetDirectoryService` 다.
 
 ```java
 public interface TagSetDirectory {
@@ -130,8 +130,8 @@ public record TagSetNames(TagSetId id, List<TagName> categories, List<TagName> s
 |---|---|
 | `activeTagSet()` | 활성 버전의 내용(태그 · 질문 문장 · 중요도 기준) |
 | `activeThresholds()` | 활성 버전의 주제 · 지역의 태그 기준 · 저장 기준 |
-| `tagSet(id)` | 버전 하나의 내용. 활성이 아닌 버전도 낸다. 사용자 선호가 옛 버전의 구조(대분류 · 중분류)와 이름을 읽는다 |
-| `names(id)` | 버전 하나의 키와 이름(`TagSetNames`). `tagSet` 과 같은 버전 내용에서 이름만 낸다. 태그 질문을 읽지 않는 쪽(다이제스트의 프롬프트 · 독자 화면의 관심사 히스토리)이 쓴다 |
+| `tagSet(id)` | 버전 하나의 내용. 활성이 아닌 버전도 낸다 |
+| `names(id)` | 버전 하나의 키와 이름(`TagSetNames`). `tagSet` 과 같은 버전 내용에서 이름만 낸다. 태그 질문을 읽지 않는 쪽이 쓴다 |
 | `TagSetNames.categories` · `subtopics` · `regions` | 주제 대분류(대분류 키) · 주제 중분류(중분류 전체 키) · 지역의 키와 이름(`TagName`). 체계 파일에 적힌 순서이고, 중분류는 대분류 순서 안에서 그 순서다 |
 | `TagSetNames.topicName` · `regionName` | 키의 이름. 주제는 대분류 키와 중분류 전체 키를 받는다. 이 버전에 없는 키면 빈 값 |
 | `TagSetNames.categoryOf` | 중분류 전체 키의 대분류 키. 이 버전의 중분류 키가 아니면(대분류 키 · 없는 키 · 지역 키) 빈 값. 키 형식은 tag-R6 이다 |
@@ -160,7 +160,7 @@ public record TagSetActivated(TagSetId previous, TagSetId activated) {}
 
 - 계약
   - 발행 주체 · 시점 · 횟수는 tag-R120 이다. 그 트랜잭션이 커밋되면 발행도 커밋된다
-  - 사용자를 모르고 버전 ID 둘만 싣는다. 소비자(`user`)는 이벤트 발행 레지스트리에서 다시 처리될 수 있어, 두 ID 를 믿지 않고 지금 활성 버전과 자기 기록을 대조한다
+  - 사용자를 모르고 버전 ID 둘만 싣는다. 소비자는 이벤트 발행 레지스트리에서 다시 처리될 수 있어, 두 ID 를 믿지 않고 지금 활성 버전과 자기 기록을 대조한다
 
 관련 규칙: tag-R16.
 
@@ -213,7 +213,7 @@ public record TagSetThresholds(TagSetId versionId, TagThresholds topic, TagThres
 
 ### TagSetAdministration
 
-태그 체계의 운영(태그 기준 · 저장 기준과 버전). `admin` 이 운영자 요청으로 부른다. 구현은 `application` 의 `TagSetAdministrationService` 이고, 버전 연산은 `TagSetVersioning` 에 맡긴다.
+태그 체계의 운영(태그 기준 · 저장 기준과 버전). 운영자 처리기는 `admin` 이 낸다. 구현은 `application` 의 `TagSetAdministrationService` 이고, 버전 연산은 `TagSetVersioning` 에 맡긴다.
 
 ```java
 public interface TagSetAdministration {
@@ -420,9 +420,9 @@ public interface ArticleEvaluations {
 | 멤버 | 뜻 |
 |---|---|
 | `find` | 기사의 평가. 평가하지 않은 기사면 빈 값이다. 평가가 여러 버전이면 tag-R82 의 평가를 고른다. 태그 키는 그 평가 버전의 키이고, 활성 버전의 키로 풀려면 `TagKeyLineage` 를 쓴다 |
-| `findAll` | 기사들의 평가. 기사마다 `find` 와 같은 평가 · 같은 판정이다. 다이제스트 후보 선별이 읽는다 |
-| `firstEvaluatedIn` | 첫 평가 시각(tag-R157)이 집계 기간 안인 기사. 기사 ID 순이고 한 번씩이다. 다이제스트 후보 선별이 그 기간에 새로 평가된 기사를 고른다 |
-| `importances` | 기사들의 중요도 기대값(1 ~ 5). `find` 와 같은 평가의 값이다. `event` 가 기간 집계의 중요도 평균을 센다(질의 하나) |
+| `findAll` | 기사들의 평가. 기사마다 `find` 와 같은 평가 · 같은 판정이다 |
+| `firstEvaluatedIn` | 첫 평가 시각(tag-R157)이 집계 기간 안인 기사. 기사 ID 순이고 한 번씩이다 |
+| `importances` | 기사들의 중요도 기대값(1 ~ 5). `find` 와 같은 평가의 값이고 질의 하나다 |
 
 - 계약
   - 붙었는지는 조회할 때 판정한다(tag-R77)
@@ -484,7 +484,7 @@ public record EvaluationPeriod(Instant from, Instant to) {
 
 ### EvaluationAdministration · EvaluationQueueCounts
 
-평가 대기 · 평가 현황의 운영. 운영자 화면이 부른다. 구현은 `application` 의 `EvaluationAdministrationService` 다.
+평가 대기 · 평가 현황의 운영. 운영자 처리기는 `admin` 이 낸다. 구현은 `application` 의 `EvaluationAdministrationService` 다.
 
 ```java
 public interface EvaluationAdministration {
@@ -509,7 +509,7 @@ public record EvaluationQueueCounts(long waiting, long rejected, long retrying) 
 
 ### TagProcessing
 
-태그 평가 회차의 처리 현황이다(tag-R198). 구현은 `application` 의 `TagProcessingService` 다. 운영자 화면이 부른다.
+태그 평가 회차의 처리 현황이다(tag-R198). 구현은 `application` 의 `TagProcessingService` 다. 운영자 처리기는 `admin` 이 낸다.
 
 ```java
 public interface TagProcessing {
@@ -563,7 +563,7 @@ public record TokenBucket(int lower, int upper, long count) {}
 
 ### EvaluationReview
 
-평가 검수. 운영자 화면이 평가 결과를 한 건씩 보고 표본을 검수하고, 기사 하나의 평가를 버전마다 본다. 구현은 `application` 의 `EvaluationReviewService` 다.
+평가 검수. 평가 결과의 목록 · 한 건, 검수할 표본, 기사 하나의 버전마다의 평가를 낸다. 운영자 처리기는 `admin` 이 낸다. 구현은 `application` 의 `EvaluationReviewService` 다.
 
 ```java
 public interface EvaluationReview {
@@ -684,7 +684,7 @@ public record DistributionShare(String key, String name, double probability) {}
 
 ### TagBackfillAdministration · TagBackfillReviewResult · TagBackfillRequestResult
 
-빠진 태그 채움의 운영. 운영자 요청으로 `admin` 이 부른다. 구현은 `application` 의 `TagBackfillAdministrationService` 다. 실행은 작업 역할의 반복 작업이 한다(§4 들어오는 쪽).
+빠진 태그 채움의 운영. 운영자 처리기는 `admin` 이 낸다. 구현은 `application` 의 `TagBackfillAdministrationService` 다. 실행은 작업 역할의 반복 작업이 한다(§4 들어오는 쪽).
 
 ```java
 public interface TagBackfillAdministration {
@@ -755,7 +755,7 @@ public enum TagBackfillState { WAITING, RUNNING, DONE }
 
 ### TopicCoverage · TopicCoverageResult · TopicCoverageView · CategoryCoverage · SubtopicCoverage
 
-주제별 보도량. 운영자 화면이 쓴다. 구현은 `application` 의 `TopicCoverageService` 다.
+주제별 보도량. 운영자 처리기는 `admin` 이 낸다. 구현은 `application` 의 `TopicCoverageService` 다.
 
 ```java
 public interface TopicCoverage {
@@ -790,7 +790,7 @@ public record SubtopicCoverage(String key, String name, long articles) {}
 
 ### TagKeyLineage · TagKeyMapping
 
-태그 키 계보 조회. 옛 버전의 키를 활성 버전의 키로 푼다. 후보 선별 · 주제별 시계열 · 사용자 선호가 쓴다. 구현은 `application` 의 `TagKeyLineageService` 다.
+태그 키 계보 조회. 옛 버전의 키를 활성 버전의 키로 푼다. 구현은 `application` 의 `TagKeyLineageService` 다.
 
 ```java
 public interface TagKeyLineage {
@@ -1283,7 +1283,17 @@ sequenceDiagram
 
 ### 나가는 쪽
 
-외부 의존 포트가 없다. 태그 판정 · 다시 읽기 · 판정 원본 조회는 `evaluation` 의 공개 API `ArticleTagging` 을 부른다([evaluation Spec §3](evaluation.md#3-공개-인터페이스)). 모델(Jev · 로컬 대체물)은 `evaluation` 의 포트 `ArticleEvaluator` 뒤에 있다.
+외부 의존 포트가 없다. 모델(Jev · 로컬 대체물)은 `evaluation` 의 포트 `ArticleEvaluator` 뒤에 있다.
+
+#### 다른 모듈
+
+| 모듈 | 쓰는 것 | 쓰임 |
+|---|---|---|
+| `article` | 이벤트 `ArticleStored` · `ArticlesRemoved` · `ArticleId` · `ArticleDirectory.firstSeenSince`([article Spec §3](article.md#3-공개-인터페이스)) | 새 기사를 평가 대기에 넣고, 지운 기사를 따른다(→ 들어오는 쪽). 재평가 대상(처음 본 시각이 기간 안인 기사)을 읽는다 |
+| `evaluation` | 태그 판정 `ArticleTagging`([evaluation Spec §3](evaluation.md#3-공개-인터페이스)) · 태그 질문 `TagQuestions` 와 그 값 타입 · 평가기 시간 `EvaluatorTiming` | 평가 회차가 기사 ID 와 활성 버전의 태그 질문을 작업 역할에서 트랜잭션 밖으로 묻고, 빠진 태그 채움이 판정 원본을 다시 읽고, 평가 현황 · 검수가 판정 원본의 평가기 · 모델 버전 · 입력 토큰을 읽는다. 부름마다의 계약은 아래 표다. 태그 질문 타입은 `evaluation` 이 소유하고 이 모듈의 체계 내용 타입이 그것을 품는다. 평가 행은 판정 원본 ID 를 가리킨다([ADR-0112](../adr/0112-tags-split-into-a-tag-module-and-evaluation-is-the-model-gateway-that-assembles-calls-and-records-each-judgement.md)) |
+| `platform` | YAML 원문 읽기 `YamlTextReader` · `StrictYamlBinding` · `ProbabilityRange` · `DayRange` · 회차 실행 `RoundRunner` · `RoundBatch` · 회차 기록 `RoundActivity` · `RoundSummary` · `RoundQueue` · `ChangeActor` · 앱 시계 `AppClock` | 기본 태그 체계 파일을 수집 프로필과 같은 공통 거부로 읽는다([ADR-0056](../adr/0056-platform-reads-yaml-text-and-applies-common-rejection.md)). 확률 값의 범위를 확인한다. 날짜 범위를 집계 기간의 시각 범위로 옮긴다. 평가 회차가 뭉치를 되풀이하고, 처리 현황 조회가 회차 기록을 붙여 낸다. 태그 기준 · 저장 기준의 이력과 버전의 행위자 종류를 적는다. 지금 시각을 앱 시계로 읽는다 |
+
+`ArticleTagging` 의 부름:
 
 | 부름 | 쓰는 곳 | 계약 |
 |---|---|---|
@@ -1403,7 +1413,7 @@ sequenceDiagram
 
 - **tag-R14** — 평가의 단위와 태그 판정에 넘기는 것, 태그 질문을 덮는다. 하위: tag-R70 ~ R72
 - **tag-R15** — 평가 결과의 저장과 조회 시점 판정을 덮는다. 하위: tag-R73 ~ R83
-- **tag-R70** — 기사마다 사용자 정보 없이 한 번 평가하고, 결과는 모든 사용자의 후보 선별에 공통으로 쓴다
+- **tag-R70** — 기사마다 사용자 정보 없이 한 번 평가하고, 결과는 모든 사용자에게 공통이다
 - **tag-R71** — 평가는 `evaluation` 의 태그 판정(`ArticleTagging.judge`)에 기사 ID 와 활성 버전의 태그 질문(`TagSetView.questions()`)을 넘겨 한다. 요청 하나에 묶는 방식 · state · 모델 호출은 [evaluation-R40](evaluation.md#태그-판정)이다
 - **tag-R72** — 태그 질문은 활성 버전에서 읽고, 코드에 문구를 두지 않는다. 태그 질문은 아래다.
 
@@ -1423,7 +1433,7 @@ sequenceDiagram
   - 기대값은 확률이 있는 수준의 최솟값 ~ 최댓값으로 맞춰, 부동소수 오차로 그 범위를 벗어나지 않는다
 - **tag-R77** — 판정은 저장하지 않고 조회할 때 한다. 그 평가의 체계 버전과 그 버전의 지금 태그 기준 · 저장 기준으로 한다. 태그 기준 · 저장 기준을 바꿔도 다시 평가하거나 데이터를 다시 쓰지 않는다. 낮춘 저장 기준의 빠진 태그는 운영자가 채운다(tag-R31). 정본은 `TagJudgement` 다
 - **tag-R78** — 주제는 태그 기준 이상인 저장 태그가 붙는다.
-  - 하나도 없으면 저장 태그 가운데 확률이 가장 높은 것(같으면 체계 순서가 앞선 것)이 지금 저장 기준 이상일 때 그 하나를 붙이고 `low_confidence` 로 표시한다. 후보 선별이 이 표시로 가중치를 낮춘다([digest Spec](digest.md#후보-선별) digest-R18)
+  - 하나도 없으면 저장 태그 가운데 확률이 가장 높은 것(같으면 체계 순서가 앞선 것)이 지금 저장 기준 이상일 때 그 하나를 붙이고 `low_confidence` 로 표시한다.
   - 그 확률마저 지금 저장 기준 미만이거나 저장 태그가 없으면 미분류다
 - **tag-R79** — 지역은 태그 기준 이상인 저장 태그가 붙는다
 - **tag-R80** — 붙은 대분류는 붙은 중분류의 대분류(`parent_key`)다
@@ -1511,7 +1521,7 @@ sequenceDiagram
 - **tag-R117** — 기준 버전 끄기와 새 버전 넣기가 한 트랜잭션이라, 다른 트랜잭션은 활성 버전이 없는 순간을 보지 않는다(tag-R3)
 - **tag-R118** — 버전은 앞으로만 켠다. 예전 버전을 다시 활성으로 바꾸지 않고, 되돌리려면 그 버전의 원문(tag-R27)을 새 버전으로 낸다. 그래서 활성 버전은 언제나 번호가 가장 크고, 버전 n 의 기준 버전은 n − 1 이다
 - **tag-R119** — 원문의 내용이 기준 버전과 같으면 아무것도 하지 않는다. 원문의 태그 기준 · 저장 기준만 달라도 같다. 그 변경은 tag-R11 이다
-- **tag-R120** — 새 버전을 쓰면 같은 트랜잭션에서 `TagSetActivated`(기준 버전 · 새 버전)를 한 번 낸다. 아무것도 쓰지 않은 활성화와 첫 기동 적재(tag-R2)는 내지 않는다. 받는 `user` 는 사용자 선호를 계보대로 활성 키로 고쳐 쓰고, 계보 없이 지운 키의 선호는 해제해 사용자에게 알리고, 새로 생긴 기본 제외 형식을 기존 사용자의 제외로 넣는다([user Spec](user.md#관심-설정) user-R47 · [ADR-0175](../adr/0175-tag-preferences-follow-tag-set-activation-events-and-are-rewritten-to-active-keys.md) · [ADR-0177](../adr/0177-formats-newly-excluded-by-default-on-activation-are-added-to-existing-users-exclusions.md))
+- **tag-R120** — 새 버전을 쓰면 같은 트랜잭션에서 `TagSetActivated`(기준 버전 · 새 버전)를 한 번 낸다. 아무것도 쓰지 않은 활성화와 첫 기동 적재(tag-R2)는 내지 않는다.
 - **tag-R121** — **(미구현)** 새 주제 태그의 과거 보도량이 필요하면 운영자가 정한 기간의 과거 기사에 그 태그 질문만 다시 물을 수 있다(운영자 비용)
 - **tag-R122** — 원문의 계보 절(`lineage`)은 선택이다. 항목마다 `kind`(`topic` · `region` · `format`) · `change`(`rename` · `split` · `merge`) · `from` · `to`(키 목록)를 적는다
 - **tag-R123** — 계보 절은 원문 하나 안에서 아래를 검사한다(정본 `TagSetValidator`).
@@ -1736,7 +1746,7 @@ sequenceDiagram
 - (tag_set_id, tag_kind, from_key, to_key) 기본 키
 - 이 버전에서 기준 버전(번호 − 1)의 이전 키가 어느 새 키로 이어지는지 담는다(tag-R22 · R23)
 - 새 키는 같은 버전 · 같은 태그 종류의 태그 행이다(커밋 때 확인하는 FK). 이전 키는 기준 버전의 키라 FK 가 없고 활성화가 확인한다(tag-R124)
-- 버전과 함께 한 번 쓰고 바꾸지 않는다. 사용자 선호와 주제별 시계열이 따라간다(tag-R26)
+- 버전과 함께 한 번 쓰고 바꾸지 않는다. 주제별 시계열과 옛 키를 가진 다른 모듈의 기록이 따라간다(tag-R26)
 
 `tag_backfills`:
 
