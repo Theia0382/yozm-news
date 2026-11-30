@@ -12,9 +12,6 @@ import net.yozmnews.storyline.StorylineId;
  */
 public final class StorylineInterests {
 
-	/** 모든 꼭대기가 중립 */
-	public static final StorylineInterests NEUTRAL_ALL = new StorylineInterests(Map.of());
-
 	private final Map<StorylineId, Double> weights;
 
 	/** @param weights 꼭대기 → 가중치 */

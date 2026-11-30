@@ -8,7 +8,8 @@ import java.util.Map;
 import java.util.Set;
 
 import net.yozmnews.article.ArticleId;
-import net.yozmnews.digest.domain.interest.InterestLevels;
+import net.yozmnews.digest.CandidateInterestsStub;
+import net.yozmnews.digest.domain.interest.CandidateInterests;
 import net.yozmnews.event.EventId;
 import net.yozmnews.source.SourceId;
 import net.yozmnews.user.TopicSubscription;
@@ -113,14 +114,14 @@ class CandidateEventsTests {
 		ArticleFacts kept = Facts.article(1).build();
 		ArticleFacts fromNine = Facts.article(2).sources(9).build();
 
-		CandidateEvent big = CandidateEvents.big(domestic, List.of(), List.of(kept, fromNine), filter, InterestLevels.NONE);
+		CandidateEvent big = CandidateEvents.big(domestic, List.of(), List.of(kept, fromNine), filter, CandidateInterests.NEUTRAL);
 		assertThat(big).isNotNull();
 		assertThat(ids(big.articles())).containsExactly(1L);
 
-		assertThat(CandidateEvents.big(domestic, List.of(), List.of(fromNine), filter, InterestLevels.NONE)).as("지난 기사가 없다").isNull();
+		assertThat(CandidateEvents.big(domestic, List.of(), List.of(fromNine), filter, CandidateInterests.NEUTRAL)).as("지난 기사가 없다").isNull();
 		// 소속 둘 가운데 하나가 us — 몫 1/2 이라 사건의 지역에 us 가 든다
 		EventFacts halfUs = Facts.eventFacts(11, List.of(Facts.article(3).regions("us"), Facts.article(4)));
-		assertThat(CandidateEvents.big(halfUs, List.of(), List.of(Facts.article(4).build()), filter, InterestLevels.NONE)).as("사건의 지역이 제외").isNull();
+		assertThat(CandidateEvents.big(halfUs, List.of(), List.of(Facts.article(4).build()), filter, CandidateInterests.NEUTRAL)).as("사건의 지역이 제외").isNull();
 	}
 
 	@Test
@@ -129,7 +130,7 @@ class CandidateEventsTests {
 		UserFilter disliking = UserFilter.of(Facts.interests(List.of(), Set.of(), Set.of(), Set.of()), Set.of(), Set.of())
 			.withDisliked(Set.of(new EventId(10)));
 
-		assertThat(CandidateEvents.big(domestic, List.of(), List.of(Facts.article(1).build()), disliking, InterestLevels.NONE)).isNull();
+		assertThat(CandidateEvents.big(domestic, List.of(), List.of(Facts.article(1).build()), disliking, CandidateInterests.NEUTRAL)).isNull();
 	}
 
 	@Test
@@ -139,27 +140,28 @@ class CandidateEventsTests {
 		UserFilter disliking = UserFilter.of(Facts.interests(List.of(), Set.of(), Set.of(), Set.of()),
 				Set.of(new EventId(11)), Set.of());
 
-		assertThat(CandidateEvents.big(domestic, List.of(), List.of(Facts.article(1).build()), disliking, InterestLevels.NONE)).isNotNull();
+		assertThat(CandidateEvents.big(domestic, List.of(), List.of(Facts.article(1).build()), disliking, CandidateInterests.NEUTRAL)).isNotNull();
 	}
 
 	@Test
 	void aBigEventWhoseTopicInterestIsAtMostTheThresholdHasNoCandidate() {
+		// 주제 관심 −0.25 는 거름 기준 −0.2 이하 — 그 판정(경계 포함)은 InterestLevelsTests 가 지킨다
 		EventFacts trial = Facts.eventFacts(10, List.of(Facts.article(1).subtopics("society.law")));
 		UserFilter filter = UserFilter.of(Facts.interests(List.of(), Set.of(), Set.of(), Set.of()), Set.of(), Set.of());
 
 		assertThat(CandidateEvents.big(trial, List.of(), List.of(Facts.article(1).build()), filter,
-				new InterestLevels(Map.of("society.law", -0.25))))
+				CandidateInterestsStub.neutral().excludeTopics("society.law")))
 			.isNull();
 	}
 
 	@Test
 	void aBigEventJustAboveTheThresholdKeepsItsCandidate() {
-		// 대조 — 같은 사건 · 관심 −0.19 는 거름 기준 위다
+		// 대조 — 같은 사건 · 관심 −0.19 는 거름 기준 위라 거르지 않는다
 		EventFacts trial = Facts.eventFacts(10, List.of(Facts.article(1).subtopics("society.law")));
 		UserFilter filter = UserFilter.of(Facts.interests(List.of(), Set.of(), Set.of(), Set.of()), Set.of(), Set.of());
 
 		assertThat(CandidateEvents.big(trial, List.of(), List.of(Facts.article(1).build()), filter,
-				new InterestLevels(Map.of("society.law", -0.19))))
+				CandidateInterestsStub.neutral()))
 			.isNotNull();
 	}
 

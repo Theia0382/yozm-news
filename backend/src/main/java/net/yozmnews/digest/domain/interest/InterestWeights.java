@@ -15,10 +15,6 @@ import net.yozmnews.storyline.StorylineId;
  */
 public record InterestWeights(TopicInterests topics, StorylineInterests storylines) {
 
-	/** 모든 주제 · 꼭대기가 중립 — 관심도를 보지 않는 순위 */
-	public static final InterestWeights NEUTRAL_ALL = new InterestWeights(TopicInterests.NEUTRAL_ALL,
-			StorylineInterests.NEUTRAL_ALL);
-
 	public InterestWeights {
 		Objects.requireNonNull(topics, "topics");
 		Objects.requireNonNull(storylines, "storylines");

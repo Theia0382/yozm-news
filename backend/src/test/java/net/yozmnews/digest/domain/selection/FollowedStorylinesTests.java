@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.Set;
 
-import net.yozmnews.digest.domain.interest.InterestWeights;
+import net.yozmnews.digest.domain.interest.CandidateInterests;
 import net.yozmnews.event.EventId;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.user.TopicSubscription;
@@ -72,7 +72,7 @@ class FollowedStorylinesTests {
 
 	private static List<CandidateEvent> pick(List<CandidateEvent> pool, UserFilter filter, Set<StorylineId> followed,
 			Set<EventId> taken) {
-		return FollowedStorylines.pick(pool, filter, InterestWeights.NEUTRAL_ALL, followed, taken);
+		return FollowedStorylines.pick(pool, filter, CandidateInterests.NEUTRAL, followed, taken);
 	}
 
 	private static List<Long> ids(List<CandidateEvent> events) {

@@ -4,7 +4,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
-import net.yozmnews.digest.domain.interest.InterestWeights;
+import net.yozmnews.digest.domain.interest.CandidateInterests;
 
 /**
  * 구독 필터 — 정본 — docs/specs/digest.md §5
@@ -19,10 +19,10 @@ public final class SubscriptionFilter {
 
 	/**
 	 * @param events 후보 사건
-	 * @param weights 순위의 관심도 가중치 — 관심도를 보지 않으면 {@link InterestWeights#NEUTRAL_ALL}
+	 * @param weights 순위의 관심도 가중치 — 관심도를 보지 않으면 {@link CandidateInterests#NEUTRAL}
 	 */
 	public static List<CandidateEvent> select(Collection<CandidateEvent> events, UserFilter filter,
-			InterestWeights weights) {
+			CandidateInterests weights) {
 		Objects.requireNonNull(events, "events");
 		Objects.requireNonNull(filter, "filter");
 		return events.stream()

@@ -5,11 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
-import net.yozmnews.digest.domain.interest.InterestWeights;
-import net.yozmnews.digest.domain.interest.StorylineInterests;
-import net.yozmnews.digest.domain.interest.TopicInterests;
+import net.yozmnews.digest.CandidateInterestsStub;
+import net.yozmnews.digest.domain.interest.CandidateInterests;
 import net.yozmnews.digest.domain.selection.BigSlotPicker.BigEvent;
 import net.yozmnews.digest.domain.selection.BigSlotPicker.BigRow;
 import net.yozmnews.event.EventId;
@@ -23,9 +21,8 @@ import org.junit.jupiter.api.Test;
  */
 class BigRowOrderTests {
 
-	/** 주제 가중치 — a 0.8 · b 1.2 · n 1.0(신호 없음) */
-	private static final InterestWeights WEIGHTS = new InterestWeights(
-			new TopicInterests(Map.of("a", 0.8, "b", 1.2)), StorylineInterests.NEUTRAL_ALL);
+	/** 사건 가중치 — 주제 a 0.8 · b 1.2 · n 1.0(신호 없음), 꼭대기 없음 */
+	private static final CandidateInterests WEIGHTS = CandidateInterestsStub.neutral().weight("a", 0.8).weight("b", 1.2);
 
 	@Test
 	void theInterestWeightCanPutALowerIntensityRowFirst() {
@@ -42,7 +39,7 @@ class BigRowOrderTests {
 		BigRow a = row(1, "50", candidate(11, "a"));
 		BigRow b = row(2, "45", candidate(21, "b"));
 
-		assertThat(heads(BigRowOrder.order(List.of(a, b), InterestWeights.NEUTRAL_ALL))).containsExactly(1L, 2L);
+		assertThat(heads(BigRowOrder.order(List.of(a, b), CandidateInterests.NEUTRAL))).containsExactly(1L, 2L);
 	}
 
 	@Test

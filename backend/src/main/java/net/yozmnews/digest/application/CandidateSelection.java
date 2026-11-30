@@ -29,11 +29,7 @@ import net.yozmnews.digest.domain.input.DigestInput;
 import net.yozmnews.digest.domain.input.DigestProfile;
 import net.yozmnews.digest.domain.input.InputEvent;
 import net.yozmnews.digest.domain.input.InputItem;
-import net.yozmnews.digest.domain.interest.InterestLevels;
-import net.yozmnews.digest.domain.interest.InterestRecord;
-import net.yozmnews.digest.domain.interest.InterestWeights;
-import net.yozmnews.digest.domain.interest.InterestWindow;
-import net.yozmnews.digest.domain.interest.Interests;
+import net.yozmnews.digest.domain.interest.CandidateInterests;
 import net.yozmnews.digest.domain.item.ArrangedItem;
 import net.yozmnews.digest.domain.item.EventSummaryLengths;
 import net.yozmnews.digest.domain.item.ItemArrangement;
@@ -94,7 +90,7 @@ import org.springframework.stereotype.Service;
  * <p>
  * 트랜잭션 없이 조회를 차례로 부른다 — 한 스냅숏이 아니다. 그 사이 지운 기사는 재료에서 빠지고, 생성이 후보 행으로 다시 거른다(digest-R9).
  * 관심 설정의 키 버전과 기사 평가 키를 푼 계보 표의 활성 버전이 다르면(조회 사이의 태그 체계 활성 전환) 처음부터 한 번 더 하고, 그래도 다르면
- * {@link IllegalStateException} 이다 — 관심도 재료({@link InterestMaterials})의 키 버전도 같다. 계정이 없으면 빈 값이다. 백그라운드 작업
+ * {@link IllegalStateException} 이다 — 관심({@link CurrentInterests#forCandidates})의 재료 키 버전도 같다. 계정이 없으면 빈 값이다. 백그라운드 작업
  * 전용이다 — 화면 경로에서 부르지 않는다.
  * <p>
  * 순위는 관심도(기준 시각 = 기간 끝 — 주제 × 스토리라인 가중치)를 곱하고, 그 사용자의 값이 싫어요인 사건과 거른 꼭대기만 가진 사건은
@@ -130,7 +126,7 @@ public class CandidateSelection {
 
 	private final StorylineDirectory storylines;
 
-	private final InterestMaterials interestMaterials;
+	private final CurrentInterests currentInterests;
 
 	private final EventFeedback feedback;
 
@@ -138,7 +134,7 @@ public class CandidateSelection {
 
 	CandidateSelection(DigestInterestsDirectory interests, ArticleEvaluations evaluations,
 			ActiveEvaluations activeEvaluations, TagSetDirectory tagSets, ArticleDirectory articles,
-			EventDirectory events, StorylineDirectory storylines, InterestMaterials interestMaterials,
+			EventDirectory events, StorylineDirectory storylines, CurrentInterests currentInterests,
 			EventFeedback feedback, InstantSource clock) {
 		this.interests = Objects.requireNonNull(interests, "interests");
 		this.evaluations = Objects.requireNonNull(evaluations, "evaluations");
@@ -147,7 +143,7 @@ public class CandidateSelection {
 		this.articles = Objects.requireNonNull(articles, "articles");
 		this.events = Objects.requireNonNull(events, "events");
 		this.storylines = Objects.requireNonNull(storylines, "storylines");
-		this.interestMaterials = Objects.requireNonNull(interestMaterials, "interestMaterials");
+		this.currentInterests = Objects.requireNonNull(currentInterests, "currentInterests");
 		this.feedback = Objects.requireNonNull(feedback, "feedback");
 		this.clock = Objects.requireNonNull(clock, "clock");
 	}
@@ -182,14 +178,12 @@ public class CandidateSelection {
 		}
 		DigestInterests interests = found.get();
 		Instant now = this.clock.instant();
-		Instant interestFrom = InterestWindow.start(period.end());
-		Optional<InterestRecord> interestRecord = this.interestMaterials.read(user, interests.tagSet(), interestFrom,
-				now.isAfter(interestFrom) ? now : interestFrom);
-		if (interestRecord.isEmpty()) {
+		Optional<CandidateInterests> interestsNow = this.currentInterests.forCandidates(user, interests.tagSet(),
+				period.end(), now);
+		if (interestsNow.isEmpty()) {
 			return Optional.empty();
 		}
-		Interests levels = InterestWindow.levels(interestRecord.get(), period.end(), now);
-		InterestWeights weights = InterestWeights.of(levels);
+		CandidateInterests weights = interestsNow.get();
 		Instant from = latest(period.start(), period.end().minus(EvaluationPeriod.MAX_LENGTH));
 		EvaluationPeriod readPeriod = EvaluationPeriod.of(from, period.end()).orElseThrow();
 		Optional<List<ArticleFacts>> facts = facts(this.evaluations.firstEvaluatedIn(readPeriod), interests.tagSet());
@@ -205,18 +199,17 @@ public class CandidateSelection {
 		}
 		Map<EventId, List<StorylineId>> tops = new HashMap<>(
 				StorylineTopsQueries.ofEvents(this.storylines, eventFacts.get().keySet()));
-		UserFilter filter = UserFilter.of(interests, disliked(user, eventOf.values()), levels.storylines().excluded());
+		UserFilter filter = UserFilter.of(interests, disliked(user, eventOf.values()), weights.excludedTops());
 		List<CandidateEvent> pool = CandidateEvents.subscribed(facts.get(), eventOf, eventFacts.get(), tops, filter,
 				from);
 		List<CandidateEvent> ranked = SubscriptionFilter.select(pool, filter, weights);
-		List<CandidateEvent> neutral = SubscriptionFilter.select(pool, filter, InterestWeights.NEUTRAL_ALL);
-		Optional<BigPick> big = bigSlots(user, interests, period, filter, levels.topics(), weights, eventFacts.get(),
-				tops);
+		List<CandidateEvent> neutral = SubscriptionFilter.select(pool, filter, CandidateInterests.NEUTRAL);
+		Optional<BigPick> big = bigSlots(user, interests, period, filter, weights, eventFacts.get(), tops);
 		if (big.isEmpty()) {
 			return Optional.empty();
 		}
-		// 추적 중인 사용자 스토리라인의 꼭대기 — 추적한 스토리라인과 그 스토리라인이 이어짐으로 따라가는 뒤 스토리라인
-		Set<StorylineId> followed = levels.storylines().followed(interestRecord.get().userStorylines().trackedTops());
+		// 관심 스토리라인 — 기준 이상인 꼭대기와 추적 중인 사용자 스토리라인의 꼭대기(그 스토리라인이 이어짐으로 따라가는 뒤 스토리라인 포함)
+		Set<StorylineId> followed = weights.followedTops();
 		Set<EventId> taken = big.get()
 			.slots()
 			.events()
@@ -313,19 +306,18 @@ public class CandidateSelection {
 	 * 큰 슬롯 — 기간의 큰 판정 목록(보도 강도 순)의 행마다 기간 안 기사가 있는 사건과 그 중요도 합을 읽고, 그 사건들의 값(평가 있는 소속
 	 * 기사 전부)과 기간 안 기사 가운데 평가가 있는 기사로 후보 사건({@link CandidateEvents#big})을 꾸려 {@link BigSlotPicker} 에 넘긴다.
 	 * 기간 안 기사가 있는 사건의 싫어요를 물어 필터에 더하고, 꼭대기를 모르는 사건의 꼭대기를 {@code tops} 에 더해 후보 사건에 싣는다. 주제
-	 * 관심의 평균이 거름 기준 이하인 사건은 후보가 없다({@link InterestLevels#excluded}). 행의 머리마다 포함 나무의 꼭대기를 한 번에
+	 * 관심의 평균이 거름 기준 이하인 사건은 후보가 없다({@link CandidateInterests#topicExcluded}). 행의 머리마다 포함 나무의 꼭대기를 한 번에
 	 * 물어({@link StorylineDirectory#topsOfStorylines}) 행에 싣고, 그 꼭대기가 거른 꼭대기인 행은 {@link BigSlotPicker} 가 건너뛴다. 행은
 	 * 보도 강도에 관심 가중치를 곱한 순서({@link BigRowOrder})로 넘기고, 큰 판정 행의 꼭대기 목록도 그 순서다.
 	 * 기간 안 기사가 없는 사건은 읽지 않는다. 조회 기간은 끝에서 {@link EventPeriod#MAX_LENGTH} 까지로 줄인다. 큰 슬롯 수가 0 이면 읽지
 	 * 않는다.
-	 * @param topicLevels 그 사용자의 주제 관심 — 큰 슬롯 사건의 주제 거름
-	 * @param weights 그 사용자의 관심 가중치 — 행 순서
+	 * @param weights 그 사용자의 관심 판정 — 큰 슬롯 사건의 주제 거름과 행 순서
 	 * @param known 이미 읽은 사건의 값 — 다시 읽지 않는다
 	 * @param tops 이미 읽은 사건의 꼭대기 — 행의 사건 가운데 없는 것을 읽어 더한다(항목 묶기가 같은 맵을 쓴다)
 	 * @return 고른 큰 슬롯과 큰 판정 행 — 계보 표의 활성 버전이 관심 설정의 버전과 다르면 빈 값
 	 */
 	private Optional<BigPick> bigSlots(UserId user, DigestInterests interests, DigestPeriod period, UserFilter filter,
-			InterestLevels topicLevels, InterestWeights weights, Map<EventId, EventFacts> known,
+			CandidateInterests weights, Map<EventId, EventFacts> known,
 			Map<EventId, List<StorylineId>> tops) {
 		if (interests.bigSlots() <= 0) {
 			return Optional.of(BigPick.NONE);
@@ -389,7 +381,7 @@ public class CandidateSelection {
 				return new BigEvent(event, tallies.get(event).importanceSum(),
 						(ofEvent == null) ? null
 								: CandidateEvents.big(ofEvent, tops.getOrDefault(event, List.of()), articles, bigFilter,
-										topicLevels));
+										weights));
 			})
 			.toList())));
 		List<BigRow> ordered = BigRowOrder.order(rows, weights);

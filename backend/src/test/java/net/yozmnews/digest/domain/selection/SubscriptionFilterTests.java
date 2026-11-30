@@ -4,12 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
-import net.yozmnews.digest.domain.interest.InterestWeights;
-import net.yozmnews.digest.domain.interest.StorylineInterests;
-import net.yozmnews.digest.domain.interest.TopicInterests;
+import net.yozmnews.digest.CandidateInterestsStub;
+import net.yozmnews.digest.domain.interest.CandidateInterests;
 import net.yozmnews.event.EventId;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.user.TopicSubscription;
@@ -29,7 +27,7 @@ class SubscriptionFilterTests {
 		CandidateEvent several = Facts.single(Facts.article(4).subtopics("economy.finance", "politics.legislature"));
 
 		assertThat(ids(SubscriptionFilter.select(List.of(executive, markets, finance, several),
-				Facts.politicsAndMarkets(), InterestWeights.NEUTRAL_ALL)))
+				Facts.politicsAndMarkets(), CandidateInterests.NEUTRAL)))
 			.containsExactlyInAnyOrder(1L, 2L, 4L);
 	}
 
@@ -46,14 +44,14 @@ class SubscriptionFilterTests {
 				List.of(Facts.article(4)));
 
 		assertThat(ids(SubscriptionFilter.select(List.of(byMembers, outside), Facts.politicsAndMarkets(),
-				InterestWeights.NEUTRAL_ALL)))
+				CandidateInterests.NEUTRAL)))
 			.containsExactly(10L);
 	}
 
 	@Test
 	void anEventWithoutTopicsHasNothingToMatch() {
 		assertThat(SubscriptionFilter.select(List.of(Facts.single(Facts.article(1).unclassified())),
-				Facts.politicsAndMarkets(), InterestWeights.NEUTRAL_ALL))
+				Facts.politicsAndMarkets(), CandidateInterests.NEUTRAL))
 			.isEmpty();
 	}
 
@@ -68,7 +66,7 @@ class SubscriptionFilterTests {
 		CandidateEvent third = Facts.event(11, Facts.article(3).regions("us"), Facts.article(4), Facts.article(5));
 
 		List<CandidateEvent> selected = SubscriptionFilter.select(List.of(half, third), filter,
-				InterestWeights.NEUTRAL_ALL);
+				CandidateInterests.NEUTRAL);
 
 		assertThat(ids(selected)).containsExactly(11L);
 		assertThat(selected.getFirst().articles()).extracting(article -> article.id().value())
@@ -84,7 +82,7 @@ class SubscriptionFilterTests {
 		// 대조 — 싫어요가 아닌 사건은 남는다
 		CandidateEvent kept = Facts.event(11, Facts.article(3));
 
-		assertThat(ids(SubscriptionFilter.select(List.of(disliked, kept), filter, InterestWeights.NEUTRAL_ALL)))
+		assertThat(ids(SubscriptionFilter.select(List.of(disliked, kept), filter, CandidateInterests.NEUTRAL)))
 			.containsExactly(11L);
 	}
 
@@ -100,10 +98,10 @@ class SubscriptionFilterTests {
 		// 3(13시) · 3(12시, 사건 1) · 3(12시, 사건 6) · 2.8(low 4) · 2 · 없음
 		assertThat(ids(SubscriptionFilter.select(
 				List.of(none, tagged2, low4, tagged3SameTimeLargerId, tagged3Later, tagged3),
-				Facts.politicsAndMarkets(), InterestWeights.NEUTRAL_ALL)))
+				Facts.politicsAndMarkets(), CandidateInterests.NEUTRAL)))
 			.containsExactly(5L, 1L, 6L, 2L, 3L, 4L);
-		assertThat(CandidateRank.score(low4, InterestWeights.NEUTRAL_ALL).orElseThrow()).isCloseTo(2.8, within(1e-9));
-		assertThat(CandidateRank.score(none, InterestWeights.NEUTRAL_ALL)).isEmpty();
+		assertThat(CandidateRank.score(low4, CandidateInterests.NEUTRAL).orElseThrow()).isCloseTo(2.8, within(1e-9));
+		assertThat(CandidateRank.score(none, CandidateInterests.NEUTRAL)).isEmpty();
 	}
 
 	@Test
@@ -114,9 +112,9 @@ class SubscriptionFilterTests {
 		CandidateEvent single = Facts.single(Facts.article(20).importance(3.5));
 
 		assertThat(ids(SubscriptionFilter.select(List.of(single, wide), Facts.politicsAndMarkets(),
-				InterestWeights.NEUTRAL_ALL)))
+				CandidateInterests.NEUTRAL)))
 			.containsExactly(10L, 20L);
-		assertThat(CandidateRank.score(wide, InterestWeights.NEUTRAL_ALL).orElseThrow()).isCloseTo(4.0, within(1e-9));
+		assertThat(CandidateRank.score(wide, CandidateInterests.NEUTRAL).orElseThrow()).isCloseTo(4.0, within(1e-9));
 	}
 
 	@Test
@@ -129,7 +127,7 @@ class SubscriptionFilterTests {
 		CandidateEvent tagged = Facts.single(Facts.article(12).importance(3.5));
 
 		assertThat(ids(SubscriptionFilter.select(List.of(allLow, mixed, tagged), Facts.politicsAndMarkets(),
-				InterestWeights.NEUTRAL_ALL)))
+				CandidateInterests.NEUTRAL)))
 			.containsExactly(11L, 12L, 10L);
 	}
 
@@ -142,14 +140,14 @@ class SubscriptionFilterTests {
 		CandidateEvent thirty = Facts.event(30, Facts.article(31).published("2026-11-16T14:00:00Z"), Facts.article(32));
 
 		assertThat(ids(SubscriptionFilter.select(List.of(fifteen, ten, twenty, thirty), Facts.politicsAndMarkets(),
-				InterestWeights.NEUTRAL_ALL)))
+				CandidateInterests.NEUTRAL)))
 			.containsExactly(30L, 20L, 10L, 15L);
 	}
 
 	@Test
 	void theInterestWeightMultipliesTheRank() {
 		// 시장 가중치 1.5 — 3 × 1.5 = 4.5 가 4 × 1 = 4.0 앞, low 4 × 0.7 × 1.5 = 4.2 도 4.0 앞
-		InterestWeights interests = new InterestWeights(new TopicInterests(Map.of("economy.markets", 1.5)), StorylineInterests.NEUTRAL_ALL);
+		CandidateInterests interests = CandidateInterestsStub.neutral().weight("economy.markets", 1.5);
 		CandidateEvent markets3 = Facts.single(Facts.article(1).subtopics("economy.markets").importance(3.0));
 		CandidateEvent politics4 = Facts.single(Facts.article(2).importance(4.0));
 		CandidateEvent marketsLow4 = Facts
@@ -161,19 +159,9 @@ class SubscriptionFilterTests {
 		assertThat(CandidateRank.score(markets3, interests).orElseThrow()).isCloseTo(4.5, within(1e-9));
 		assertThat(CandidateRank.score(marketsLow4, interests).orElseThrow()).isCloseTo(4.2, within(1e-9));
 		assertThat(ids(SubscriptionFilter.select(List.of(politics4, marketsLow4, markets3), Facts.politicsAndMarkets(),
-				InterestWeights.NEUTRAL_ALL)))
+				CandidateInterests.NEUTRAL)))
 			.as("중립이면 중요도 순")
 			.containsExactly(2L, 1L, 3L);
-	}
-
-	@Test
-	void anEventOnSeveralTopicsIsWeightedByTheMeanOfItsTopics() {
-		// 시장 1.5 · 정치 행정 1.0 의 평균 1.25 — 4 × 1.25 = 5.0
-		InterestWeights interests = new InterestWeights(new TopicInterests(Map.of("economy.markets", 1.5)), StorylineInterests.NEUTRAL_ALL);
-		CandidateEvent both = Facts
-			.single(Facts.article(1).subtopics("economy.markets", "politics.executive").importance(4.0));
-
-		assertThat(CandidateRank.score(both, interests).orElseThrow()).isCloseTo(5.0, within(1e-9));
 	}
 
 	private static List<Long> ids(List<CandidateEvent> events) {
@@ -192,7 +180,7 @@ class SubscriptionFilterTests {
 		CandidateEvent untreed = Facts.event(12, Facts.article(3));
 
 		assertThat(ids(SubscriptionFilter.select(List.of(onlyExcluded, alsoOther, untreed), filter,
-				InterestWeights.NEUTRAL_ALL)))
+				CandidateInterests.NEUTRAL)))
 			.containsExactlyInAnyOrder(11L, 12L);
 	}
 

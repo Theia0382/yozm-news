@@ -466,7 +466,7 @@ class CandidateSelectionTests {
 		AtomicInteger skewed = new AtomicInteger(1);
 		CandidateSelection once = new CandidateSelection(this.interests, this.evaluations,
 				LineageActiveEvaluations.of(this.evaluations, skewing(skewed, elsewhere)), this.tagSets, this.articles, this.events,
-				this.storylines, this.interestMaterials, this.feedback, InstantSource.system());
+				this.storylines, new CurrentInterests(this.interestMaterials), this.feedback, InstantSource.system());
 
 		assertThat(events(once.select(new UserId(this.user), DAY, ROOMY)))
 			.containsExactly(this.e1 + ":SUBSCRIBED", event(this.a5) + ":SUBSCRIBED");
@@ -475,7 +475,7 @@ class CandidateSelectionTests {
 		AtomicInteger always = new AtomicInteger(Integer.MAX_VALUE);
 		CandidateSelection never = new CandidateSelection(this.interests, this.evaluations,
 				LineageActiveEvaluations.of(this.evaluations, skewing(always, elsewhere)), this.tagSets, this.articles, this.events,
-				this.storylines, this.interestMaterials, this.feedback, InstantSource.system());
+				this.storylines, new CurrentInterests(this.interestMaterials), this.feedback, InstantSource.system());
 		assertThatIllegalStateException().isThrownBy(() -> never.select(new UserId(this.user), DAY, ROOMY))
 			.withMessageContaining("2 번 어긋났다");
 	}
@@ -778,11 +778,22 @@ class CandidateSelectionTests {
 			.containsExactly(this.e1 + ":SUBSCRIBED");
 	}
 
+	@Test
+	void aCallBeforeTheInterestWindowStartsReadsAnEmptyWindow() {
+		// 창 시작은 기간 끝 11-06 0시 − 120일 = 07-09 0시다. 지금이 그 앞(07-01)이면 재료 범위 끝을 창 시작으로 두어 빈 범위를 읽고(거꾸로 된
+		// 범위로 묻지 않는다), 기간 끝 뒤 좋아요도 읽지 않아 중립 순서다
+		event(eventArticle("의회 넷이", "politics.legislature", 3.6, "2026-11-05T06:00:00Z", 1));
+		likedLegislatureShown(7, "2026-11-06T12:00:00Z");
+
+		assertThat(events(selectionAt("2026-07-01T00:00:00Z").select(new UserId(this.user), DAY, ONE_CANDIDATE)))
+			.containsExactly(this.e1 + ":SUBSCRIBED");
+	}
+
 	/** 시계를 고정한 후보 선별 */
 	private CandidateSelection selectionAt(String now) {
 		return new CandidateSelection(this.interests, this.evaluations,
 				LineageActiveEvaluations.of(this.evaluations, this.lineage), this.tagSets, this.articles, this.events,
-				this.storylines, this.interestMaterials, this.feedback,
+				this.storylines, new CurrentInterests(this.interestMaterials), this.feedback,
 				InstantSource.fixed(Instant.parse(now)));
 	}
 
@@ -882,7 +893,7 @@ class CandidateSelectionTests {
 				this.storylineSubscriptions, this.storylines, this.events, this.userStorylines);
 		return new CandidateSelection(this.interests, this.evaluations,
 				LineageActiveEvaluations.of(this.evaluations, this.lineage), this.tagSets, this.articles, this.events,
-				this.storylines, materials, this.feedback, InstantSource.system());
+				this.storylines, new CurrentInterests(materials), this.feedback, InstantSource.system());
 	}
 
 	/**
