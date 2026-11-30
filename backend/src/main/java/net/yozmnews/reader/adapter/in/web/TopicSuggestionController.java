@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 독자 화면의 구독 제안 — 세션 사용자에게 지금 제안할 주제 중분류의 이름 · 대분류 이름. docs/specs/reader.md §3 · reader-R12
  * <p>
- * {@code digest} 의 {@link TopicSuggestions} 와 {@code tag} 의 이름 조회만 부르고 응답 모양을 정한다 — 제안의 판단은 {@code digest} 의
+ * {@code user} 의 {@link TopicSuggestions} 와 {@code tag} 의 이름 조회만 부르고 응답 모양을 정한다 — 제안의 판단은 {@code user} 의
  * 것이다. 수락은 {@code user} 의 태그 선호 저장, 거절은 {@code user} 의 거절 처리기가 받는다. 세션이 필요하고 키 관문 뒤다(키 없이 여는
  * 표시 · 요청 방어 표시가 없다).
  */

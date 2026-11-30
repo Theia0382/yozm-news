@@ -21,7 +21,7 @@ import net.yozmnews.user.domain.preference.TopicSubscriptionCause;
 import net.yozmnews.user.domain.preference.TopicSubscriptionChange;
 
 /**
- * 읽은 이력 행에서 관심도 산식의 입력을 고르는 정본 — docs/specs/digest.md §5
+ * 읽은 이력 행에서 관심도 산식의 입력을 고르는 정본 — docs/specs/user.md §5
  * <ul>
  * <li>노출 사건은 주제 쪽과 스토리라인 쪽으로 나뉜다 — 주제 쪽은 주제(활성 중분류)를 셀 수 있고 반복이 아닌 사건({@link StorylineRepeats}),
  * 스토리라인 쪽은 꼭대기가 있는 사건(꼭대기마다 몫 배수 1/k). 꼭대기가 없는 사건은 주제 쪽에만, 처음 본 스토리라인의 사건은 양쪽에, 반복인 사건은

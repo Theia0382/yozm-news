@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * 구독 제안 판정 — 정본 — docs/specs/digest.md §5 · digest-R41
+ * 구독 제안 판정 — 정본 — docs/specs/user.md §5 · user-R154
  * <p>
  * 지금의 관심이 있는 중분류 t 가운데 다음을 모두 지나는 것을 제안한다.
  * <ul>

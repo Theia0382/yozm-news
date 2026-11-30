@@ -15,7 +15,7 @@ import net.yozmnews.storyline.StorylineId;
  * 낸다. 관심의 키는 사용자 스토리라인 묶음({@link UserStorylines})이고, 한 묶음의 꼭대기는 모두 그 묶음의 값을 받는다. 묶음 여럿에 든 꼭대기(갈라지기
  * 전 꼭대기)는 그 묶음들의 값을 모두 받는다 — 관심 · 가중치는 평균, 거름은 모두 거름 기준 이하일 때, 관심 스토리라인 · 남길 스토리라인은 하나라도 기준 이상일
  * 때다. 맵에 없는 꼭대기는 0(신호 없음)이다. 가중치 변환과 거른 꼭대기 · 관심 스토리라인 · 남길 스토리라인의 판정이 여기 한 곳에 있다.
- * docs/specs/digest.md §5
+ * docs/specs/user.md §5
  */
 public final class StorylineLevels {
 

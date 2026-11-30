@@ -9,7 +9,7 @@ import net.yozmnews.user.CandidateInterests;
 
 /**
  * 기준 시각 하나의 두 관심과 추적 중인 꼭대기로 낸 {@link CandidateInterests} — 판정은 {@link InterestWeights} · {@link InterestLevels} ·
- * {@link StorylineLevels} 의 정본에 맡긴다. docs/specs/digest.md §5
+ * {@link StorylineLevels} 의 정본에 맡긴다. docs/specs/user.md §5
  */
 public final class CandidateInterestLevels implements CandidateInterests {
 

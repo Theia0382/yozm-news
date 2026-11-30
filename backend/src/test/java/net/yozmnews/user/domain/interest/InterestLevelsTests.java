@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 관심 x 와 가중치 변환 · 관심 있음 — 기대값은 손으로 적은 리터럴이다(β 0.5 · θ 0.2).
  * <p>
- * 지키는 규칙: digest-R19(큰 슬롯 사건의 주제 거름) · digest-R23 · digest-R36
+ * 지키는 규칙: digest-R19(큰 슬롯 사건의 주제 거름) · user-R147 · user-R152
  */
 class InterestLevelsTests {
 

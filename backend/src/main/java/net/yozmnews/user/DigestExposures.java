@@ -7,7 +7,7 @@ import net.yozmnews.platform.UserId;
 
 /**
  * 노출 — 이 모듈이 선언하고 {@code digest} 가 구현하는 공급 인터페이스다. 관심도가 노출을 읽을 때 부른다. 노출의 정의는 이 계약이고, 기록은
- * {@code digest} 의 섹션 사건이다. docs/specs/user.md §3 · digest-R154 · digest-R155
+ * {@code digest} 의 섹션 사건이다. docs/specs/user.md §3 · user-R167 · user-R168
  * <p>
  * 계약:
  * <ul>

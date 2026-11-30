@@ -39,4 +39,4 @@
 
 ## 후속 기록
 
-- 2026-11-22: 순위에 곱하고 거르는 스토리라인 관심의 값 — 사용자 스토리라인의 값을 그 꼭대기마다 펼친 것이다. 규칙은 그대로다([ADR-0283](0283-storyline-interest-is-keyed-by-user-storyline-and-its-value-is-spread-to-each-top-for-selection.md)), 지금 상태는 [digest Spec "관심도"](../specs/digest.md#관심도) digest-R49 · R51
+- 2026-11-22: 순위에 곱하고 거르는 스토리라인 관심의 값 — 사용자 스토리라인의 값을 그 꼭대기마다 펼친 것이다. 규칙은 그대로다([ADR-0283](0283-storyline-interest-is-keyed-by-user-storyline-and-its-value-is-spread-to-each-top-for-selection.md)), 지금 상태는 [user Spec "관심도"](../specs/user.md#관심도) digest-R49 · R51

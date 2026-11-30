@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
  * 기사 묶음의 값 — 주제 · 지역은 평가 있는 기사 절반 이상에 붙은 키, 중요도는 최대, {@code low_confidence} 는 모두일 때. 사건의 값은 사건의 소속
  * 기사를 한 묶음으로 센 이 값이다.
  * <p>
- * 지키는 규칙: digest-R44
+ * 지키는 규칙: tag-R199
  */
 class ArticleGroupFactsTests {
 

@@ -9,7 +9,7 @@ import net.yozmnews.user.DigestExposures;
 
 /**
  * 노출 기록 읽기 — {@code user} 가 선언한 {@link DigestExposures} 의 계약(노출의 정의 · 몫 · 행 순서)을 섹션 사건 행으로 답한다.
- * docs/specs/digest.md §4 · digest-R24
+ * docs/specs/digest.md §4 · user-R148
  */
 public interface ExposureRepository {
 

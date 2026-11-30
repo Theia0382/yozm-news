@@ -15,7 +15,7 @@ import net.yozmnews.user.StorylineSubscriptionChange;
 import net.yozmnews.user.domain.preference.TopicSubscriptionChange;
 
 /**
- * 범위 하나에서 읽은 관심도 재료 — 기준 시각마다 {@link InterestWindow} 가 창으로 잘라 쓴다. 기간 판단은 없다. docs/specs/digest.md §5 · digest-R25
+ * 범위 하나에서 읽은 관심도 재료 — 기준 시각마다 {@link InterestWindow} 가 창으로 잘라 쓴다. 기간 판단은 없다. docs/specs/user.md §5 · user-R149
  *
  * @param tagSet 키를 푼 활성 태그 체계 버전
  * @param exposures 노출 행 — 사건을 지금 사건으로 푼 것(지운 사건의 행은 없다), 끝낸 시각 · 다이제스트 · 사건 순

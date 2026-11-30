@@ -15,7 +15,7 @@ import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.user.DigestExposure;
 
 /**
- * 다시 본 스토리라인(반복) 판정 — 정본 — docs/specs/digest.md §5
+ * 다시 본 스토리라인(반복) 판정 — 정본 — docs/specs/user.md §5
  * <p>
  * 반복을 가르는 스토리라인 키는 꼭대기의 사용자 스토리라인 묶음이고, 묶음이 없는 꼭대기는 그 꼭대기가 키다({@link StorylineKey}) — 이어진
  * 앞 스토리라인을 본 사용자에게 뒤 스토리라인의 첫 사건은 다시 본 스토리라인이다.

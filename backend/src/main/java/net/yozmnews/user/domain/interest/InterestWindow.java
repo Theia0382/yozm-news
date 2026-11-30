@@ -17,7 +17,7 @@ import net.yozmnews.user.domain.preference.TopicSubscriptionChange;
 
 /**
  * 기준 시각 하나의 관심 — 재료({@link InterestRecord})에서 창 [{@link #start}(기준 시각), 창 끝) 안의 행만 골라 산식에 넘긴다. 정본 —
- * docs/specs/digest.md §5 · digest-R25 · digest-R35
+ * docs/specs/user.md §5 · user-R149 · user-R151
  * <ul>
  * <li>노출은 지금 사건마다 한 번 — 창 안에서 가장 늦은 다이제스트((끝낸 시각, 다이제스트 ID) 가 가장 큰 것)의 끝낸 시각과 몫. 몫은 그
  * 다이제스트에서 그 사건으로 풀린 행들의 몫 합이고 1 을 넘으면 1 이다 — 한 항목의 사건들이 합쳐지면 그 항목 무게가 남는 사건에 모이고, 서로 다른

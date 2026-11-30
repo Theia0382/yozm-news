@@ -9,7 +9,7 @@
 
 - 관심 x 는 주제 중분류마다 (반응 + 구독 신호) ÷ (노출 + 가상 노출 3)이고 반감기 30일로 감쇠한다. 노출 시각은 다이제스트를 끝낸 시각이라 판정하는 시각보다 늘 앞서고, 노출과 반응이 같은 무게를 받는다.
 - 구독하지 않은 중분류의 노출은 두 길에서 생긴다 — 큰 슬롯 기사, 그리고 구독한 중분류와 함께 붙은 구독 후보. 산식은 한 기사의 반응을 붙은 중분류마다 나누지 않고 더한다.
-> 부분 대체(스토리라인 구독의 주제 몫) — [ADR-0277](0277-storyline-interest-is-counted-per-containment-tree-top-with-the-topic-formula-and-reactions-to-a-flow-seen-within-seven-days-go-to-the-storyline-only.md). 지금 상태: [digest Spec "관심도"](../specs/digest.md#관심도) digest-R25
+> 부분 대체(스토리라인 구독의 주제 몫) — [ADR-0277](0277-storyline-interest-is-counted-per-containment-tree-top-with-the-topic-formula-and-reactions-to-a-flow-seen-within-seven-days-go-to-the-storyline-only.md). 지금 상태: [user Spec "관심도"](../specs/user.md#관심도) digest-R25
 - 구독 신호는 그 주제의 직접 구독 · 해제(원인이 사용자인 행)와 스토리라인 구독의 주제 몫이다.
 - "관심 있음" θ 0.2 는 관심사 히스토리의 새로 생긴 관심 · 사라진 관심과 화면에 드러낼 주제를 정한다. 이 값이면 큰 슬롯 기사 좋아요 하나(약 12.5일 안 0.2 이상) · 스토리라인 구독 하나(약 22일 안)로 넘는다.
 - 감쇠 없는 계산에서 노출 둘 · 좋아요 둘은 2 ÷ 5 = 0.4 이지만, 판정 시각이 노출보다 늦어 실제로는 0.4 에 닿지 않는다(1일 뒤 약 0.394).
@@ -20,7 +20,7 @@
 - **관심 x 는 부르는 시각을 기준 시각이자 창 끝으로 둔 값이다.** 산식 · 창은 관심도와 같다.
 - **기준은 "관심 있음" θ 와 따로 둔 상수 하나이고, 처음 값은 0.35 다(측정 전 목표).** 반대 반응 없이 좋아요 둘이 약 9일 안에 쌓이면 넘고, 좋아요 하나 · 스토리라인 구독 하나 · 노출 셋에 좋아요 둘로는 경과와 무관하게 넘지 않는다.
 - **순서는 관심 내림차순, 같으면 태그 체계 순이다.**
-- **판정의 정본은 `digest` 의 `domain` 한 곳이다.** 지금 상태는 [digest Spec "구독 제안"](../specs/digest.md#구독-제안) digest-R41 이다.
+- **판정의 정본은 `digest` 의 `domain` 한 곳이다.** 지금 상태는 [user Spec "구독 제안"](../specs/user.md#구독-제안) digest-R41 이다.
 
 ## 결과
 

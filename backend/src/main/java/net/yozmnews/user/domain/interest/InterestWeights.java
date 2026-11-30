@@ -8,7 +8,7 @@ import net.yozmnews.storyline.StorylineId;
 
 /**
  * 후보 사건의 관심도 가중치 — 주제 가중치와 스토리라인(꼭대기) 가중치의 곱. 사건 점수 · 선정 이유 {@code INTEREST} 가 쓴다.
- * docs/specs/digest.md §5
+ * docs/specs/user.md §5
  *
  * @param topics 주제 중분류마다 가중치
  * @param storylines 꼭대기마다 가중치

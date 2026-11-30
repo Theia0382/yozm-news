@@ -38,4 +38,4 @@
 
 ## 후속 기록
 
-- 2026-11-22: 관심 흐름의 재료 — 추적 중인 사용자 스토리라인의 모든 꼭대기라, 추적한 흐름이 이어진 뒤 흐름의 사건도 이 길로 든다. 규칙은 그대로다([ADR-0283](0283-storyline-interest-is-keyed-by-user-storyline-and-its-value-is-spread-to-each-top-for-selection.md)), 지금 상태는 [digest Spec "관심도"](../specs/digest.md#관심도) digest-R51 · R52
+- 2026-11-22: 관심 흐름의 재료 — 추적 중인 사용자 스토리라인의 모든 꼭대기라, 추적한 흐름이 이어진 뒤 흐름의 사건도 이 길로 든다. 규칙은 그대로다([ADR-0283](0283-storyline-interest-is-keyed-by-user-storyline-and-its-value-is-spread-to-each-top-for-selection.md)), 지금 상태는 [user Spec "관심도"](../specs/user.md#관심도) digest-R51 · R52

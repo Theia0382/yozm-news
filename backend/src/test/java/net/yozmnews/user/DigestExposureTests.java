@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 노출 행의 몫 — 0 보다 크고 1 이하. 노출 행 · 창의 노출 · 노출 사건이 함께 쓰는 정본 {@link DigestExposure#requireShare}.
  * <p>
- * 지키는 규칙: digest-R155
+ * 지키는 규칙: user-R168
  */
 class DigestExposureTests {
 

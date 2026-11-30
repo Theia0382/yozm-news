@@ -20,7 +20,7 @@
 
 ## 결과
 
-> 부분 대체(마지막 문장) — [ADR-0277](0277-storyline-interest-is-counted-per-containment-tree-top-with-the-topic-formula-and-reactions-to-a-flow-seen-within-seven-days-go-to-the-storyline-only.md). 지금 상태: [digest Spec "관심도"](../specs/digest.md#관심도) digest-R25
+> 부분 대체(마지막 문장) — [ADR-0277](0277-storyline-interest-is-counted-per-containment-tree-top-with-the-topic-formula-and-reactions-to-a-flow-seen-within-seven-days-go-to-the-storyline-only.md). 지금 상태: [user Spec "관심도"](../specs/user.md#관심도) digest-R25
 - 지난 기간 값은 그 뒤의 행동으로 바뀌지 않는다. 다만 운영자가 기사를 지우거나(인용 · 좋아요 이력이 함께 지워진다) 산식 · 상수를 바꾸면 지난 기간도 바뀐다([ADR-0215](0215-interests-are-not-stored-entities-and-are-computed-from-signal-history-at-query-time.md) 결과와 같다). 스토리라인 구독의 주제 몫은 지금 그 스토리라인의 구성으로 센다([ADR-0214](0214-a-storyline-subscription-enters-topic-interest-by-the-topic-shares-of-its-event-representatives.md)).
 - "범위 안 기사마다 가장 늦은 노출" 고르기가 저장소 질의에서 `domain` 의 창 고르기로 옮겨 한 곳에 있다 — 노출 저장소는 (기사, 끝낸 시각) 행을 낸다.
 - 가장 긴 선택지(36개월)는 읽는 범위가 약 1,215일이고 기준 시각마다 재료 전체를 다시 훑는다. 읽기 비용 · 지연은 재지 않았다.

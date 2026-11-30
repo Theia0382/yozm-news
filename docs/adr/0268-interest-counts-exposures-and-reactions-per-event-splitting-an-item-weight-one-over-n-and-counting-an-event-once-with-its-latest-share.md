@@ -15,12 +15,12 @@
 
 ## 결정
 
-> 부분 대체(주제 관심에 드는 사건) — [ADR-0277](0277-storyline-interest-is-counted-per-containment-tree-top-with-the-topic-formula-and-reactions-to-a-flow-seen-within-seven-days-go-to-the-storyline-only.md). 지금 상태: [digest Spec "관심도"](../specs/digest.md#관심도) digest-R23 · R50
+> 부분 대체(주제 관심에 드는 사건) — [ADR-0277](0277-storyline-interest-is-counted-per-containment-tree-top-with-the-topic-formula-and-reactions-to-a-flow-seen-within-seven-days-go-to-the-storyline-only.md). 지금 상태: [user Spec "관심도"](../specs/user.md#관심도) digest-R23 · R50
 - **노출 · 반응의 단위는 사건이고, 주제는 사건의 주제다.** 노출은 그 사용자의 `READY` 다이제스트(같은 날짜의 덮인 다이제스트 포함) 가운데 끝낸 시각이 범위 안인 것의 섹션 사건 행이다.
 - **섹션 사건 행마다 몫은 1 ÷ 그 항목의 사건 행 수다.** 항목 하나의 무게 1 을 그 사건들에 나눈다. 사건 행 수는 생성 때 항목에 든 수라 그 뒤 지운 사건도 센다 — 화면에 보인 구성이다.
 - **노출 행의 사건은 지금 사건으로 푼다** — 합쳐진 사건은 남는 사건으로, 지운 사건의 행은 버린다.
 - **같은 사건은 창 안에서 한 번 센다.** 노출 시각은 가장 늦은 다이제스트((끝낸 시각, 다이제스트 ID)가 가장 큰 것)의 끝낸 시각이고, 몫은 그 다이제스트에서 그 사건으로 풀린 행들의 몫 합이며 1 을 넘으면 1 이다 — 한 항목의 사건들이 합쳐지면 그 항목의 무게가 남는 사건에 모이고, 서로 다른 항목에서 한 사건으로 풀리면 사건마다 한 번으로 자른다.
-> 부분 대체 — 둘째 문장의 노출 E · 반응 F 에 드는 사건은 [ADR-0277](0277-storyline-interest-is-counted-per-containment-tree-top-with-the-topic-formula-and-reactions-to-a-flow-seen-within-seven-days-go-to-the-storyline-only.md), 둘째 문장의 스토리라인 관심의 노출 E 는 [ADR-0298](0298-storyline-interest-drops-silent-exposures-before-the-latest-reacted-exposure-per-flow-and-topics-and-tracking-are-left-out.md). 지금 상태: [digest Spec "관심도"](../specs/digest.md#관심도) digest-R23 · R49 · R50
+> 부분 대체 — 둘째 문장의 노출 E · 반응 F 에 드는 사건은 [ADR-0277](0277-storyline-interest-is-counted-per-containment-tree-top-with-the-topic-formula-and-reactions-to-a-flow-seen-within-seven-days-go-to-the-storyline-only.md), 둘째 문장의 스토리라인 관심의 노출 E 는 [ADR-0298](0298-storyline-interest-drops-silent-exposures-before-the-latest-reacted-exposure-per-flow-and-topics-and-tracking-are-left-out.md). 지금 상태: [user Spec "관심도"](../specs/user.md#관심도) digest-R23 · R49 · R50
 - **반응은 그 사건의 창 안 이력 가운데 지금 사건으로 묶은 행의 기록 순 마지막 값이고, 노출과 같은 시각 · 몫으로 무게를 매긴다.** 산식의 노출 E 는 사건의 w(노출 시각) × 몫 합, 반응 F 는 같은 사건의 w(노출 시각) × 몫 × (좋아요 +1 · 싫어요 −1 · 없음 0) 합이다.
 - 산식의 꼴 · 상수 · 기준 시각과 읽는 범위, 덮인 다이제스트를 노출로 세는 것은 그대로다.
 

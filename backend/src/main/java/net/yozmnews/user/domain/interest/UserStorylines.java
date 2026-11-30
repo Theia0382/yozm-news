@@ -10,7 +10,7 @@ import net.yozmnews.storyline.StorylineId;
 
 /**
  * 사용자 스토리라인 묶음 — 스토리라인 관심의 키. 꼭대기마다 그것을 추적 대상으로 가진 사용자 스토리라인(묶음 번호)들과 추적 중인 묶음.
- * docs/specs/digest.md §5 · digest-R49
+ * docs/specs/user.md §5 · user-R157
  * <p>
  * 묶음은 {@code user} 가 낸다 — 사용자 스토리라인은 헤드마다 하나라, 갈라지기 전 꼭대기는 그 뒤 갈래의 묶음 여럿에 함께 든다. 묶음 번호는 이 값
  * 안에서만 뜻이 있다. 묶음이 없는 꼭대기는 스토리라인 관심의 키가 없다(중립).

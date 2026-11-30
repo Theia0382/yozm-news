@@ -5,7 +5,7 @@ import java.time.Period;
 
 /**
  * 관심도 산식과 그 쓰임(관심 있음 · 구독 제안)의 상수 — 정본. 모두 측정 전 목표다(docs/open-questions.md "운영하면서 결정" 24번) —
- * docs/specs/digest.md §5
+ * docs/specs/user.md §5
  */
 public final class InterestRules {
 

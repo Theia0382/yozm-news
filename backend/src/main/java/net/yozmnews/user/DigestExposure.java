@@ -8,7 +8,7 @@ import net.yozmnews.event.EventId;
 
 /**
  * 노출 행 하나 — 그 사용자의 다이제스트 하나의 항목 하나가 사건 하나를 보였다. 같은 사건이 여러 다이제스트 · 항목에 있으면 여러 행이다.
- * {@link DigestExposures} 가 낸다. docs/specs/user.md §3 · digest-R24
+ * {@link DigestExposures} 가 낸다. docs/specs/user.md §3 · user-R148
  *
  * @param digestId 그 다이제스트
  * @param digestDate 그 다이제스트의 날짜(사용자 시간대의 날 — {@code digests.digest_date}) — 스토리라인 반복 판정의 날짜

@@ -41,4 +41,4 @@
 
 ## 후속 기록
 
-- 2026-11-20: 결정 "순위는 사건 점수다"의 관심도 가중치(사건 주제 중분류 가중치의 평균)는 [ADR-0222](0222-interest-per-subtopic-is-smoothed-reactions-over-exposures-with-a-half-life-and-exposures-are-all-ready-citations.md) 결정 "여러 주제에 걸친 기사의 가중치는 그 기사 주제 중분류 가중치의 평균이다"의 단위를 사건으로 바꾼 것이다 — 0222 에 부분 대체 표시, 지금 상태는 [digest Spec "관심도"](../specs/digest.md#관심도) digest-R23
+- 2026-11-20: 결정 "순위는 사건 점수다"의 관심도 가중치(사건 주제 중분류 가중치의 평균)는 [ADR-0222](0222-interest-per-subtopic-is-smoothed-reactions-over-exposures-with-a-half-life-and-exposures-are-all-ready-citations.md) 결정 "여러 주제에 걸친 기사의 가중치는 그 기사 주제 중분류 가중치의 평균이다"의 단위를 사건으로 바꾼 것이다 — 0222 에 부분 대체 표시, 지금 상태는 [user Spec "관심도"](../specs/user.md#관심도) digest-R23

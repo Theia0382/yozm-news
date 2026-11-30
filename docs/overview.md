@@ -185,11 +185,11 @@ flowchart LR
 | [`article`](specs/article.md) | 수집한 항목이 같은 기사인지 판정해 기사를 한 건으로 저장하고, 어느 피드에서 언제 봤는지를 남긴다. 운영자가 소스 · 피드를 삭제하면 그것만 가진 기사를 삭제한다 |
 | [`tag`](specs/tag.md) | 기사에 붙일 태그 체계를 갖고, 사용자와 무관하게 기사마다 한 번 평가한 결과를 저장해 조회할 때 판정한다. 평가는 `evaluation` 의 태그 판정에 맡긴다. 사용자를 모른다 |
 | [`evaluation`](specs/evaluation.md) | 운영자 비용의 모델로 기사를 평가하는 관문이다. 판정마다 모델 요청을 조립해 부르고 결과를 대조해 판정 원본을 기록하며, 기사 임베딩도 이 관문을 거친다. 사용자 · 태그 체계 · 사건 · 스토리라인을 모른다 |
-| [`digest`](specs/digest.md) | 사용자마다 일정에 따라 다이제스트를 만들고 저장한다. 관심도를 반영해 후보 사건을 고르고 항목으로 묶어 사용자의 LLM 키로 생성한다. 다이제스트 조회 · 관심사 히스토리 · 구독 제안도 낸다 |
+| [`digest`](specs/digest.md) | 사용자마다 일정에 따라 다이제스트를 만들고 저장한다. `user` 의 관심을 받아 후보 사건을 고르고 항목으로 묶어 사용자의 LLM 키로 생성한다. 다이제스트 조회와 노출(섹션에 쓴 사건)도 낸다 |
 | [`llm`](specs/llm.md) | 사용자 LLM 키(BYOK)로 하는 모든 LLM 호출과 키 검증의 관문이다. 공급자와 그 라이브러리를 아는 코드는 이 모듈에만 있다 |
 | [`credential`](specs/credential.md) | 사용자 LLM 키를 암호화해 보관하고, 사용자가 키를 등록 · 다시 검증 · 삭제하게 한다. 저장한 키는 `llm` 이 물을 때만 복호화한다 |
 | [`account`](specs/account.md) | 계정과 그 인증을 맡는다. 계정을 만드는 길과 자체 로그인, 앱의 보안 구성, 요청 방어가 이 모듈에 있다 |
-| [`user`](specs/user.md) | 사용자 한 사람의 관심과 그 사람에게 보이는 기록을 맡는다. 관심 설정 · 화면 내 알림 · 사용자 스토리라인과 그 정리 · 스토리라인 구독이 이 모듈에 있다 |
+| [`user`](specs/user.md) | 사용자 한 사람의 관심과 그 사람에게 보이는 기록을 맡는다. 관심 설정 · 관심도와 관심사 히스토리 · 구독 제안 · 화면 내 알림 · 사용자 스토리라인과 그 정리 · 스토리라인 구독이 이 모듈에 있다 |
 | [`feedback`](specs/feedback.md) | 다이제스트 항목에 누르는 좋아요 / 싫어요를 받아, 그 항목에 누른 값과 그 항목의 사건마다의 값을 기록한다 |
 | [`admin`](specs/admin.md) | 운영자 화면이 부르는 HTTP API 를 낸다. 기능마다 그 지식을 가진 모듈의 공개 API 를 부르고 결과를 응답으로 옮긴다 |
 | [`platform`](specs/platform.md) | 여러 모듈에 걸친 공통 장치를 맡는다. 역할과 그 기동 검사, 이벤트 발행 재처리, 화면용 API 규약과 오류 응답 형식, 앱 시계가 그 예다. 다른 모듈의 타입에 의존하지 않는다 |
@@ -257,7 +257,7 @@ flowchart TB
 - 운영자가 소스 · 피드를 삭제하면 `article` 이 그 소스 · 피드만 가진 기사를 삭제하고 삭제한 기사 ID 를 `ArticlesRemoved` 로 알린다. 기사를 ID 로 가리키는 모듈은 그 이벤트를 받아 자기 행을 지운다([ADR-0060](adr/0060-article-deletion-announced-by-removed-article-ids-and-followed-by-referencing-modules.md)). 따르는 모듈은 [`tag`](specs/tag.md#들어오는-쪽) · [`evaluation`](specs/evaluation.md#들어오는-쪽) · [`event`](specs/event.md#들어오는-쪽) · [`digest`](specs/digest.md#들어오는-쪽) · [`user`](specs/user.md#들어오는-쪽)이고, 지우는 행은 각 Spec 의 들어오는 쪽에 있다
 - 기사를 빼 사건이 비면 `event` 가 그 사건을 지우고 지운 사건 ID 를 `EventsRemoved` 로 알린다. 사건을 ID 로 가리키는 [`feedback`](specs/feedback.md#들어오는-쪽)이 받아 자기 행을 지운다([ADR-0267](adr/0267-removed-events-are-announced-by-event-and-feedback-deletes-their-feedback-with-recording-and-removal-ordered-by-a-fence.md))
 - **(미설계)** 주인이 정해지지 않은 보존 정리가 셋 있다 — 판정 원본 지우기, RSS 요약문 지우기(운영 설정), 탈퇴한 사용자의 비식별화와 삭제. 기간은 [data-model.md 보존 정책](data-model.md#보존-정책)이 정하고, 이 작업들의 소속은 아직 설계되지 않았다
-- 모듈 사이 순환 의존은 Modulith 검증 테스트가 실패로 판정하고, 다른 모듈의 이벤트 타입을 받는 것도 의존으로 센다. 그래서 관심도는 노출 기록을 가진 `digest` 가 내주고, `storyline` 은 `digest` · `user` 를 모르며(구독은 `user` 가 스토리라인 ID 로 갖는다), `report` 는 다른 모듈을 읽고 실패만 `user` 가 선언한 이벤트로 알린다. 판정 공개 API 넷과 임베딩의 인자 · 반환 타입은 `evaluation` 이 소유한다 ([ADR-0025](adr/0025-long-term-personal-news-history-in-v1.md) · [ADR-0026](adr/0026-event-clustering-with-local-embeddings-and-jev.md) · [ADR-0101](adr/0101-shared-storylines-connect-events-and-the-personal-side-is-storyline-subscriptions-and-interests.md))
+- 모듈 사이 순환 의존은 Modulith 검증 테스트가 실패로 판정하고, 다른 모듈의 이벤트 타입을 받는 것도 의존으로 센다. 그래서 관심도는 `user` 가 계산하고 노출은 `user` 가 선언한 공급 인터페이스로 `digest` 가 내주고, `storyline` 은 `digest` · `user` 를 모르며(구독은 `user` 가 스토리라인 ID 로 갖는다), `report` 는 다른 모듈을 읽고 실패만 `user` 가 선언한 이벤트로 알린다. 판정 공개 API 넷과 임베딩의 인자 · 반환 타입은 `evaluation` 이 소유한다 ([ADR-0025](adr/0025-long-term-personal-news-history-in-v1.md) · [ADR-0026](adr/0026-event-clustering-with-local-embeddings-and-jev.md) · [ADR-0101](adr/0101-shared-storylines-connect-events-and-the-personal-side-is-storyline-subscriptions-and-interests.md))
 
 코드가 있는 모듈의 공개 인터페이스 · 작업은 그 모듈 Spec 에 있다.
 
@@ -321,8 +321,8 @@ flowchart TB
 | 꼭대기 | `top` | 포함 나무에서 상위가 없는 스토리라인. 사건의 꼭대기는 그 사건이 직접 든 합쳐지지 않은 스토리라인에서 포함의 상위를 끝까지 따른 뿌리이고, 상위가 없으면 그 스토리라인이다([storyline Spec](specs/storyline.md#공개-조회) storyline-R98). 정본 타입은 `StorylineTops` 다 |
 | 사용자 스토리라인 | `UserStoryline` | 사용자가 관심 신호(좋아요 · 싫어요 · 스토리라인 구독)를 준 스토리라인. 신호를 받은 꼭대기에서 이어짐을 앞에서 뒤로 따라 닿는 헤드마다 하나이고, 추적 씨앗과 추적 대상인 묶음을 갖는다. 공용 스토리라인과 다른 개체이고 `user` 가 갖는다. 공용 스토리라인의 개발 이름은 `Storyline` 이다([ADR-0326](adr/0326-development-names-call-a-shared-storyline-storyline-a-user-storyline-user-storyline-and-a-judgement-candidate-of-unknown-kind-candidate.md) · [ADR-0281](adr/0281-a-user-storyline-is-a-flow-that-received-interest-signals-and-tracks-the-tops-reached-forward-along-follows-from-its-seeds-as-one-group.md)) |
 | 헤드 | `head` | 사용자 스토리라인의 끝. 추적 대상 꼭대기 가운데 뒤 스토리라인(이어짐)이 없는 꼭대기다. 사용자 스토리라인마다 하나이고 서로 겹치지 않아, 다른 모듈은 사용자 스토리라인을 헤드로 가리킨다. 갈라지기 전 꼭대기는 헤드가 다른 사용자 스토리라인 여럿에 든다 |
-| 묶음 | `group` | 사용자 스토리라인 하나의 꼭대기 집합. 헤드마다 하나이고, 스토리라인 관심의 키다. 갈라지기 전 꼭대기는 묶음 여럿에 들고, 묶음이 없는 꼭대기는 스토리라인 관심이 없다([digest Spec](specs/digest.md#관심도) digest-R49). 정본 타입은 `UserStorylineGroups` 다 |
-| 공급 인터페이스 | `StoredKeySource` · `DigestItems` · `TopicInterestNow` · `InterestSignalWindow` · `StorylineStandingNow` · `ReceivedStorylineTops` | 한 모듈이 다른 모듈에서 값을 받으려고 선언하고 그 다른 모듈이 구현하는 공개 인터페이스. 받는 쪽 모듈의 최상위 패키지에 있어, 선언한 모듈은 구현한 모듈을 모른다. 외부 의존을 가리는 포트가 아니다 |
+| 묶음 | `group` | 사용자 스토리라인 하나의 꼭대기 집합. 헤드마다 하나이고, 스토리라인 관심의 키다. 갈라지기 전 꼭대기는 묶음 여럿에 들고, 묶음이 없는 꼭대기는 스토리라인 관심이 없다([user Spec](specs/user.md#관심도) user-R157). 정본 타입은 `UserStorylineGroups` 다 |
+| 공급 인터페이스 | `StoredKeySource` · `DigestItems` · `DigestExposures` · `ReceivedStorylineTops` | 한 모듈이 다른 모듈에서 값을 받으려고 선언하고 그 다른 모듈이 구현하는 공개 인터페이스. 받는 쪽 모듈의 최상위 패키지에 있어, 선언한 모듈은 구현한 모듈을 모른다. 외부 의존을 가리는 포트가 아니다 |
 | 판별자 | `result` · `reading` · `use` · `kind` | 평평한 응답이나 행에서 그 값의 종류를 가리는 칸. 종류마다 쓰이는 속성이 정해져 있다. 판정 결과 응답의 판별자는 `result` 다(§6 "오류 응답 형식", [ADR-0044](adr/0044-screen-api-results-as-flat-discriminated-200-and-rfc9457-problems.md)) |
 | 다이제스트(Digest) | `Digest` | 한 사용자의 한 기간(기본: 하루)에 대해 LLM 이 여러 기사를 종합해 만든 결과물 |
 | 관심사 | — | 한 사용자의 관심과 그 변화. 관심도 · 관심사 히스토리로 나타낸다. 스토리라인 구독과 다른 개념이다 |
@@ -334,6 +334,7 @@ flowchart TB
 |---|---|
 | 소스 · 피드 · 수집 프로필 · 프리셋 · 운영자 프로필 | [source Spec §2](specs/source.md#2-용어) |
 | 태그 체계 · 태그 종류 · 태그 기준 · 주제 · 공유 평가 | [tag Spec §2](specs/tag.md#2-용어) |
-| 후보 · 항목 · 구독 제안 · 받은 소식 · 주요 뉴스 · 관심도 · 선정 이유 · 관심사 히스토리 | [digest Spec §2](specs/digest.md#2-용어) |
+| 후보 · 항목 · 받은 소식 · 주요 뉴스 · 선정 이유 | [digest Spec §2](specs/digest.md#2-용어) |
+| 관심도 · 관심사 히스토리 · 구독 제안 | [user Spec §2](specs/user.md#2-용어) |
 | 큰 판정 | [storyline Spec §2](specs/storyline.md#2-용어) |
 | 정리 · 스토리라인 구독 | [user Spec §2](specs/user.md#2-용어) |

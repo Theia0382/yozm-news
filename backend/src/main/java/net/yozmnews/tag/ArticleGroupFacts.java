@@ -9,7 +9,7 @@ import net.yozmnews.tag.domain.result.GroupShares;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 기사 묶음 하나의 값 — 묶음의 평가 있는 기사 전부로 센다. 사용자와 무관하고 저장하지 않는다 — 정본 · docs/specs/tag.md §5 · digest-R44.
+ * 기사 묶음 하나의 값 — 묶음의 평가 있는 기사 전부로 센다. 사용자와 무관하고 저장하지 않는다 — 정본 · docs/specs/tag.md §5 · tag-R199.
  * <p>
  * 주제 중분류 · 지역은 {@link GroupShares} 의 몫 규칙, 중요도는 기사 중요도의 최대, {@code low_confidence} 는 기사가 모두
  * {@link TopicStatus#LOW_CONFIDENCE} 인가다. 키는 모두 활성 태그 체계 버전의 키다. 사건의 값은 사건의 소속 기사를 한 묶음으로 센 이 값이다.

@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * 사건 하나의 공유 값 — 사건의 평가 있는 소속 기사를 한 묶음으로 센 {@code tag} 의 {@link ArticleGroupFacts} 에 사건을 붙인 것이다. 사용자와
- * 무관하고 저장하지 않는다. 규칙(몫 · 최대 · {@code low_confidence})의 정본은 {@code tag} 다 — docs/specs/tag.md §5 · digest-R44.
+ * 무관하고 저장하지 않는다. 규칙(몫 · 최대 · {@code low_confidence})의 정본은 {@code tag} 다 — docs/specs/tag.md §5 · tag-R199.
  *
  * @param id 사건
  * @param subtopics 사건의 주제 중분류 — 비어 있을 수 있다

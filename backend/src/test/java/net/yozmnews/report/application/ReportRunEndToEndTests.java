@@ -56,7 +56,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * 생성 작업을 실제 모듈로 끝까지 — 예약한 리포트 하나를 생성 작업({@link ReportRun})이 실제 재료 조립으로 모아 생성하고, 시작할 때 행에 남긴
- * 스냅숏 · 직전 리포트와 생성기가 받은 사용자 구획을 본다. {@code user} 의 관심 설정 · 추적한 사용자 스토리라인 · 정리, {@code digest} 의 관심사 히스토리,
+ * 스냅숏 · 직전 리포트와 생성기가 받은 사용자 구획을 본다. {@code user} 의 관심 설정 · 추적한 사용자 스토리라인 · 정리 · 관심사 히스토리,
  * {@code tag} 의 태그 체계, {@code storyline} · {@code event} · {@code article} 의 조회 모두 실제 빈이고 행은 시험이 SQL 로 넣는다.
  * 생성기는 받은 요청을 기록하는 로컬 대체물이다. 기대값은 손으로 쓴 리터럴이다.
  * <p>

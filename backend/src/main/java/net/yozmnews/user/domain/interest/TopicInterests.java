@@ -6,7 +6,7 @@ import java.util.Set;
 
 /**
  * 한 사용자의 주제 중분류마다 관심도 가중치 — {@link InterestFormula} 가 낸다. 맵에 없는 중분류는 중립({@link InterestRules#NEUTRAL})이다.
- * docs/specs/digest.md §5
+ * docs/specs/user.md §5
  */
 public final class TopicInterests {
 

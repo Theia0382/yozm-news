@@ -12,7 +12,7 @@ import net.yozmnews.tag.TagKind;
 import net.yozmnews.tag.TagProbability;
 
 /**
- * 기사 평가의 키를 활성 버전의 키로 푸는 정본 — 공개 조회 {@link net.yozmnews.tag.ActiveEvaluations} 가 쓴다. docs/specs/tag.md §5 · digest-R109
+ * 기사 평가의 키를 활성 버전의 키로 푸는 정본 — 공개 조회 {@link net.yozmnews.tag.ActiveEvaluations} 가 쓴다. docs/specs/tag.md §5 · tag-R200
  */
 public final class ActiveKeys {
 

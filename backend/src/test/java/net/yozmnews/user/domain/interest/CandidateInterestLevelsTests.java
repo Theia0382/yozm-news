@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
  * 후보 선별이 받는 관심 — 기준 시각 하나의 두 관심과 추적 중인 꼭대기로 낸 판정 넷. 관심은 리터럴로 주고, 기대값은 손으로 셈한 리터럴이다(주제 ·
  * 스토리라인 모두 β 0.5 — 가중치 g = 1 + 0.5 × x).
  * <p>
- * 지키는 규칙: digest-R18 · digest-R51
+ * 지키는 규칙: digest-R18 · user-R159
  */
 class CandidateInterestLevelsTests {
 

@@ -29,8 +29,8 @@ import org.springframework.stereotype.Service;
 /**
  * 구독 제안 — {@link TopicSuggestions} 와 {@link CurrentTopicInterest} 의 구현. 지금의 관심은 둘 다
  * {@link CurrentInterests} 가 내고, 제안 판정은 {@link TopicSuggestionRule} 이 한다. 구독한 중분류는 {@code user} 의
- * {@link DigestInterestsDirectory}, 거절은 {@link TopicSuggestionDeclines} 로 읽는다. docs/specs/digest.md §4 · digest-R41 ·
- * digest-R42
+ * {@link DigestInterestsDirectory}, 거절은 {@link TopicSuggestionDeclines} 로 읽는다. docs/specs/user.md §4 · user-R154 ·
+ * user-R155
  * <p>
  * 트랜잭션 없이 조회를 차례로 부른다. 제안 조회는 관심 설정의 키 버전 · 거절을 푼 버전 · 관심도 재료의 키 버전이 다르면(조회 사이의 활성 전환)
  * 처음부터 다시 하고 {@link ActiveEvaluations#ATTEMPTS} 번 모두 어긋나면 {@link IllegalStateException} 이다. 역할 애너테이션이 없다(두

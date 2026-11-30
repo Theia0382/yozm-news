@@ -13,10 +13,10 @@
 
 ## 결정
 
-> 부분 대체("지금 구독 중인 스토리라인의 꼭대기") — [ADR-0283](0283-storyline-interest-is-keyed-by-user-storyline-and-its-value-is-spread-to-each-top-for-selection.md). 지금 상태: [digest Spec "관심도"](../specs/digest.md#관심도) digest-R51
+> 부분 대체("지금 구독 중인 스토리라인의 꼭대기") — [ADR-0283](0283-storyline-interest-is-keyed-by-user-storyline-and-its-value-is-spread-to-each-top-for-selection.md). 지금 상태: [user Spec "관심도"](../specs/user.md#관심도) digest-R51
 - **관심 흐름은 스토리라인 관심이 0.35 이상인 꼭대기와 지금 구독 중인 스토리라인의 꼭대기에서, 거른 꼭대기(거름 기준 이하)를 뺀 것이다.** 거름이 구독보다 앞선다.
 - **남길 기준은 스토리라인 관심 0.2 다.** 한 번 보인 흐름은 관심이 남길 기준 이상인 동안 남는다.
-> 부분 대체(둘째 절) — [ADR-0287](0287-user-storyline-summaries-are-made-and-stored-by-user-with-the-users-key-and-digest-supplies-the-flow-standing.md). 지금 상태: [`digest` digest-R51](../specs/digest.md#관심도)
+> 부분 대체(둘째 절) — [ADR-0287](0287-user-storyline-summaries-are-made-and-stored-by-user-with-the-users-key-and-digest-supplies-the-flow-standing.md). 지금 상태: [`digest` digest-R51](../specs/user.md#관심도)
 - 판정과 상수는 `digest` 의 `domain` 에 두고, 화면용 조회는 그것을 쓰는 개인 스토리라인 화면이 연다.
 
 ## 결과

@@ -16,22 +16,20 @@
 - **항목 확인** — `feedback` 이 선언한 인터페이스 `DigestItems` 를 구현해, 반응을 받을 수 있는 항목의 사건들을 답한다(digest-R14, [ADR-0265](../adr/0265-feedback-is-pressed-once-per-digest-item-and-recorded-on-each-event-of-the-item-the-screen-shows-the-item-value-and-signals-use-event-records.md))
 - **받은 소식** — 사용자가 날짜별로 보이는 다이제스트에서 받은 기사와 받은 날짜를 공개 조회 `ReceivedArticles` 로 낸다(digest-R13, [ADR-0193](../adr/0193-the-per-user-storyline-information-is-the-received-news-counted-from-the-digest-shown-for-each-date.md))
 - **READY 다이제스트 날짜 수** — 사용자의 `READY` 다이제스트가 사용자에게 간 날짜 수를 공개 조회 `ReadyDigestDays` 로 낸다(digest-R54)
-- **후보 선별** — 사용자의 관심 설정과 기간으로 후보 사건을 고르고 항목으로 묶어 생성의 입력 `DigestInput` 을 낸다. 재료는 다른 모듈의 공개 조회로 읽고, 판단은 `domain/selection` · `domain/item` 의 순수 규칙이 한다(digest-R15 ~ R22 · R44 ~ R47 · R52)
+- **후보 선별** — 사용자의 관심 설정과 기간으로 후보 사건을 고르고 항목으로 묶어 생성의 입력 `DigestInput` 을 낸다. 재료는 다른 모듈의 공개 조회로 읽고, 판단은 `domain/selection` · `domain/item` 의 순수 규칙이 한다(digest-R15 ~ R22 · tag-R199 · digest-R45 ~ R47 · R52)
 - **일정** — 생성 시각이 된 사용자의 다이제스트를 날짜마다 한 번 만들고 커밋 뒤 생성 작업을 등록한다. 생성 작업은 쓸 모델을 다시 정하고 후보를 골라 생성한다(digest-R29 · R30)
 - **수동 생성** — 사용자가 요청하면 오늘(사용자 시간대) 다이제스트를 같은 기간으로 다시 만들거나 새로 만든다. 공개 API 는 `DigestRequests` 이고 화면용 처리기는 `reader` 가 낸다(digest-R31)
 - **거두기** — 시작되지 않은 다이제스트를 다시 등록하거나 실패로 끝내고, 임대가 지나도 끝나지 않는 생성을 실패로 끝낸다(digest-R32)
 - **끝남 알림 발행** — 다이제스트를 끝내면 같은 트랜잭션에서 `user` 가 선언한 이벤트를 낸다. 실패면 `DigestFailed`, 내용 있음 · 후보 없음이면 `DigestCompleted` 다(digest-R33)
 - **다이제스트 조회** — 날짜 보기 · 날짜 목록 · 수동 생성 상태를 공개 조회 `DigestDirectory` 로 낸다. 화면용 API 는 `reader` 가 낸다(digest-R38 ~ R40 · R48, [ADR-0192](../adr/0192-reader-screens-are-composed-by-the-reader-module-over-module-public-queries.md) · [ADR-0238](../adr/0238-a-digest-date-shows-the-visible-digest-with-the-latest-attempt-and-the-list-holds-every-date-with-a-state.md))
-- **관심도** — 사용자 × 주제 중분류 · 스토리라인 × 기준 시각의 관심 크기를 신호 이력과 노출 기록(섹션 사건)에서 조회할 때 계산하고, 관심 스토리라인 · 남길 스토리라인을 판정한다. 저장하지 않는다(digest-R23 ~ R25 · R49 ~ R51)
-- **관심사 히스토리** — 기준 시각마다의 주제 관심 · 스토리라인 관심과 이웃 기준 시각 사이의 변화를 공개 조회 `InterestHistory` 로 낸다. 저장하지 않는다(digest-R34 ~ R37)
-- **스토리라인 판정의 공급** — `user` 가 선언한 공급 인터페이스 `StorylineStandingNow` 를 구현해 사용자 하나의 지금 관심 스토리라인 · 남길 스토리라인의 꼭대기를 답한다. 저장하지 않는다(digest-R51)
+- **노출 공급** — `user` 가 선언한 공급 인터페이스 `DigestExposures` 를 구현해, 사용자의 `READY` 다이제스트의 섹션 사건을 노출로 답한다. 노출의 정의는 그 계약이고 기록은 섹션 사건이다(user-R167 · R168)
 - **스토리라인에 묶인 지난 항목** — 날짜별로 보이는 다이제스트의 항목 가운데 항목을 묶은 스토리라인이 주어진 꼭대기에 드는 것을 공개 조회 `DigestDirectory.itemsOfStorylines` 로 낸다(digest-R53). 같은 조회로 `user` 가 선언한 공급 인터페이스 `ReceivedStorylineTops` 를 구현해, 흐름 추적이 그 사용자가 받은 항목의 꼭대기인지 답한다(digest-R245)
-- **구독 제안** — 구독하지 않은 주제 중분류 가운데 제안할 것을 공개 조회 `TopicSuggestions` 로 낸다. 거절의 기록은 `user` 의 것이고, 거절 때의 관심은 `user` 가 선언한 공급 인터페이스 `TopicInterestNow` 를 구현해 답한다. 저장하지 않는다(digest-R41 ~ R43)
 
 하지 않는 것:
 
 - 기사를 평가하지 않는다. 태그 · 중요도는 `tag` 의 공유 평가를 읽는다
-- 사용자 스토리라인의 정리를 만들거나 저장하지 않는다. 정리는 `user` 의 것이고, 이 모듈은 끝났다는 이벤트를 내고 스토리라인 판정을 답할 뿐이다([ADR-0287](../adr/0287-user-storyline-summaries-are-made-and-stored-by-user-with-the-users-key-and-digest-supplies-the-flow-standing.md))
+- 관심도를 계산하지 않는다. 관심도 · 관심사 히스토리 · 구독 제안 · 스토리라인 판정은 `user` 의 것이고([user Spec](user.md#관심도)), 후보 선별은 그 판정을 `user` 의 공개 조회 `CandidateInterestsDirectory` 로 받는다
+- 사용자 스토리라인의 정리를 만들거나 저장하지 않는다. 정리는 `user` 의 것이고, 이 모듈은 끝났다는 이벤트를 낼 뿐이다([ADR-0287](../adr/0287-user-storyline-summaries-are-made-and-stored-by-user-with-the-users-key-and-digest-supplies-the-flow-standing.md))
 - 공급자 · Spring AI 를 모르고 키를 다루지 않는다. LLM 호출과 키 복호화는 `llm` 관문의 것이다([ADR-0151](../adr/0151-spring-ai-and-sdk-types-stay-inside-llm-and-the-gateway-exposes-only-its-own-types.md))
 - 출력의 링크 · 출처 · 발행 시각을 쓰지 않는다. 인용은 기사 ID 로만 저장하고, 화면은 기사 정보를 `article` 에서 읽는다
 
@@ -43,7 +41,7 @@
 |---|---|
 | 후보 | 이번 생성에 넘기는 사건과 그 선정 이유. 그 사용자에게 그 기간에 든 기사가 있는 배정된 사건이다(digest-R17 · R19) |
 | 선정 이유 | 후보 사건이 들어간 이유(`SelectionReason`). `SUBSCRIBED` · `INTEREST` · `MAJOR_STORYLINE` 가운데 하나이고 사건마다 기록한다(digest-R81 · R130). 화면은 항목마다 하나를 보이고, `SUBSCRIBED` 가 아닌 것만 보인다(digest-R48 · [web-R10](web.md#다이제스트)) |
-| 사건의 값 | 사건의 주제 중분류 · 지역 · 중요도 · `low_confidence`. 평가 있는 소속 기사 전부로 세는 공유 값이고 저장하지 않는다(digest-R44) |
+| 사건의 값 | 사건의 주제 중분류 · 지역 · 중요도 · `low_confidence`. 평가 있는 소속 기사 전부로 세는 공유 값이고 저장하지 않는다(tag-R199) |
 | 후보 사건의 기사 | 사건에 배정된 기사 가운데 그 사용자에게 그 기간에 든 기사. 기간 규칙과 기사 제외(형식 · 소스)를 지난 기사이고 표본의 모집단이다(digest-R17 · R19) |
 | 사건 점수 | 사건 중요도 × `low_confidence` 가중치 × 관심도 가중치(주제 × 스토리라인). 후보 순위와 항목 점수가 쓴다(digest-R18 · R47) |
 | 표본 | 사건마다 생성에 넘기는 기사. 후보 사건의 기사 가운데 고정 해시 순으로 상한까지 고르고, 인용이자 화면의 출처 기사다(digest-R45) |
@@ -66,26 +64,7 @@
 | 구독 행 | 사용자가 구독한 대분류 또는 중분류 하나와 그 행이 덮는 활성 중분류. 다양성 몫의 단위다(digest-R21) |
 | 큰 슬롯 | 구독과 무관하게 큰 스토리라인의 사건을 넣는 자리(digest-R19) |
 | 토큰 어림 | 보내기 전에 코드 포인트로 어림한 입력 토큰. 프롬프트 구성이 같은 규칙을 따른다(digest-R22) |
-| 관심도 | 명시적 신호와 노출로 계산한 관심의 크기. 기준 시각마다 주제별 · 스토리라인별로 계산하고 저장하지 않는다. 주제의 값은 관심, 스토리라인의 값은 스토리라인 관심이다. 후보 순위 · 거름과 관심사 히스토리에 쓰인다(digest-R23 ~ R25 · R49 ~ R51) |
-| 관심 | 주제 중분류마다 신호와 노출로 계산한 −1 ~ 1 의 값(관심 x). 신호가 없으면 0 이다(digest-R23). 스토리라인 관심과 구별할 때는 주제 관심이라 한다 |
-| 관심도 가중치 | 관심을 옮긴 0.5 ~ 1.5 의 값. 신호가 없으면 1(중립)이다. 사건의 가중치는 주제 가중치와 스토리라인 가중치의 곱이다(digest-R18 · R23 · R49) |
-| 상수 집합 | 관심의 산식이 키 종류마다 쓰는 상수 · 성질(`InterestConstants`). 주제 상수 집합 `TOPIC` 과 스토리라인 상수 집합 `STORYLINE` 이 있다(digest-R23) |
-| 스토리라인 관심 | 묶음마다 주제 관심과 같은 산식으로 계산한 −1 ~ 1 의 값. 꼭대기의 값은 그 꼭대기를 가진 묶음 값들의 평균이고, 신호가 없으면 0 이다(digest-R23 · R49) |
-| 반복 | 사건의 첫 노출 날짜 앞 7일 안(앞선 날짜)에 그 사건의 스토리라인이 노출된 사건. 다시 본 스토리라인의 사건이고, 노출 · 반응은 스토리라인 관심에만 든다(digest-R50) |
-| 거른 꼭대기 | 스토리라인 관심이 거름 기준 이하인 꼭대기(digest-R51) |
-| 관심 스토리라인 | 스토리라인 관심이 관심 스토리라인 기준 이상인 꼭대기와 추적 중인 사용자 스토리라인의 꼭대기에서 거른 꼭대기를 뺀 것(digest-R51 · R52) |
-| 남길 스토리라인 | 스토리라인 관심이 남길 기준 이상인 꼭대기. 한 번 보인 스토리라인을 남길지의 판정이다(digest-R51) |
 | 새 길 | 주제 구독 밖 관심 스토리라인의 길. 관심 스토리라인의 사건 가운데 구독 행과 겹치지 않는 사건을 스토리라인마다 하나, 구독 사건의 자리에서 몫 상한 안으로 먼저 담는다(digest-R52) |
-| 노출 | 그 사용자의 `READY` 다이제스트(같은 날짜의 가려진 것 포함)의 섹션 사건. 관심도의 분모이고 사건마다 항목 몫을 갖는다(digest-R23 · R24). 받은 소식과 다른 정의다 |
-| 항목 몫 | 항목 하나의 무게 1 을 그 항목의 사건 행 n 개에 나눈 1/n. 노출과 반응에 함께 곱한다(digest-R24 · R25). 다양성 몫(digest-R21) · 새 길의 몫(digest-R52)과 다르다 |
-| 기준 시각 | 관심도의 감쇠를 재는 시각. 다이제스트는 기간 끝, 관심사 히스토리는 기간 끝(진행 중인 기간은 부르는 시각), 구독 제안은 부르는 시각이다(digest-R25 · R35 · R41) |
-| 창 | 기준 시각 하나의 관심을 계산할 때 쓰는 재료 행의 시각 범위 [기준 시각 − 120일, 창 끝). 창 끝은 다이제스트 · 구독 제안이 부르는 시각, 관심사 히스토리가 기준 시각이다(digest-R25 · R35 · R41) |
-| 관심 있음 | 관심이 "관심 있음"의 하한(θ) 이상인 주제. 새로 생긴 관심 · 사라진 관심은 이웃 기간의 관심 있음을 견준 것이다(digest-R36) |
-| 관심사 히스토리 | 명시적 신호와 노출로 계산한 관심의 기간별 변화(`InterestHistory`). 주제 중분류와 포함 나무의 꼭대기마다 관심과 그 생김 · 사라짐을 내고, 사용자가 바꾼 주제 구독을 함께 낸다(digest-R34 ~ R37) |
-| 드러난 주제 | 보인 기간 가운데 한 번이라도 관심의 크기가 θ 이상인 주제(관심 쪽 · 싫어요 쪽). 화면이 펼쳐 보이는 행이다(digest-R36) |
-| 구독 제안 | 구독 행이 덮지 않은 활성 중분류 가운데 지금 관심이 제안 기준 이상이고 거절에 막히지 않은 것. 화면이 구독을 권한다(digest-R41) |
-| 제안 기준 | 구독 제안의 관심 하한. "관심 있음" θ 와 따로 둔 값이다(digest-R41) |
-| 거절 기간 | 거절한 구독 제안을 다시 내지 않는 기간. 지난 뒤에도 거절 때보다 관심이 커야 다시 낸다(digest-R41) |
 | 생성의 입력 | 후보 선별이 낸 사용자 프로필 · 항목 → 사건 → 표본 기사의 값(`DigestInput`). 토큰 어림에 쓴 글과 같은 읽기다(digest-R22) |
 | 프롬프트 | 지시 구획 · 사용자 구획(JSON 문서) · 출력 JSON Schema 문서(digest-R26) |
 | 다시 묻기 | 끝까지 쓴 응답을 읽지 못했거나 칸이 빠진 항목이 있을 때 진단(읽기의 진단 · 빠진 항목 별칭)을 지시에 덧붙여 같은 요청을 한 번 더 보내는 것(digest-R27) |
@@ -94,6 +73,8 @@
 | 등록 토큰 | 다이제스트 행에 적은 생성 작업의 ID. 다시 등록할 때마다 새 값이다(digest-R29 · R32) |
 | 임대 | 생성 중인 다이제스트를 멈춘 것으로 보기까지의 시간. 생성 호출 둘의 가장 긴 시간과 여유다(digest-R32) |
 | 거두기 | 시작되지 않은 · 끝나지 않는 다이제스트를 다시 등록하거나 실패로 끝내는 회차(digest-R32) |
+
+관심도 · 관심 · 관심도 가중치 · 스토리라인 관심 · 노출 · 항목 몫 · 관심 스토리라인 · 거른 꼭대기처럼 관심도의 말은 `user` 가 소유하고 [user Spec §2](user.md#2-용어)에 있다.
 
 ## 3. 공개 인터페이스
 
@@ -105,18 +86,14 @@
 | `ReadyDigestDays` | READY 다이제스트 날짜 수의 공개 조회 | — |
 | `DigestRequests` | 수동 생성의 공개 API | `DigestRequestOutcome` |
 | `DigestDirectory` | 다이제스트 조회 | `DigestDay` · `ShownDigest` · `DigestSectionView` · `DigestCitation` · `DigestAttempt` · `DigestDayUsage` · `DigestDates` · `DigestDateEntry` · `DigestDayState` · `DigestRequestStatus` · `DigestUnresolvedFailure` · `DigestItemPage` · `DigestItemRef` · `DigestItemCursor` |
-| `InterestHistory` | 관심사 히스토리의 공개 조회 | `InterestHistorySpan` · `InterestTimeline` · `InterestPeriodView` · `InterestPoint` · `TopicSubscriptionStep` |
-| `TopicSuggestions` | 구독 제안의 공개 조회 | `TopicSuggestionList` |
 | 공개 값이 쓰는 enum | 상태 · 실패 코드 · 선정 이유 · 섹션 종류(digest-R1 · R7 · R8) | `DigestStatus` · `DigestFailure` · `SelectionReason` · `SectionKind` |
 
 받는 이벤트와 부르는 다른 모듈의 공개 API 는 [§4 다른 모듈](#다른-모듈)에 있다. 내는 이벤트는 `user` 가 선언한 `DigestFailed` · `DigestCompleted` 다(digest-R33, [user Spec](user.md#digestfailed) · [`DigestCompleted`](user.md#digestcompleted)).
 
-다른 모듈이 선언한 인터페이스 넷을 구현한다.
+다른 모듈이 선언한 인터페이스 셋을 구현한다.
 
 - `feedback` 의 `DigestItems`([feedback Spec](feedback.md#digestitems)) — 구현은 `application` 의 `DigestItemsService` 다(digest-R14)
-- `user` 의 `TopicInterestNow`([user Spec](user.md#topicinterestnow)) — 구현은 `application` 의 `TopicSuggestionService` 다(digest-R43)
-- `user` 의 `InterestSignalWindow`([user Spec](user.md#interestsignalwindow)) — 구현은 `application` 의 `InterestSignalWindows` 다
-- `user` 의 `StorylineStandingNow`([user Spec](user.md#storylinestandingnow)) — 구현은 `application` 의 `StorylineStandingService` 다(digest-R51)
+- `user` 의 `DigestExposures`([user Spec](user.md#digestexposures--digestexposure)) — 구현은 `application` 의 `DigestExposuresService` 다(user-R167 · R168)
 - `user` 의 `ReceivedStorylineTops`([user Spec](user.md#receivedstorylinetops)) — 구현은 `application` 의 `ReceivedStorylineTopsService` 다(digest-R245)
 
 ### ReceivedArticles
@@ -279,76 +256,6 @@ public record DigestUnresolvedFailure(LocalDate digestDate, Instant failedAt) { 
   - `itemsOfStorylines` 는 날짜 내림차순, 같은 날짜면 섹션 위치 내림차순으로 `size` 개를 낸다. `before` 가 있으면 그 커서보다 뒤(더 이른 날짜, 같은 날짜면 더 앞 위치)만이다. `tops` 가 비면 빈 쪽이다. `size` 가 1 ~ `MAX_ITEMS` 밖이면 `IllegalArgumentException` 이다(digest-R53)
   - 역할 애너테이션이 없다
 
-### InterestHistory
-
-관심사 히스토리다. 기준 시각마다 관심도와 같은 산식으로 계산한 주제 관심 · 스토리라인 관심과 그 변화를 낸다(digest-R34 ~ R37). 구현은 `application` 의 `InterestHistoryService` 다.
-
-```java
-public interface InterestHistory {
-    Optional<InterestTimeline> recent(UserId user, InterestHistorySpan span);
-    Optional<List<InterestPoint>> at(UserId user, List<Instant> references);
-}
-
-public enum InterestHistorySpan {
-    WEEKS_13, WEEKS_26, WEEKS_52, MONTHS_12, MONTHS_24, MONTHS_36;  // 단위(Unit) · 기간 수
-    public static final InterestHistorySpan DEFAULT = WEEKS_13;
-    public Unit unit();
-    public int count();
-    public static InterestHistorySpan defaultOf(Unit unit);          // 주 → WEEKS_13, 월 → MONTHS_12
-    public enum Unit { WEEK, MONTH }
-}
-
-public record InterestTimeline(TagSetId tagSet, ZoneId zone, InterestHistorySpan span,
-        List<InterestPeriodView> periods, Set<String> prominent) {}
-public record InterestPeriodView(LocalDate firstDay, LocalDate lastDay, boolean inProgress, InterestPoint point) {}
-public record InterestPoint(Instant reference, Map<String, Double> levels, Set<String> entered, Set<String> left,
-        List<TopicSubscriptionStep> subscriptionChanges, Map<StorylineId, Double> storylineLevels,
-        Set<StorylineId> storylineEntered, Set<StorylineId> storylineLeft) {}
-public record TopicSubscriptionStep(Instant at, TopicSubscriptionAction action, Set<String> subtopics) {}
-```
-
-| 멤버 | 뜻 |
-|---|---|
-| `recent` | 사용자 시간대의 최근 기간마다 하나(`span.count()` 개, 시간 순, 마지막이 진행 중). 기간 경계는 digest-R34 다. 계정이 없으면 빈 값이다 |
-| `at` | 부르는 쪽이 정한 기준 시각마다 하나. 맨 앞 기준 시각은 둘째의 변화를 정하는 견줌용이라 결과에 없다. 계정이 없으면 빈 값이다 |
-| `InterestTimeline.tagSet` | 주제 키의 활성 태그 체계 버전. 이름은 그 버전으로 읽는다 |
-| `InterestTimeline.prominent` | 드러난 주제(digest-R36) |
-| `InterestPoint.levels` | 주제 중분류(활성 키) → 관심. 노출 · 구독 신호가 있는 중분류만이다(digest-R35) |
-| `InterestPoint.entered` · `left` | 앞 기준 시각 대비 새로 생긴 관심 · 사라진 관심(digest-R36) |
-| `InterestPoint.subscriptionChanges` | 앞 기준 시각 이상 · 이 기준 시각 미만에 사용자가 직접 바꾼 주제 구독. 시각 순이다(digest-R36) |
-| `InterestPoint.storylineLevels` | 포함 나무의 꼭대기 → 스토리라인 관심. 신호가 있는 꼭대기만이다(digest-R35) |
-| `InterestPoint.storylineEntered` · `storylineLeft` | 앞 기준 시각 대비 보이게 된 · 보이지 않게 된 꼭대기(digest-R36) |
-| `TopicSubscriptionStep.subtopics` | 그 행이 덮던 중분류를 활성 키로 푼 것. 비지 않는다 |
-
-- 계약
-  - `at` 은 기준 시각이 둘보다 적거나 시간 순이 아니면(앞이 뒤보다 늦으면) 재료를 읽기 전에 `IllegalArgumentException` 이다. 같은 시각은 받고, 같은 기준 시각 사이는 관심이 같고 변화 · 구독 변경이 없다
-  - 사용자를 인자로 받는다. 화면 경로에서는 세션 사용자로만 부른다([ADR-0228](../adr/0228-consumer-queries-scoped-by-a-user-argument-may-be-called-on-screen-paths-with-the-session-user.md))
-  - 트랜잭션 없이 다른 모듈의 조회를 차례로 부른다. 역할 애너테이션이 없고(두 역할 공통) 저장하지 않는다
-  - 조회 사이 태그 체계 활성 전환으로 재료의 키 버전이 어긋나면 처음부터 다시 한다. `ActiveEvaluations.ATTEMPTS` 번 모두 어긋나면 `IllegalStateException` 이다(digest-R37)
-
-### TopicSuggestions
-
-구독 제안이다. 구독하지 않은 주제 중분류 가운데 지금 관심이 제안 기준 이상이고 거절에 막히지 않은 것을 낸다(digest-R41 · R42). 구현은 `application` 의 `TopicSuggestionService` 다.
-
-```java
-public interface TopicSuggestions {
-    Optional<TopicSuggestionList> suggestionsOf(UserId user);
-}
-
-public record TopicSuggestionList(TagSetId tagSet, List<String> subtopics) {}
-```
-
-| 멤버 | 뜻 |
-|---|---|
-| `suggestionsOf` | 지금 제안할 주제. 계정이 없으면 빈 값, 제안이 없으면 빈 목록이다 |
-| `TopicSuggestionList.tagSet` | 키의 태그 체계 버전. 화면이 수락(태그 선호 저장) · 거절 요청에 싣고, 이름은 그 버전으로 읽는다 |
-| `TopicSuggestionList.subtopics` | 제안할 활성 중분류 전체 키. 관심 내림차순이고, 같으면 태그 체계 순이다 |
-
-- 계약
-  - 사용자를 인자로 받는다. 화면 경로에서는 세션 사용자로만 부른다([ADR-0248](../adr/0248-the-digest-interests-and-topic-suggestion-queries-may-be-called-on-screen-paths-with-the-session-user.md))
-  - 트랜잭션 없이 다른 모듈의 조회를 차례로 부른다. 역할 애너테이션이 없고(두 역할 공통) 저장하지 않는다
-  - 조회 사이 태그 체계 활성 전환으로 관심 설정 · 거절 · 관심도 재료의 키 버전이 어긋나면 처음부터 다시 한다. `ActiveEvaluations.ATTEMPTS` 번 모두 어긋나면 `IllegalStateException` 이다(digest-R42)
-
 ## 4. 내부 구조
 
 ### 개관
@@ -358,12 +265,11 @@ public record TopicSuggestionList(TagSetId tagSet, List<String> subtopics) {}
 | `domain/digest` | 다이제스트 상태와 그 저장 · 행 조회 · 사용자 잠금, 생성 작업 등록 포트, 실패 원인 옮기기 | `Completion` · `DigestTrigger` · `DigestPeriod` · `DigestId` · `ScheduledDigest`. 상태 · 실패 코드는 공개 enum `DigestStatus` · `DigestFailure` 다 |
 | `domain/schedule` | 일정 규칙 · 기간 산식 · 수동 생성 대상 | — |
 | `domain/candidate` | 항목 · 기사의 별칭, 후보 행 저장소와 보존 기한 | `DigestCandidate` · `AliasedCandidate` · `AliasedItem`. 선정 이유는 공개 enum `SelectionReason` 이다 |
-| `domain/selection` | 후보 선별의 순수 규칙 | `ActiveEvaluation` · `ArticleFacts` · `CandidateEvent` · `Shortlist` · `SelectedEvent` |
+| `domain/selection` | 후보 선별의 순수 규칙 | `ArticleFacts` · `CandidateEvent` · `Shortlist` · `SelectedEvent` |
 | `domain/item` | 항목 묶기 · 항목 순위 · 주요 뉴스와 헤드라인 가르기 · 사건의 요약문 길이 | `DigestItemPlan` · `ArrangedItem` · `ItemArrangement` · `ItemKind` · `EventSummaryLengths` |
 | `domain/input` | 생성의 입력 `DigestInput` | `DigestProfile` · `InputItem` · `InputEvent` · `CandidateArticle` |
 | `domain/prompt` | 프롬프트 구성 | `DigestPrompt` |
-| `domain/interest` | 관심도 · 관심사 히스토리 · 구독 제안의 순수 규칙 | `DeclinedTopic` · `ExposedEvent` · `Exposure` · `SubscriptionSignal` · `ExposureRow` · `InterestRecord` · `InterestPeriod` |
-| `domain/exposure` | 노출 저장소 | — |
+| `domain/exposure` | 노출 저장소 — `user` 의 `DigestExposures` 계약에 섹션 사건으로 답한다 | — |
 | `domain/output` | 출력 서술 · 읽기 · 항목 대조 | `OutputRead` · `DigestDraft` · `StoryDraft` · `HeadlineDraft` · `CitationResult` · `CitedDigest` · `CitedStory` · `CitedHeadline` · `CitationDrops` |
 | `domain/generator` | 생성기 포트와 생성 한 번의 판정 | `DigestRequest` · `GenerationOutcome` · `TokenUsage` |
 | `domain/content` | 내용 aggregate 와 항목 확인 저장소 | `DigestItem` · `SectionEvent`. 섹션 종류는 공개 enum `SectionKind` 다 |
@@ -382,13 +288,12 @@ public record TopicSuggestionList(TagSetId tagSet, List<String> subtopics) {}
 협력은 과정마다 아래와 같다.
 
 - **생성 한 번** — 생성 작업이 고른 입력으로 `DigestGeneration.run` 을 부르면, 두 트랜잭션 사이에서 생성기를 부르고 출력을 항목과 대조해 끝낸 행을 저장한다(digest-R8 · R9 · R63 · R64). 아래 그림이다
-- **후보 선별** — 생성 작업이 `CandidateSelection.select` 로 다른 모듈의 공개 조회를 읽고 순수 규칙으로 생성의 입력을 낸다. 키 버전이 어긋나면 처음부터 다시 한다(digest-R15 ~ R22 · R44 ~ R47 · R52). 아래 그림이다
+- **후보 선별** — 생성 작업이 `CandidateSelection.select` 로 다른 모듈의 공개 조회를 읽고 순수 규칙으로 생성의 입력을 낸다. 키 버전이 어긋나면 처음부터 다시 한다(digest-R15 ~ R22 · tag-R199 · digest-R45 ~ R47 · R52). 아래 그림이다
 - **일정 회차와 생성 작업** — 1분마다 생성 시각이 된 사용자의 행을 사용자 잠금 안에서 만들고 커밋 뒤 생성 작업을 등록한다. 생성 작업은 쓸 모델을 다시 정해 고르고 생성한다(digest-R29 · R30). 아래 그림이다
 - **수동 생성** — 사용자 요청에 사용자 잠금 안에서 대상을 정해 행을 만들고 커밋 뒤 생성 작업을 등록한다(digest-R31). 아래 그림이다
 - **거두기** — 5분마다 멈춘 다이제스트를 행 잠금 안에서 다시 등록하거나 `INTERRUPTED` 로 끝낸다(digest-R32). 아래 그림이다
 - **지운 기사 따르기** — `ArticlesRemoved` 를 받아 한 트랜잭션에서 다이제스트 행을 ID 순으로 잠그고 후보 · 인용 · 섹션과 그 항목 기록을 지운다(digest-R10). 아래 그림이다
 - **후보 행 지우기** — 하루마다 보존 기한이 지난 다이제스트의 후보 행을 다이제스트 행 잠금 뒤 지운다(digest-R11). 아래 그림이다
-- **관심도를 읽는 조회** — 관심사 히스토리 · 구독 제안 · 스토리라인 판정의 공급이 관심도 재료를 읽어 순수 규칙으로 관심을 낸다. 키 버전이 어긋나면 처음부터 다시 한다(digest-R37 · R42 · R180). 아래 그림이다
 - **다이제스트 조회 · 받은 소식 · READY 다이제스트 날짜 수 · 항목 확인** — 부르는 쪽의 요청마다 읽기 전용 트랜잭션 하나에서 저장소를 읽어 `domain/view` 의 판단이나 저장소의 결과를 낸다. 수동 생성 상태만 일정 · 쓸 모델을 트랜잭션 밖에서 먼저 읽는다(digest-R13 · R14 · R38 ~ R40 · R53 · R54)
 
 생성 한 번:
@@ -445,20 +350,20 @@ sequenceDiagram
 sequenceDiagram
     participant C as CandidateSelection
     participant U as DigestInterestsDirectory(user)
-    participant M as InterestMaterials
+    participant M as CandidateInterestsDirectory(user)
     participant T as tag · article
     participant V as EventDirectory(event)
     participant S as StorylineDirectory(storyline)
     participant F as EventFeedback(feedback)
     participant P as domain/selection · domain/item
     Note over C: 트랜잭션 없이 공개 조회를 차례로 부른다(digest-R106)
-    loop ActiveEvaluations.ATTEMPTS 번까지(digest-R109)
+    loop ActiveEvaluations.ATTEMPTS 번까지(digest-R246)
         C->>U: interestsOf(digest-R107)
         alt 계정이 없음
             Note over C: 다시 하지 않고 빈 값을 낸다(digest-R107)
         else 계정이 있음
-            C->>M: read, 관심도 재료(digest-R112)
-            C->>T: 기간 기사의 평가 · 발행 시각 · 소스(digest-R104 · R109 · R110)
+            C->>M: of, 관심 판정(digest-R246)
+            C->>T: 기간 기사의 평가 · 발행 시각 · 소스(digest-R104 · tag-R200 · digest-R110)
             C->>V: eventsOf · articleIdsOf(digest-R111)
             C->>S: topsOf(digest-R112)
             C->>F: dislikedAmong, 구독 후보 사건(digest-R113)
@@ -467,7 +372,7 @@ sequenceDiagram
                 C->>S: bigStorylines · events(digest-R105 · R118)
                 C->>V: tallies · articles(digest-R121)
                 C->>V: articleIdsOf, 기간 안 기사가 있는 사건만(digest-R111)
-                C->>T: 그 사건의 값 · 기사의 평가(digest-R109 · R111)
+                C->>T: 그 사건의 값 · 기사의 평가(tag-R200 · digest-R111)
                 C->>S: topsOf, 꼭대기를 모르는 큰 슬롯 사건(digest-R112)
                 C->>F: dislikedAmong, 큰 슬롯 사건(digest-R113)
                 C->>S: topsOfStorylines, 행 머리의 꼭대기(digest-R120)
@@ -477,9 +382,9 @@ sequenceDiagram
             C->>P: 예산 · 선정 이유 · 항목 묶기 · 가르기(digest-R22 · R46 · R47)
             C->>T: TagSetDirectory.names · ArticleDirectory.headlines(digest-R108 · R131)
         end
-        Note over C: 재료를 읽을 때마다 키 버전을 보고, 어긋나면 그 자리에서 처음부터 다시(digest-R109)
+        Note over C: 재료를 읽을 때마다 키 버전을 보고, 어긋나면 그 자리에서 처음부터 다시(digest-R246)
     end
-    Note over C: 모두 어긋나면 IllegalStateException(digest-R109)
+    Note over C: 모두 어긋나면 IllegalStateException(digest-R246)
 ```
 
 일정 회차와 생성 작업:
@@ -616,43 +521,6 @@ sequenceDiagram
     Note over C: 지운 행이 있으면 정보 로그(digest-R11)
 ```
 
-관심도를 읽는 조회:
-
-```mermaid
-sequenceDiagram
-    participant Q as InterestHistoryService · TopicSuggestionService · StorylineStandingService
-    participant U as user · tag 조회
-    participant C as CurrentInterests
-    participant M as InterestMaterials
-    participant X as event · feedback · storyline · user 조회
-    Note over Q: 트랜잭션 없이 조회를 차례로 부른다
-    opt 관심사 히스토리 · 스토리라인 판정
-        Q->>U: UserTimezones, 계정이 없으면 빈 값(digest-R37 · R180)
-    end
-    loop ActiveEvaluations.ATTEMPTS 번까지
-        alt 관심사 히스토리 · 스토리라인 판정
-            Q->>U: 맞출 버전은 지금의 활성 버전(digest-R37 · R180)
-        else 구독 제안
-            Q->>U: 관심 설정 · 거절, 계정이 없으면 빈 값(digest-R42)
-            Note over Q: 맞출 버전은 관심 설정의 키 버전이고, 거절의 버전이 다르면 처음부터 다시(digest-R42)
-        end
-        alt 구독 제안 · 스토리라인 판정
-            Q->>C: 지금의 관심(digest-R41 · R180)
-            C->>M: read
-        else 관심사 히스토리
-            Q->>M: read, 첫 기준 시각의 창 시작부터(digest-R35)
-        end
-        M->>X: 노출 사건 풀기 · 주제 · 꼭대기 · 반응 · 구독 변경 · 묶음(digest-R24 · R25)
-        alt 키 버전이 맞음
-            M-->>Q: 재료, 순수 규칙으로 관심을 낸다
-        else 어긋남
-            M-->>Q: 빈 값, 처음부터 다시(digest-R165)
-        end
-    end
-    Note over Q: 모두 어긋나면 IllegalStateException(digest-R37 · R42 · R180)
-    Note over Q: 거절 때 관심은 다시 하지 않고 빈 값을 낸다(digest-R43)
-```
-
 ### 들어오는 쪽
 
 - 이벤트 리스너 `DigestArticleRemovalListener` — `article` 의 `ArticlesRemoved` 를 받아 `DigestArticleRemoval` 을 부른다
@@ -663,9 +531,9 @@ sequenceDiagram
 - 반복 작업 `RecoverStalledDigestsJob` — 작업 역할, 5분마다(ID `recover-stalled-digests`). `StalledDigests` 를 부른다(digest-R32). 재시도하지 않고 다음 회차가 잇는다
 - 생성 작업 `GenerateDigestJob.run(digestId, token)` — 작업 역할이고 작업 ID 는 등록 토큰이다. 재시도하지 않는다. `DigestRun` 을 부른다(digest-R29). 등록은 일정 회차 · 수동 생성 · 거두기가 커밋 뒤 `DigestDispatch` 로 한다
 - 공개 API · 공개 조회 — 컨트롤러는 없다
-  - 화면용 처리기가 `DigestRequests`(digest-R31) · `DigestDirectory`(digest-R38 ~ R40) · `TopicSuggestions`(digest-R42)를 부른다
+  - 화면용 처리기가 `DigestRequests`(digest-R31) · `DigestDirectory`(digest-R38 ~ R40)를 부른다
   - `ReadyDigestDays`(digest-R54) 호출
-  - `user` 의 거절 처리기가 `TopicInterestNow`(digest-R43)를, `user` 의 정리 실행이 `StorylineStandingNow`(digest-R51)를, `user` 의 추적 처리기가 `ReceivedStorylineTops`(digest-R245)를 부른다
+  - `user` 의 관심도 재료가 `DigestExposures`(user-R167 · R168)를, `user` 의 추적 처리기가 `ReceivedStorylineTops`(digest-R245)를 부른다
 
 ### `application`
 
@@ -683,18 +551,10 @@ sequenceDiagram
 - `DigestArticleRemovalListener` — `ArticlesRemoved` 리스너
 - `CandidateCleanup` — 후보 행 지우기. 트랜잭션 하나다(digest-R11)
 - `ReceivedArticlesService` — 공개 조회 `ReceivedArticles` 의 구현. 상한을 확인하고 저장소에 맡긴다. 읽기 전용 트랜잭션 하나이고 역할 애너테이션이 없다(digest-R13)
-- `CandidateSelection` — 후보 선별(`select`). 계정이 없으면 빈 값이다. 트랜잭션 없이 다른 모듈의 공개 조회를 차례로 부르고 그 사이를 `domain/selection` · `domain/item` 의 순수 단계로 잇는다. 차례는 위 그림이 갖는다. 시계는 앱 시계(`InstantSource`, platform-R26)이고, 백그라운드 작업 전용이며 역할 애너테이션이 없다(digest-R15 ~ R22 · R25 · R44 ~ R47 · R49 ~ R52)
-- `ActiveEvaluations` — 기사들의 평가를 활성 키로 푸는 읽기와, 사건마다 배정된 기사 전부의 평가로 사건의 값을 세는 읽기(`eventFacts`)의 정본(digest-R109 · R133). 후보 선별 · 큰 슬롯 · 관심도의 노출 사건이 함께 쓴다. 활성 버전이 어긋날 때의 전체 시도 수 `ATTEMPTS`(2)의 정본이다(digest-R37 · R109)
-- `StorylineTopsQueries` — `storyline` 의 꼭대기 조회를 한 번에 묻는 상한씩 나눠 부르는 패키지 비공개 도우미. 사건의 꼭대기는 `MAX_TOP_EVENTS` 씩, 스토리라인의 꼭대기는 `MAX_TOP_STORYLINES` 씩이다. 관심도 재료 · 후보 선별 · 다이제스트 조회가 쓴다
-- `InterestMaterials` — 관심도 재료 읽기(digest-R24 · R25). 범위 하나에서 노출 행과 다른 모듈의 신호를 읽어 재료(`InterestRecord`)로 내고 계산하지 않는다. 노출 행의 사건은 `EventDirectory.currentOf` 로 `MAX_RESOLVE_EVENTS` 씩 지금 사건으로 푼다. 트랜잭션이 없고, 키 버전이 어긋나면 빈 값이다. 사용자를 인자로 받고 화면 경로에서는 세션 사용자로만 부른다
-- `InterestHistoryService` — `InterestHistory` 의 구현(digest-R34 ~ R37). `InterestPeriods` · `InterestTimelines` 에 맡긴다. 트랜잭션 · 역할 애너테이션이 없고, 시계는 앱 시계(`InstantSource`, platform-R26)다
-- `CurrentInterests` — 지금의 관심을 내는 정본. 기준 시각과 창 끝을 모두 부르는 시각으로 두고 `InterestMaterials` 로 읽어 `InterestWindow.levels` 로 계산한다. 재료 키 버전이 어긋나면 빈 값이다
-  - 지금의 주제 관심은 구독 제안 조회와 거절 때 관심이 함께 쓴다(digest-R41 · R43)
-  - 지금의 스토리라인 관심과 추적 중인 꼭대기(`storylines`)는 스토리라인 판정의 공급이 쓴다(digest-R180)
-- `InterestSignalWindows` — `user` 가 선언한 공급 인터페이스 `InterestSignalWindow` 의 구현. 창의 시작은 관심도의 정본 `InterestWindow.start` 다
-- `StorylineStandingService` — `user` 의 `StorylineStandingNow` 의 구현(digest-R180). `CurrentInterests.storylines` 로 읽어 `StorylineLevels` 의 관심 스토리라인 · 남길 스토리라인을 낸다
+- `CandidateSelection` — 후보 선별(`select`). 계정이 없으면 빈 값이다. 트랜잭션 없이 다른 모듈의 공개 조회를 차례로 부르고 그 사이를 `domain/selection` · `domain/item` 의 순수 단계로 잇는다. 차례는 위 그림이 갖는다. 시계는 앱 시계(`InstantSource`, platform-R26)이고, 백그라운드 작업 전용이며 역할 애너테이션이 없다(digest-R15 ~ R22 · R45 ~ R47 · R52 · R246). 관심은 `user` 의 `CandidateInterestsDirectory` 로 받는다
+- `StorylineTopsQueries` — `storyline` 의 꼭대기 조회를 한 번에 묻는 상한씩 나눠 부르는 패키지 비공개 도우미. 사건의 꼭대기는 `MAX_TOP_EVENTS` 씩, 스토리라인의 꼭대기는 `MAX_TOP_STORYLINES` 씩이다. 후보 선별 · 다이제스트 조회가 쓴다
+- `DigestExposuresService` — `user` 의 `DigestExposures` 의 구현(user-R167 · R168). 범위가 거꾸로면 `IllegalArgumentException`, 아니면 `ExposureRepository` 에 맡긴다. 트랜잭션 · 역할 애너테이션이 없다
 - `ReceivedStorylineTopsService` — `user` 의 `ReceivedStorylineTops` 의 구현(digest-R245). `DigestDirectory.itemsOfStorylines` 를 그 꼭대기 하나 · 한 쪽 1개로 불러 항목이 있는지 본다
-- `TopicSuggestionService` — `TopicSuggestions` 와 `user` 의 `TopicInterestNow` 의 구현(digest-R41 ~ R43). `TopicSuggestionRule` 에 맡긴다. 트랜잭션 · 역할 애너테이션이 없고, 시계는 앱 시계(`InstantSource`, platform-R26)다
 - `DigestItemsService` — `feedback` 의 `DigestItems` 의 구현(digest-R14). 다이제스트 ID 가 1 보다 작으면 빈 목록이고 그 밖은 저장소에 맡긴다. 읽기 전용 트랜잭션이고 부르는 쪽의 트랜잭션이 있으면 거기에 든다. 역할 애너테이션이 없다
 
 ### `domain`
@@ -712,7 +572,7 @@ sequenceDiagram
 - `ItemRepository` — 항목 확인 저장소(digest-R14)
 - `DigestContentCleanup` — 내용 행 지우기 저장소(digest-R10)
 - `ReceiptRepository` — 받은 소식 저장소. 계약이 받은 날짜의 정본이고(digest-R101), 보이는 다이제스트의 조건은 구현 쪽 `ShownDigestSql` 이 정본이다(digest-R102)
-- `ExposureRepository` — 노출 저장소. 계약이 노출 정의의 정본이다(digest-R154 · R155)
+- `ExposureRepository` — 노출 저장소. `user` 의 `DigestExposures` 계약(노출의 정의, user-R167 · R168)에 섹션 사건 행으로 답한다
 - `DigestDayRepository` — 다이제스트 조회 저장소. 쓰지 않는다(digest-R38 ~ R40 · R53)
 
 판단의 정본:
@@ -728,8 +588,7 @@ sequenceDiagram
 - `DigestDays` · `DigestDayStates` · `UnresolvedFailures` — 날짜 보기 · 날짜 목록 · 해결되지 않은 마지막 실패(digest-R38 ~ R40)
 - `SectionReasons` — 섹션(항목) 하나의 선정 이유(digest-R48)
 - `SelectionRules` · `CandidateCost` — 후보 선별 상수(digest-R15 ~ R22). 코드 포인트를 토큰으로 바꾸는 어림 비율 · 함수는 `llm` 의 `TokenEstimate` 다([llm Spec](llm.md#tokenestimate))
-- `EventShares` · `EventFacts` — 사건의 값(digest-R44)
-- `ActiveKeys` — 평가 키(주제 중분류 · 지역 · 대표 형식)를 계보 표로 활성 키로 풀기(`ActiveEvaluation`, digest-R109)
+- `EventFacts` — 사건의 값. `tag` 의 묶음의 값(`ArticleGroupFacts`)에 사건을 붙인다(tag-R199)
 - `CandidateEvents` — 후보 사건 꾸리기와 큰 슬롯 사건의 주제 거름(digest-R17 · R122)
 - `UserFilter` — 사용자 제외의 판정. 사건 제외(`passesEvent`)는 구독 필터 · 큰 슬롯 · 새 길이 함께 쓰고, 큰 판정 행의 머리 판정은 `passesStoryline` 이다(digest-R116 · R119)
 - `SubscriptionFilter` — 구독 필터(digest-R117)
@@ -745,17 +604,6 @@ sequenceDiagram
 - `DigestInput` — 생성의 입력과 그 검증(digest-R66 · R131)
 - `DigestPrompts` · `PromptRules` — 프롬프트 구성과 그 상수 · 길이 기준(digest-R26)
 - `GenerationVerdict` · `GenerationFailures` — 생성 한 번의 판정과 관문 실패 종류의 옮기기(digest-R27)
-- `InterestRules` · `InterestConstants` — 관심도 상수와 키 종류마다의 상수 집합(digest-R147 · R167 · R176 ~ R178 · R184 · R188)
-- `InterestFormula` — 관심의 산식 하나(digest-R23)
-- `InterestLevels` · `TopicInterests` — 주제 관심과 그 가중치 변환, 큰 슬롯 사건의 주제 거름 판정(`InterestLevels.excluded`)(digest-R122 · R151 · R152)
-- `StorylineLevels` · `StorylineInterests` — 스토리라인 관심과 그 가중치 변환, 거른 꼭대기 · 관심 스토리라인 · 남길 스토리라인의 판정(digest-R49 · R51)
-- `InterestWeights` · `Interests` — 사건 가중치(주제 × 스토리라인의 곱)와 기준 시각 하나의 두 관심(digest-R171)
-- `StorylineRepeats` — 반복 판정(digest-R50)
-- `UserStorylines` · `StorylineKey` — 꼭대기의 묶음과 추적 중인 꼭대기, 반복을 가르는 스토리라인의 키(digest-R164 · R173)
-- `InterestSignals` — 관심 신호로 쓸 행 고르기와 노출 사건 나누기(digest-R25 · R49 · R50)
-- `InterestWindow` — 창 시작과 창 안 행 고르기(digest-R25 · R35 · R50). 몫 범위 확인(0 보다 크고 1 이하)의 정본은 `Exposure.requireShare` 다
-- `InterestPeriods` · `InterestShifts` · `StorylineShifts` · `InterestTimelines` — 관심사 히스토리의 기간 경계 · 생김과 사라짐 · 스토리라인이 보이고 사라짐 · 기준 시각마다의 관심과 변화(digest-R34 ~ R36)
-- `TopicSuggestionRule` — 구독 제안 판정과 순서(값 `DeclinedTopic`, digest-R41). 제안할 중분류가 순서 표에 없으면 `IllegalArgumentException` 이다
 
 ### 나가는 쪽
 
@@ -765,12 +613,12 @@ sequenceDiagram
 |---|---|---|
 | `source` | 소스 ID 값 `SourceId` | 후보 선별이 기사의 소스를 소스 ID 로 다룬다 |
 | `article` | 이벤트 `ArticlesRemoved` · 기사 ID 타입 `ArticleId` · [`ArticleDirectory`](article.md#articledirectory--articlecontent--articleentryview--articleheadline)`.findAll` · `publishedAt` · `sources` · `headlines` | 지운 기사를 따른다(→ 들어오는 쪽, [ADR-0186](../adr/0186-digests-follow-removed-articles-by-deleting-their-rows-and-show-no-summary-without-any-citation.md)). 생성 중 지운 기사를 `findAll` 로 거른다. 후보 선별이 발행 시각 · 소스 · 내용을 읽는다 |
-| `tag` | [`ArticleEvaluations`](tag.md#articleevaluations)`.firstEvaluatedIn` · `findAll` · 계보 표 `TagKeyLineage` · `TagSetDirectory.names` · `activeTagSet` | 후보 선별이 첫 평가 시각의 기사 · 기사 여럿의 평가 · 계보 표를 읽는다. 관심도가 평가 · 계보 표를 읽는다. 구독 제안이 이름(체계 순서)을 읽는다. 관심사 히스토리가 활성 체계를 읽는다 |
-| `event` | 사건 ID 타입 `EventId` · [`EventDirectory`](event.md#eventdirectory)`.eventsOf` · `articleIdsOf` · `tallies` · `articles` · `currentOf` | 후보 선별이 기사의 사건 · 사건의 소속 기사 · 사건 집합의 기간 집계 · 사건의 기사를 읽는다. 관심도가 사건의 소속 기사 · 합쳐진 사건 풀기를 읽는다 |
-| `storyline` | [`StorylineDirectory`](storyline.md#storylinedirectory)`.bigStorylines` · `events` · `topsOf` · `topsOfStorylines` | 후보 선별이 큰 판정 목록 · 스토리라인의 사건 · 사건마다 포함 나무의 꼭대기를 읽는다. 관심도가 노출 사건의 꼭대기 · 구독 스토리라인의 꼭대기를 읽는다. 날짜 보기가 섹션이 저장한 꼭대기를 `topsOfStorylines` 로 푼다 |
+| `tag` | [`ArticleEvaluations`](tag.md#articleevaluations)`.firstEvaluatedIn` · [`ActiveEvaluations`](tag.md#activeevaluations--activeevaluation--articlegroupfacts)`.of` · `groupFacts` · `ATTEMPTS` · `TagSetDirectory.names` | 후보 선별이 첫 평가 시각의 기사를 읽고, 기사의 값 · 사건의 값(사건의 소속 기사를 한 묶음으로)을 활성 키로 푼 평가로 읽는다. 버전이 어긋날 때의 시도 수를 쓴다. 생성의 입력이 이름(체계 순서)을 읽는다 |
+| `event` | 사건 ID 타입 `EventId` · [`EventDirectory`](event.md#eventdirectory)`.eventsOf` · `articleIdsOf` · `tallies` · `articles` | 후보 선별이 기사의 사건 · 사건의 소속 기사 · 사건 집합의 기간 집계 · 사건의 기사를 읽는다 |
+| `storyline` | [`StorylineDirectory`](storyline.md#storylinedirectory)`.bigStorylines` · `events` · `topsOf` · `topsOfStorylines` | 후보 선별이 큰 판정 목록 · 스토리라인의 사건 · 사건마다 포함 나무의 꼭대기를 읽는다. 날짜 보기가 섹션이 저장한 꼭대기를 `topsOfStorylines` 로 푼다 |
 | `llm` | 쓸 모델의 타입 `LlmModel` · `Provider` · 생성 호출 한 번의 가장 긴 시간 `LlmClientFactory.LONGEST_GENERATION_CALL` · 입력 토큰 어림 `TokenEstimate` · 저장한 키의 생성 호출 `LlmClientFactory.generateStored` | 쓸 모델을 담는다. 거두기의 임대가 생성 호출의 가장 긴 시간을 쓴다. 입력 토큰을 어림한다. 실제 생성기가 사용자의 키로 생성한다 |
-| `user` | `user` 가 선언한 이벤트 `DigestFailed` · `DigestCompleted` 와 실패 원인 `GenerationFailureCause` · `user` 가 선언한 공급 인터페이스 `TopicInterestNow` · `InterestSignalWindow` · `StorylineStandingNow` · `ReceivedStorylineTops` 구현 · 다이제스트가 읽는 관심 설정 `DigestInterestsDirectory` · 일정 목록 `DigestScheduleDirectory` · 쓸 모델 `DigestModelDirectory` · 사용자 시간대 `UserTimezones` · 사용자 하나의 일정 `UserDigestSchedules` · 구독 제안 거절 `TopicSuggestionDeclines` · 주제 구독 이력 `TopicSubscriptionHistory` · `StorylineSubscriptionDirectory.changes` · [`UserStorylineDirectory`](user.md#userstorylinedirectory)`.of` | 다이제스트를 실패로 끝내는 트랜잭션에서 `DigestFailed` 를, 내용 있음 · 후보 없음으로 끝내는 트랜잭션에서 `DigestCompleted` 를 낸다. 받는 쪽이 선언한 이벤트다([ADR-0233](../adr/0233-digest-failure-notices-come-through-an-event-declared-by-the-receiving-user-module-for-every-failed-digest.md) · [ADR-0287](../adr/0287-user-storyline-summaries-are-made-and-stored-by-user-with-the-users-key-and-digest-supplies-the-flow-standing.md)). 공급 인터페이스로 거절 때의 관심 · 관심 창의 시작 · 스토리라인 판정 · 흐름 추적이 받은 다이제스트 항목의 흐름인지에 답하고, `user` 는 이 모듈을 모른다([ADR-0247](../adr/0247-topic-suggestion-declines-are-kept-by-user-with-the-recorded-version-and-digest-answers-the-interest-at-decline-through-an-interface-declared-by-user.md) · [ADR-0287](../adr/0287-user-storyline-summaries-are-made-and-stored-by-user-with-the-users-key-and-digest-supplies-the-flow-standing.md) · [ADR-0356](../adr/0356-flow-tracking-accepts-only-flows-that-reached-the-user.md)). 후보 선별 · 구독 제안이 관심 설정을 쓰지 않는 조회로 읽고, 구독 제안은 세션 사용자의 화면 경로에서도 부른다([ADR-0211](../adr/0211-the-digest-consumer-query-of-interest-settings-writes-nothing-and-returns-followed-preferences-with-expanded-topics.md) · [ADR-0248](../adr/0248-the-digest-interests-and-topic-suggestion-queries-may-be-called-on-screen-paths-with-the-session-user.md)). 일정 · 생성 작업 · 수동 생성이 일정 목록 · 쓸 모델 · 사용자 시간대(관심사 히스토리도 읽는다)를, 수동 생성 상태가 사용자 하나의 일정을 읽는다. 구독 제안이 거절을 읽는다. 관심도가 주제 구독 변경(활성 중분류로 풀어 낸다) · 스토리라인 구독 변경 · 사용자 스토리라인(스토리라인 관심의 키가 되는 묶음)을 읽고, 후보 선별이 같은 재료의 추적 중인 사용자 스토리라인을 관심 스토리라인에 쓴다 |
-| `feedback` | [`EventFeedback`](feedback.md#eventfeedback--feedbackchange)`.dislikedAmong` · `changes` · `feedback` 이 선언한 항목 확인 인터페이스 `DigestItems` 구현 · 지운 항목의 항목 기록 지우기 [`DigestItemRemoval`](feedback.md#digestitemremoval)`.forget` | 후보 선별이 싫어요 사건을, 관심도가 기간의 좋아요 / 싫어요 이력(행마다 지금 사건)을 읽는다. 항목 확인을 구현해 좋아요 / 싫어요를 사용자의 다이제스트가 인용한 항목에만 받게 한다. `feedback` 은 이 모듈을 모르고 다이제스트를 ID 로만 든다([ADR-0196](../adr/0196-feedback-is-accepted-only-on-articles-cited-by-the-users-digest-and-digest-answers-through-an-interface-declared-by-feedback.md) · [ADR-0265](../adr/0265-feedback-is-pressed-once-per-digest-item-and-recorded-on-each-event-of-the-item-the-screen-shows-the-item-value-and-signals-use-event-records.md)). 지운 항목 섹션의 항목 기록을 같은 트랜잭션에서 지운다([ADR-0267](../adr/0267-removed-events-are-announced-by-event-and-feedback-deletes-their-feedback-with-recording-and-removal-ordered-by-a-fence.md)) |
+| `user` | `user` 가 선언한 이벤트 `DigestFailed` · `DigestCompleted` 와 실패 원인 `GenerationFailureCause` · `user` 가 선언한 공급 인터페이스 `DigestExposures` · `ReceivedStorylineTops` 구현 · 다이제스트가 읽는 관심 설정 `DigestInterestsDirectory` · 후보 선별이 받는 관심 [`CandidateInterestsDirectory`](user.md#candidateinterestsdirectory--candidateinterests) · 일정 목록 `DigestScheduleDirectory` · 쓸 모델 `DigestModelDirectory` · 사용자 시간대 `UserTimezones` · 사용자 하나의 일정 `UserDigestSchedules` | 다이제스트를 실패로 끝내는 트랜잭션에서 `DigestFailed` 를, 내용 있음 · 후보 없음으로 끝내는 트랜잭션에서 `DigestCompleted` 를 낸다. 받는 쪽이 선언한 이벤트다([ADR-0233](../adr/0233-digest-failure-notices-come-through-an-event-declared-by-the-receiving-user-module-for-every-failed-digest.md) · [ADR-0287](../adr/0287-user-storyline-summaries-are-made-and-stored-by-user-with-the-users-key-and-digest-supplies-the-flow-standing.md)). 공급 인터페이스로 노출(섹션 사건)과 흐름 추적이 받은 다이제스트 항목의 흐름인지에 답하고, `user` 는 이 모듈을 모른다([ADR-0356](../adr/0356-flow-tracking-accepts-only-flows-that-reached-the-user.md)). 후보 선별이 관심 설정을 쓰지 않는 조회로 읽고([ADR-0211](../adr/0211-the-digest-consumer-query-of-interest-settings-writes-nothing-and-returns-followed-preferences-with-expanded-topics.md)), 관심 판정(가중치 · 주제 거름 · 거른 꼭대기 · 관심 스토리라인)을 `CandidateInterestsDirectory` 로 받는다. 일정 · 생성 작업 · 수동 생성이 일정 목록 · 쓸 모델 · 사용자 시간대를, 수동 생성 상태가 사용자 하나의 일정을 읽는다 |
+| `feedback` | [`EventFeedback`](feedback.md#eventfeedback--feedbackchange)`.dislikedAmong` · `feedback` 이 선언한 항목 확인 인터페이스 `DigestItems` 구현 · 지운 항목의 항목 기록 지우기 [`DigestItemRemoval`](feedback.md#digestitemremoval)`.forget` | 후보 선별이 싫어요 사건을 읽는다. 항목 확인을 구현해 좋아요 / 싫어요를 사용자의 다이제스트가 인용한 항목에만 받게 한다. `feedback` 은 이 모듈을 모르고 다이제스트를 ID 로만 든다([ADR-0196](../adr/0196-feedback-is-accepted-only-on-articles-cited-by-the-users-digest-and-digest-answers-through-an-interface-declared-by-feedback.md) · [ADR-0265](../adr/0265-feedback-is-pressed-once-per-digest-item-and-recorded-on-each-event-of-the-item-the-screen-shows-the-item-value-and-signals-use-event-records.md)). 지운 항목 섹션의 항목 기록을 같은 트랜잭션에서 지운다([ADR-0267](../adr/0267-removed-events-are-announced-by-event-and-feedback-deletes-their-feedback-with-recording-and-removal-ordered-by-a-fence.md)) |
 | `platform` | 사용자 식별자 `UserId` · 로컬 개발 표시 `@LocalDevelopment` · LLM 출력 읽기 `OutputShape` · `StructuredOutputReader` · `StructuredOutputSchema` · 코드 포인트 자르기 `CodePoints` · 앱 시계 `AppClock` | 사용자를 식별한다. 로컬 대체물을 등록한다. 생성기의 출력을 읽는다. 길이 상한을 코드 포인트로 자른다. 지금 시각을 앱 시계로 읽는다 |
 
 #### DigestGenerator
@@ -824,7 +672,7 @@ public record TokenUsage(int inputTokens, int outputTokens) { }
 - `ShownDigestSql` — 날짜별로 보이는 다이제스트 조건의 정본. 받은 소식 · 다이제스트 조회 질의가 모두 쓴다(digest-R102)
 - `CoveringDigestSql` — 기간을 덮는 다이제스트 상태(`READY` · `EMPTY`) 조건의 정본. 직전 기간 끝(digest-R30)과 기간을 덮는 행의 가장 큰 ID(digest-R237) 질의가 쓴다
 - `JdbcItemRepository` — `ItemRepository` 의 JdbcClient 구현. 섹션 사건 · 섹션 · 다이제스트를 잇는 질의 하나다(digest-R14)
-- `JdbcExposureRepository` — `ExposureRepository` 의 JdbcClient 구현. 섹션 사건 · 섹션 · 다이제스트를 잇고 몫을 섹션마다 센다(digest-R155)
+- `JdbcExposureRepository` — `ExposureRepository` 의 JdbcClient 구현. 섹션 사건 · 섹션 · 다이제스트를 잇고 몫을 섹션마다 센다(user-R168)
 - 상태 · 내용 저장소는 Spring Data JDBC 다
 
 신뢰할 수 없는 입력은 생성기의 출력(digest-R4 ~ R6)과, 프롬프트에 싣는 기사 제목 · 요약문 · 출처 이름(digest-R26 의 사용자 구획 JSON 데이터)이다. 출력 원문 · 프롬프트는 로그 · 실패 메시지에 남기지 않는다(digest-R4 · R8).
@@ -1053,11 +901,11 @@ public record TokenUsage(int inputTokens, int outputTokens) { }
 - [ADR-0280](../adr/0280-events-of-followed-flows-outside-the-subscribed-topics-enter-one-per-flow-within-a-share-of-the-subscribed-seats-as-interest.md) — 주제 구독 밖 관심 스토리라인의 길
 
 - **digest-R15** — 후보 선별이 기사를 읽는 기간. 하위 규칙은 digest-R103 ~ R105 다
-- **digest-R16** — 후보 선별의 재료를 읽는 방법. 하위 규칙은 digest-R106 ~ R113 이다
+- **digest-R16** — 후보 선별의 재료를 읽는 방법. 하위 규칙은 digest-R106 ~ R108 · R110 ~ R113 · R246 이다
 - **digest-R17** — 후보 사건과 구독 필터(`CandidateEvents` · `UserFilter` · `SubscriptionFilter`). 하위 규칙은 digest-R114 ~ R117 이다
 - **digest-R18** — 순위(`CandidateRank`): 사건 점수 = 사건 중요도 × `low_confidence` 가중치 × 사건의 관심도 가중치다
   - `low_confidence` 가중치는 사건이 `low_confidence` 면 `SelectionRules.LOW_CONFIDENCE_WEIGHT` 0.7(측정 전)이다
-  - 사건의 관심도 가중치는 주제 가중치 × 스토리라인 가중치다. 주제 가중치는 사건 주제 중분류 가중치의 평균이고(digest-R23), 스토리라인 가중치는 사건 꼭대기 가중치의 평균이며 꼭대기가 없으면 1 이다(digest-R49)
+  - 사건의 관심도 가중치는 주제 가중치 × 스토리라인 가중치다. 주제 가중치는 사건 주제 중분류 가중치의 평균이고(user-R147), 스토리라인 가중치는 사건 꼭대기 가중치의 평균이며 꼭대기가 없으면 1 이다(user-R157)
   - 순서는 점수 내림차순(중요도가 없으면 맨 뒤) → 후보 사건의 기사 가운데 가장 늦은 발행 시각 내림차순 → 사건 ID 오름차순이다
   - 항목 점수(digest-R47)도 이 사건 점수를 쓴다
 - **digest-R19** — 큰 슬롯(`BigRowOrder` · `BigSlotPicker` · `CandidateEvents.big`). 하위 규칙은 digest-R118 ~ R125 다
@@ -1070,14 +918,13 @@ public record TokenUsage(int inputTokens, int outputTokens) { }
   - 결과는 순위 순서다
   - 몫은 최대 후보 수로 계산한다. 그래서 입력 토큰 예산이 구독 사건을 꼬리부터 자르면(digest-R22) 예산 뒤에는 몫이 지켜지지 않아, 순위 앞 한두 행이 남은 구독 자리를 다 쓸 수 있다
 - **digest-R22** — 입력 토큰 예산 · 선정 이유 · 생성의 입력(`CandidateCost` · `BudgetCut` · `CandidateSelector`). 하위 규칙은 digest-R126 ~ R132 다
-- **digest-R44** — 사건의 값(`EventShares` · `EventFacts` · `ActiveEvaluations.eventFacts`). 하위 규칙은 digest-R133 ~ R137 이다
 - **digest-R45** — 표본(`EventSample`): 사건마다 후보 사건의 기사(digest-R17 · R19) 가운데 `EventSample.ARTICLES_PER_EVENT` 5(측정 전) 건을 고른다
   - 순서는 (사건 ID, 기사 ID) 해시를 부호 없는 64비트로 견준 오름차순이고, 같으면 기사 ID 오름차순이다. 그 앞 5 건을 고른다
   - 해시는 `eventId × 0x9E3779B97F4A7C15 ^ articleId` 에 SplitMix64 의 마무리 섞기를 한 64비트 값이다. 실행 · JVM 과 무관하다
   - 표본은 발행 시각 · 기사 ID 순으로 둔다
   - 같은 사건 · 같은 기사들이면 언제나 같은 표본이다. 기사가 늘어도 앞서 뽑힌 기사는 해시가 그대로라 새 기사가 그보다 앞설 때만 밀린다
   - 표본이 생성에 넘기는 기사이고, 그 가운데 내용을 읽은 기사가 인용(digest-R7)이자 화면의 출처 기사다
-- **digest-R52** — 주제 구독 밖 관심 스토리라인의 길(`FollowedStorylines` · `CandidateSelector.shortlist` · `SelectionRules.FOLLOWED_SHARE`): 관심 스토리라인(digest-R51)의 사건을 스토리라인마다 한 사건 담는다
+- **digest-R52** — 주제 구독 밖 관심 스토리라인의 길(`FollowedStorylines` · `CandidateSelector.shortlist` · `SelectionRules.FOLLOWED_SHARE`): 관심 스토리라인(user-R159)의 사건을 스토리라인마다 한 사건 담는다
   - 대상은 사건 제외(digest-R17)를 지나고, 구독 행과 겹치지 않고, 큰 슬롯이 쓰지 않은 후보 사건이다. 후보 사건은 구독 필터 앞의 것이다(digest-R17)
   - 대상을 순위(digest-R18)로 훑어, 아직 대표가 없는 관심 스토리라인을 가진 사건을 담고 그 사건의 관심 스토리라인을 모두 채운 것으로 친다
   - 구독 행과 겹치는 관심 스토리라인의 사건은 이 길을 타지 않고 구독 필터의 순위로 다툰다
@@ -1091,16 +938,13 @@ public record TokenUsage(int inputTokens, int outputTokens) { }
   - 생성이 후보 행으로 다시 거른다(digest-R9)
 - **digest-R107** — 관심 설정은 `user` 의 조회로 읽는다. 계정이 없으면 생성의 입력이 없다(빈 값). 계정 상태는 보지 않는다
 - **digest-R108** — 태그 이름은 관심 설정 버전(활성 버전)의 `TagSetDirectory.names` 로 읽어 체계 순서로 늘어놓는다. 이름이 없는 키는 `IllegalStateException` 이다
-- **digest-R109** — 기사의 평가 키(주제 중분류 · 지역 · 대표 형식)는 평가 버전마다 `TagKeyLineage.toActive` 로 활성 키의 집합으로 푼다(`ActiveEvaluations` · `ActiveKeys`)
-  - 그 표의 활성 버전이 관심 설정의 키 버전과 다르면(조회 사이의 활성 전환) 처음부터 한 번 더 한다. 전체 시도 수는 `ActiveEvaluations.ATTEMPTS` 로 2 다. 그래도 다르면 `IllegalStateException` 이다
-  - 사건의 값(digest-R44)과 관심도 재료의 키 버전(digest-R25)도 같다
 - **digest-R110** — 평가는 `ArticleEvaluations.MAX_ARTICLES` 씩 나눠 읽는다
 - **digest-R111** — 기간 기사의 사건은 `EventDirectory.eventsOf` 로, 사건의 소속 기사는 `EventDirectory.articleIdsOf` 로 읽는다
   - 큰 슬롯은 큰 판정 행의 사건 가운데 기간 안 기사가 있는 사건만 값을 더 읽는다. 앞에서 읽은 사건은 다시 읽지 않는다
-- **digest-R112** — 관심도(digest-R23 ~ R25 · R49 ~ R51)를 먼저 읽는다. 그 뒤 값이 있는 사건의 꼭대기를 `StorylineDirectory.topsOf` 로 `MAX_TOP_EVENTS` 씩 읽어 후보 사건에 싣는다
+- **digest-R112** — 관심 판정(`user` 의 `CandidateInterestsDirectory`, user-R184 · R189 · R190)을 먼저 읽는다. 그 뒤 값이 있는 사건의 꼭대기를 `StorylineDirectory.topsOf` 로 `MAX_TOP_EVENTS` 씩 읽어 후보 사건에 싣는다
   - 큰 슬롯 사건 가운데 꼭대기를 모르는 사건은 큰 슬롯 재료를 읽은 뒤 더 읽는다
   - 항목 묶기(digest-R46)가 같은 꼭대기를 쓴다
-  - 추적 중인 사용자 스토리라인의 꼭대기는 관심도 재료가 읽은 묶음에서 낸다(`UserStorylines.trackedTops`, digest-R25 · R52)
+  - 새 길(digest-R52)이 쓰는 관심 스토리라인은 관심 판정의 `followedTops` 다. 추적 중인 사용자 스토리라인의 꼭대기가 든다(user-R190)
 - **digest-R113** — 그 사용자의 값이 싫어요인 사건을 `feedback` 의 `EventFeedback.dislikedAmong` 으로 `EventFeedback.MAX_EVENTS` 씩 묻는다
   - 구독 후보 사건은 구독 필터 앞에서 묻는다
   - 큰 슬롯 사건은 큰 판정 행의 기간 안 사건이 정해진 뒤에 묻는다. 큰 슬롯 사건은 구독 필터를 만든 뒤에야 정해진다
@@ -1109,12 +953,12 @@ public record TokenUsage(int inputTokens, int outputTokens) { }
   - 발행 시각이 읽는 기간의 시작 − `SelectionRules.PUBLISHED_LOOKBACK` 이상이다(경계 포함). `PUBLISHED_LOOKBACK` 은 24시간(측정 전)이다
   - 활성 키로 푼 형식이 제외 형식과 겹치지 않는다. 계보 없이 지운 형식은 걸리지 않는다
   - 소스가 있고 그 소스가 모두 제외 소스는 아니다. 소스가 여럿인 기사는 제외하지 않은 소스도 그 기사를 냈다
-- **digest-R115** — 후보는 사건이다. 그런 기사가 하나 이상이고 값이 있는(digest-R44) 사건이 후보 사건이다. 그 기사들이 발행 시각 · 기사 ID 순으로 후보 사건의 기사이고, 표본의 모집단이다(digest-R45)
+- **digest-R115** — 후보는 사건이다. 그런 기사가 하나 이상이고 값이 있는(tag-R199) 사건이 후보 사건이다. 그 기사들이 발행 시각 · 기사 ID 순으로 후보 사건의 기사이고, 표본의 모집단이다(digest-R45)
   - 기사의 지역 · 주제는 여기서 보지 않는다
 - **digest-R116** — 사건 제외(`UserFilter.passesEvent`)는 아래를 모두 지나는 사건만 남긴다. 판정 함수는 하나이고 큰 슬롯 사건(digest-R19)에도 같은 기사 제외 · 사건 제외 판정을 쓴다
   - 사건의 지역이 제외 지역과 겹치지 않는다
   - 그 사용자의 값이 싫어요인 사건이 아니다
-  - 사건에 꼭대기가 있다면 그 가운데 거른 꼭대기(digest-R51)가 아닌 것이 하나는 있다. 꼭대기가 없는 사건은 거름이 걸리지 않는다
+  - 사건에 꼭대기가 있다면 그 가운데 거른 꼭대기(user-R159)가 아닌 것이 하나는 있다. 꼭대기가 없는 사건은 거름이 걸리지 않는다
   - 싫어요인 사건 · 거른 꼭대기만 가진 사건은 그 사건의 다른 기사로도 들지 않는다
 - **digest-R117** — 구독 필터는 사건 제외를 지나고, 사건의 주제 중분류가 구독 행이 덮는 중분류와 하나라도 겹치는 사건이다
   - 주제가 없는 사건은 겹치지 않는다
@@ -1124,14 +968,14 @@ public record TokenUsage(int inputTokens, int outputTokens) { }
   - 후보가 없는 사건은 평균에 넣지 않고, 후보가 하나도 없는 행은 가중치 1 이다
   - 평균은 행의 후보 사건 전부다. 행마다 담는 10 개(digest-R121)와 다를 수 있다
 - **digest-R119** — 그 순서의 행을 앞에서부터 사용자의 큰 슬롯 수만큼 쓴다. 큰 슬롯 수가 0 이면 넣지 않는다
-  - 머리(`BigStoryline.storyline`)의 포함 나무 꼭대기가 거른 꼭대기(digest-R51, `UserFilter.passesStoryline`)인 행과, 사건을 하나도 내지 못한 행은 세지 않고 다음 행으로 간다
+  - 머리(`BigStoryline.storyline`)의 포함 나무 꼭대기가 거른 꼭대기(user-R159, `UserFilter.passesStoryline`)인 행과, 사건을 하나도 내지 못한 행은 세지 않고 다음 행으로 간다
   - 행의 위치는 놓은 순서의 순번이고, 큰 판정 행의 꼭대기 목록도 그 순번이다
 - **digest-R120** — 머리의 꼭대기는 `storyline` 의 `StorylineDirectory.topsOfStorylines`(storyline-R37)로 행의 머리를 한 번에 물어 정한다(`StorylineTopsQueries` · `BigRow.resolved`). 결과에 없는 머리(조회 사이에 지워진 스토리라인)는 머리 자신을 꼭대기로 본다
 - **digest-R121** — 행마다 닫은 사건 집합 가운데 기간 안 기사가 있는 사건을 기간 안 중요도 합 내림차순(같으면 사건 ID 오름차순)으로 `SelectionRules.BIG_EVENTS_PER_STORYLINE` 10(측정 전) 개까지 담는다. 후보가 없거나 앞 행이 쓴 사건은 세지 않고 다음 사건으로 간다
 - **digest-R122** — 큰 슬롯 사건은 아래를 모두 만족할 때 후보가 있다. 그 기사들이 후보 사건의 기사다
   - 그 사건의 기간 안 기사 가운데 평가가 있고 기사 제외(digest-R114 의 형식 · 소스)를 지난 기사가 있다
   - 사건이 사건 제외(digest-R116)를 지난다
-  - 사건의 주제 관심의 평균이 거름 기준 `InterestRules.EXCLUSION_THRESHOLD`(digest-R176) 이하(경계 포함)가 아니다(`InterestLevels.excluded`). 사건 주제 중분류 가중치의 평균(digest-R23)을 거름 기준을 같은 식으로 옮긴 가중치와 견주고, 주제가 없는 사건은 걸리지 않는다
+  - 사건의 주제 관심의 평균이 거름 기준(user-R189) 이하(경계 포함)가 아니다(관심 판정의 `topicExcluded`). 주제가 없는 사건은 걸리지 않는다
   - 값이 없는 사건은 후보가 없다
   - 구독 필터(주제)는 보지 않는다. 주제 거름은 큰 슬롯 사건에만 걸고 구독 후보 · digest-R52 에는 걸지 않는다
 - **digest-R123** — 큰 슬롯 사건은 최대 후보 수(사건 수) × `SelectionRules.BIG_SHARE` 를 내림한 수(`bigSeats`)를 넘지 않는다. `BIG_SHARE` 는 0.5(측정 전)다
@@ -1170,15 +1014,8 @@ public record TokenUsage(int inputTokens, int outputTokens) { }
   - 표본 기사의 값 — 기사, 선정 이유, 어림에 쓴 같은 읽기의 제목 · 요약문, 출처 이름(`ArticleDirectory.headlines`), 발행 시각, 붙은 주제 중분류 · 지역의 이름
   - 내용을 읽지 못한 표본 기사는 싣지 않는다
 - **digest-R132** — 구독도 큰 슬롯도 없으면 항목은 0 개다. 프로필이 있는 입력이고 생성은 `EMPTY` 다(digest-R8)
-- **digest-R133** — 사건의 값은 사건마다 평가 있는 소속 기사 전부로 센다. 평가 있는 소속 기사는 사건에 배정된 기사 가운데 평가가 있는 것이고, 평가는 활성 키로 푼 것이다
-  - 사용자 · 다이제스트 기간 · 제외와 무관한 공유 값이고 저장하지 않는다
-  - 후보 선별 · 큰 슬롯 · 관심도의 노출 사건 주제(digest-R25)가 같은 읽기(`ActiveEvaluations.eventFacts`)를 쓴다
-- **digest-R134** — 주제 중분류 · 지역은 그 키가 붙은 기사 수 ÷ 평가 있는 소속 기사 수가 `EventShares.SHARE_THRESHOLD` 이상(경계 포함)인 키다. `SHARE_THRESHOLD` 는 0.5(측정 전)다
-  - 그 종류의 키가 없는 기사도 분모에 든다
-  - 기사의 키는 붙은 주제 중분류와 붙은 지역이다. 붙은 주제 중분류는 태그 기준 이상인 것이고, `low_confidence` 기사는 가장 높은 하나다
-- **digest-R135** — 사건 중요도는 평가 있는 소속 기사 중요도의 최대다. 중요도가 있는 기사가 없으면 없다
-- **digest-R136** — 사건의 `low_confidence` 는 평가 있는 소속 기사가 모두 `low_confidence` 일 때다
-- **digest-R137** — 평가 있는 소속 기사가 없는 사건은 값이 없다. 후보가 되지 않는다(digest-R17 · R19)
+- **digest-R246** — 후보 선별의 한 시도는 관심(`user` 의 `CandidateInterestsDirectory`) · 기사의 값 · 사건의 값(`tag` 의 `ActiveEvaluations`)을 관심 설정의 키 버전으로 읽는다. 어느 하나라도 버전이 어긋나 빈 값이면 처음부터 한 번 더 한다
+  - 전체 시도 수는 `tag` 의 `ActiveEvaluations.ATTEMPTS` 로 2 다. 그래도 어긋나면 `IllegalStateException` 이다
 
 ### 항목 묶기와 가르기
 
@@ -1215,200 +1052,6 @@ public record TokenUsage(int inputTokens, int outputTokens) { }
   - 큰 판정 나무의 그런 항목과, 큰 화제 밖 자리가 남아 있는 동안 순위로 만난 그런 항목을 센다. 자리가 다 찬 뒤의 항목은 세지 않는다
   - 헤드라인 항목 수를 넘지 않는다. 생성의 입력이 나르고(digest-R131) 시작할 때 다이제스트 행에 적는다(digest-R57)
   - 출력에서 빠진 항목(digest-R6 · R27)이 아니다 — 처음 읽은 출력에 없던 항목 수 · 대체한 항목 수와 따로 센다
-
-### 관심도
-
-판단의 이유는 아래 ADR 에 있다.
-
-- [ADR-0222](../adr/0222-interest-per-subtopic-is-smoothed-reactions-over-exposures-with-a-half-life-and-exposures-are-all-ready-citations.md)
-- [ADR-0268](../adr/0268-interest-counts-exposures-and-reactions-per-event-splitting-an-item-weight-one-over-n-and-counting-an-event-once-with-its-latest-share.md)
-- [ADR-0266](../adr/0266-feedback-is-recorded-under-the-original-event-id-and-feedback-resolves-merged-events-through-event-when-reading-with-the-last-pressed-value-winning.md) — 합쳐진 사건
-- [ADR-0261](../adr/0261-event-topics-and-regions-are-keys-on-at-least-half-of-evaluated-members-importance-is-the-maximum-and-digest-counts-them-at-query-time.md)
-- [ADR-0277](../adr/0277-storyline-interest-is-counted-per-containment-tree-top-with-the-topic-formula-and-reactions-to-a-flow-seen-within-seven-days-go-to-the-storyline-only.md)
-- [ADR-0278](../adr/0278-followed-flows-are-tops-at-or-above-the-follow-threshold-or-subscribed-less-the-excluded-and-the-keep-threshold-is-0-2.md)
-- [ADR-0215](../adr/0215-interests-are-not-stored-entities-and-are-computed-from-signal-history-at-query-time.md)
-- [ADR-0028](../adr/0028-explicit-signals-and-interest-weighted-candidates.md)
-- [ADR-0283](../adr/0283-storyline-interest-is-keyed-by-user-storyline-and-its-value-is-spread-to-each-top-for-selection.md) — 스토리라인 관심의 키
-- [ADR-0294](../adr/0294-a-user-storyline-is-one-per-head-and-a-top-before-a-fork-belongs-to-several-of-them.md) — 묶음 여럿에 든 꼭대기
-- [ADR-0295](../adr/0295-the-subscription-signal-of-interest-is-a-term-outside-the-exposure-denominator-and-the-topic-value-is-below-the-presence-threshold.md) — 노출 분모 밖의 구독 항
-- [ADR-0298](../adr/0298-storyline-interest-drops-silent-exposures-before-the-latest-reacted-exposure-per-flow-and-topics-and-tracking-are-left-out.md) — 반응이 앞선 무반응 노출을 대신함
-
-- **digest-R23** — 관심의 산식(`InterestFormula` · `InterestConstants` · `InterestRules` · `TopicInterests`). 하위 규칙은 digest-R147 ~ R153 이다
-- **digest-R24** — 노출(`ExposureRepository` · `InterestWindow`). 하위 규칙은 digest-R154 ~ R157 이다
-- **digest-R25** — 재료와 신호 고르기(`InterestMaterials` · `InterestWindow` · `InterestSignals`). 하위 규칙은 digest-R158 ~ R165 다
-- **digest-R49** — 스토리라인 관심. 하위 규칙은 digest-R166 ~ R172 다
-- **digest-R50** — 반복과 나누기(`StorylineRepeats` · `StorylineKey` · `InterestSignals.topicExposed`). 하위 규칙은 digest-R173 ~ R175 다
-- **digest-R51** — 거른 꼭대기 · 관심 스토리라인 · 남길 스토리라인(`StorylineLevels`)과 그 공급. 하위 규칙은 digest-R176 ~ R180 이다
-- **digest-R147** — 식은 하나이고, 상수 · 성질은 키 종류마다 상수 집합(`InterestConstants`)이 갖는다. 상수 집합은 반감기 · K · γ · β 와 반응이 앞선 무반응 노출을 대신하는가를 싣는다
-  - 주제 관심의 단위는 활성 태그 체계의 주제 중분류이고, 상수 집합은 `InterestRules.TOPIC` 이다. 반감기 30일(측정 전) · K 3(측정 전) · γ 0.1(측정 전) · β 0.5(측정 전)이고 반응이 무반응 노출을 대신하지 않는다
-  - 스토리라인 상수 집합은 digest-R167 이다
-  - 주제의 γ 는 관심 있음 기준 θ(digest-R184)보다 작다. 구독 하나만으로는 관심 있음이 되지 않고, 시험이 지킨다
-- **digest-R148** — 기준 시각 T 에서 시각 at 의 무게는 w(at) = 0.5 ^ (경과 ÷ 반감기)이고, 경과는 max(0, T − at)다. T 뒤의 시각은 무게 1 이다
-- **digest-R149** — 키 k 마다 세 합을 센다
-  - 노출 E = k 를 가진 노출 사건의 w(노출 시각) × 몫 × 몫 배수의 합
-  - 반응 F = 같은 사건의 w(노출 시각) × 몫 × 몫 배수 × 반응 값의 합. 반응 값은 좋아요 +1 · 싫어요 −1 · 없음 0 이다
-  - 구독 S = k 를 가진 구독 신호의 w(바꾼 시각) × 변경 값 × 몫의 합. 변경 값은 더함 +1 · 뺌 −1 이다
-  - 노출 사건의 노출 시각 · 몫 · 반응은 digest-R24 · R25 가 사건마다 하나로 정한다
-  - 주제 관심의 노출 사건은 주제가 있고 반복이 아닌 주제 쪽 사건(digest-R50)이고, 몫 배수는 사건의 주제(digest-R44)마다 1 이다. 구독 신호는 주제 구독 변경이고 푼 중분류마다 몫 1 이다
-- **digest-R150** — 반응이 앞선 무반응 노출을 대신하는 상수 집합이면, 키 k 마다 k 에 반응(좋아요 · 싫어요)한 노출 사건 가운데 가장 늦은 노출 시각보다 엄격히 앞선 무반응 사건(반응 없음)은 k 의 E 에서 뺀다. 무반응 노출은 코드에서 "침묵"이라 부른다
-  - 반응 뒤 · 같은 시각의 무반응 사건은 남는다
-  - 사건 하나가 키 여럿에 들면 키마다 따로 정한다
-  - 구독 신호는 이 기준을 만들지 않는다
-- **digest-R151** — 관심 x 는 F ÷ (E + K) + γ × S 를 −1 ~ 1 로 자른 값(clamp)이고, 가중치 g = `NEUTRAL` 1 + β × x 다. 주제 상수 집합이면 g 는 0.5 ~ 1.5 다
-  - 구독 항 γ × S 는 노출 분모 밖이라 노출이 쌓여도 묽어지지 않는다. γ 는 구독 변경 하나가 관심 x 에 더하는 값이다
-  - 관심 x 는 `InterestFormula.levels` 가 키 → 값으로 내고, 주제 관심은 `InterestLevels` 가 담는다. 가중치는 `InterestLevels.weights` 가 옮긴다
-  - 후보 순위는 가중치를 쓰고, 관심사 히스토리 · 구독 제안은 관심을 쓴다
-- **digest-R152** — 노출도 구독 신호도 없는 중분류는 관심 0 · 가중치 1(중립)이다. 사건의 주제 가중치(`TopicInterests.weightOf`)는 그 사건 주제 중분류(digest-R44) 가중치의 산술 평균이고, 주제가 없으면 1 이다
-- **digest-R153** — 관심은 조회할 때 계산하고 저장하지 않는다. 관심사에 저장 행 · ID 가 없다
-- **digest-R154** — 노출은 그 사용자의 `READY` 다이제스트 가운데 끝낸 시각이 범위 안인 것의 섹션 사건 행이다
-  - 같은 날짜의 가려진 다이제스트도 센다. 반응을 받는 범위(digest-R14)와 같다
-  - 받은 소식(digest-R13)과 다른 정의다
-- **digest-R155** — 저장소(`ExposureRepository`)는 섹션 사건 행마다 (다이제스트, 그 다이제스트의 날짜, 섹션에 쓴 사건, 그 다이제스트를 끝낸 시각, 몫)을 낸다. 행은 끝낸 시각 · 다이제스트 · 사건 순이고, 사건은 섹션에 쓴 ID 그대로다
-  - 날짜는 반복 판정(digest-R50)이 쓴다
-  - 몫은 1 ÷ 그 섹션의 사건 행 수다. 항목 하나의 무게 1 을 그 사건들에 나눈 값이고, 행 수는 생성 때 항목에 든 수라 그 뒤 지운 사건도 센다
-- **digest-R156** — 재료는 행의 사건을 지금 사건으로 푼다(`event` 의 `EventDirectory.currentOf`). 합쳐진 사건은 남는 사건으로 풀고, 지운 사건의 행은 버린다
-- **digest-R157** — 산식에는 지금 사건마다 창 안에서 한 번 든다(`InterestWindow`)
-  - 노출 시각은 (끝낸 시각, 다이제스트 ID)가 가장 큰 다이제스트의 끝낸 시각이다
-  - 몫은 그 다이제스트에서 그 사건으로 풀린 행들의 몫 합이고, 1 을 넘으면 1 이다
-  - 한 항목의 사건들이 합쳐지면 그 항목의 무게가 남는 사건에 모인다. 항목 {a, b, c} 의 a · b 가 b 로 합쳐지면 b 의 몫은 2/3 이다
-  - 서로 다른 항목에서 한 사건으로 풀리면 1 로 자른다
-  - 끝낸 시각이 같은 다이제스트 둘의 몫은 섞이지 않는다
-- **digest-R158** — 재료는 범위 하나에서 한 번 읽고, 기준 시각마다 창 [기준 시각 − 창 길이, 창 끝)의 행만 쓴다
-  - 창 길이 = 두 상수 집합(`TOPIC` · `STORYLINE`) 반감기의 큰 쪽 × `LOOKBACK_HALF_LIVES` 다. `LOOKBACK_HALF_LIVES` 는 4(측정 전)이고 창 길이는 지금 120일이다. 창 시작의 정본은 `InterestWindow.start` 다
-  - 다이제스트의 기준 시각은 기간 끝이고 창 끝은 부르는 시각이다. 기간 끝 뒤의 노출 · 반응 · 구독 변경도 무게 1 로 센다
-  - 창 끝이 창 시작 이하이면 빈 창이다
-- **digest-R159** — 노출 사건의 주제는 사건의 주제(digest-R44)다. 지금 사건의 배정 기사(`EventDirectory.articleIdsOf`)의 평가를 활성 중분류로 푼 것이다
-  - 평가 있는 소속 기사가 없는 사건은 주제 관심에 들지 않는다. 스토리라인 관심에는 든다(digest-R49)
-- **digest-R160** — 노출 사건의 꼭대기는 `storyline` 의 `StorylineDirectory.topsOf` 로 조회 때 지금 관계로 푼다. 소속이 없는 사건은 꼭대기가 없다
-- **digest-R161** — 반응은 창 안 이력(`EventFeedback.changes`) 가운데 지금 사건이 그 사건인 행의 기록 순 마지막 값이다. 없으면 없음이다
-  - 기록한 사건이 달라도 같은 사건으로 풀리면 한 줄기다. [feedback Spec](feedback.md#소비자-조회와-합쳐진-사건-풀기) feedback-R8 의 마지막으로 누른 값을 창 안 이력에 쓴 것이다
-  - 지운 사건의 행은 버린다
-  - 반응은 그 사건의 노출 시각 · 몫으로 무게를 받는다. 노출되지 않은 사건의 반응은 버린다
-  - 창 시작 앞에 누른 반응은 읽지 않는다. 창 시작을 걸쳐 같은 사건이 다시 노출된 경우에만 그 반응을 없음으로 센다
-- **digest-R162** — 주제 구독 변경(`user` 의 `TopicSubscriptionHistory`)은 원인이 사용자인 행만 신호이고, 푼 활성 중분류마다 몫 1 이다
-- **digest-R163** — 스토리라인 구독 변경(`StorylineSubscriptionDirectory.changes`)은 원인이 사용자이고 지금도 있는 스토리라인(합쳐졌으면 남는 쪽)의 행만 스토리라인 관심의 신호다
-  - 그 스토리라인의 지금 꼭대기(`StorylineDirectory.topsOfStorylines`)의 묶음 모두에 몫 1 로 든다(digest-R49)
-  - 주제 관심에는 들지 않는다
-  - 꼭대기를 모르는(그 사이 지워진) 스토리라인의 변경과, 원인이 갈라져 물려받음(`STORYLINE_SPLIT`)인 행은 신호가 아니다
-- **digest-R164** — 묶음(`UserStorylines`)은 `user` 의 `UserStorylineDirectory.of(사용자, 범위 시작, 범위 끝)` 을 재료와 같은 범위로 읽어 낸다. 이 조회는 쓰지 않는다([user-R66](user.md#사용자-스토리라인))
-  - 사용자 스토리라인마다 묶음 하나이고(번호는 받은 순서) 추적 중인지를 함께 싣는다
-  - 갈라지기 전 꼭대기는 묶음 여럿에 든다
-  - 범위 전체의 신호와 지금 관계로 낸 묶음 하나를 모든 기준 시각이 함께 쓴다. 지난 관계는 저장하지 않는다
-- **digest-R165** — 재료의 키를 푼 활성 버전이 맞출 버전과 다르면 빈 값이다. 키를 푼 버전은 노출 사건의 소속 기사의 계보 표와 주제 구독 변경 조회가 낸 버전이다
-  - 후보 선별(digest-R16) · 관심사 히스토리(digest-R37)가 처음부터 다시 한다
-- **digest-R166** — 스토리라인 관심의 키는 묶음(`UserStorylines`, digest-R164)이다. 값은 그 묶음의 모든 꼭대기([storyline-R37](storyline.md#공개-조회))에 펼친다
-  - 묶음 여럿에 든 꼭대기(갈라지기 전 꼭대기)의 값은 그 묶음 값들의 산술 평균이다(`StorylineLevels.ofUserStorylines`)
-- **digest-R167** — 스토리라인 관심은 digest-R23 의 산식을 상수 집합 `InterestRules.STORYLINE` 으로 쓴다. 반감기 30일(측정 전) · K 3(측정 전) · γ 1/3(측정 전) · β 0.5(측정 전)이고 반응이 앞선 무반응 노출을 대신한다
-  - γ 와 대신함이 주제 상수 집합과 다르다
-  - 스토리라인 구독 변경은 앞선 무반응 노출을 대신하는 반응이 아니다
-- **digest-R168** — 스토리라인 관심의 노출 사건(`InterestWindow` · `InterestSignals.storylineExposed`)은 묶음이 있는 꼭대기를 가진 노출 사건 전부다. 반복이든 아니든, 주제가 없어도 든다
-  - 사건의 꼭대기가 k 개면 꼭대기마다 그 꼭대기의 묶음 모두에 몫 배수 1/k 로 온전히 든다. 갈라지기 전 꼭대기는 사용자 스토리라인마다 나누지 않는다
-  - 같은 묶음의 꼭대기 둘이면 더한다. 합은 1 을 넘지 않아 한 사건이 스토리라인 관심에 1 을 넘게 들지 않는다
-  - 묶음이 없는 꼭대기의 몫은 버린다
-  - 이 노출 사건 가운데 그 묶음에 반응한 가장 늦은 노출보다 앞선 무반응 사건은 그 묶음의 E 에서 빠진다(digest-R150)
-- **digest-R169** — 스토리라인 관심의 구독 신호(`InterestSignals.storylines`)는 스토리라인 구독 변경(digest-R163)이고 그 꼭대기의 묶음 모두에 몫 1 이다. 원인이 사용자인 이력 행마다 하나라, 한 묶음의 스토리라인 둘을 추적하면 +2 다
-- **digest-R170** — 묶음이 없는 꼭대기는 스토리라인 관심이 없다(0, 중립). 사용자가 관심 신호를 준 적 없는 스토리라인의 노출은 스토리라인 관심에 들지 않는다
-- **digest-R171** — 스토리라인의 가중치 g = `NEUTRAL` 1 + β × x 다(`StorylineInterests`). 사건의 스토리라인 가중치(`StorylineInterests.weightOf`)는 그 사건 꼭대기 가중치의 산술 평균이고, 꼭대기가 없으면 1 이다. 사건의 관심도 가중치는 주제 가중치 × 스토리라인 가중치(`InterestWeights`)다(digest-R18)
-- **digest-R172** — 꼭대기 · 묶음은 조회 때 지금 관계로 푼다. 포함 · 이어짐이 나중에 맺어지거나 사라지면 과거 노출의 꼭대기 · 묶음 · 반복 판정도 바뀐다
-- **digest-R173** — 스토리라인은 꼭대기의 묶음이고(여럿이면 묶음마다), 묶음이 없는 꼭대기는 그 꼭대기가 스토리라인이다(`StorylineKey`). 사건 e 는 아래를 모두 만족하면 반복이다(`StorylineRepeats`)
-  - e 에 꼭대기가 있다
-  - 그 꼭대기의 스토리라인 가운데 하나라도 가진 창 안 노출 행(어느 사건이든) 가운데, 다이제스트 날짜 d 가 e 의 첫 노출 날짜 − `STORYLINE_REPEAT_WINDOW` 이상 · 첫 노출 날짜 미만인 행이 있다. `STORYLINE_REPEAT_WINDOW` 는 7일(측정 전)이다
-  - 그래서 이어진 앞 스토리라인을 본 뒤 7일 안의 뒤 스토리라인 첫 사건은 반복이다
-- **digest-R174** — 반복의 기준은 그 사건의 창 안 첫 노출 날짜다. 같은 사건이 뒤에 다시 노출돼도 판정이 바뀌지 않는다
-  - 같은 날짜를 다시 만든 다이제스트는 앞선 날짜가 아니다
-  - 창 밖 행은 보지 않는다. 첫 노출이 창 시작 7일 안이면 그 앞 노출을 보지 못해 반복이 아니다(창 시작의 무게는 1/16)
-- **digest-R175** — 사건마다 판정 하나로 노출과 반응이 같은 길을 간다(`InterestSignals.topicExposed`)
-  - 꼭대기가 없는 사건은 주제 관심에만 든다
-  - 처음 본 스토리라인의 사건(꼭대기가 있고 반복이 아닌 사건)은 주제 관심에 들고, 꼭대기에 묶음이 있으면 스토리라인 관심에도 든다
-  - 반복인 사건은 스토리라인 관심에만 든다
-  - 노출 · 반응의 무게는 가장 늦은 노출이다(digest-R24)
-- **digest-R176** — 거른 꼭대기(`excluded`)는 스토리라인 관심 x ≤ `EXCLUSION_THRESHOLD`(경계 포함)인 꼭대기다. `EXCLUSION_THRESHOLD` 는 −0.2(측정 전)이고 큰 슬롯 사건의 주제 거름(digest-R122)과 같은 상수다
-  - 묶음 여럿에 든 꼭대기는 그 묶음 값이 모두 그 기준 이하일 때만이다
-  - 추적한 묶음은 구독 항 γ × S 가 더해진다(추적 하나 · 무게 1 이면 1/3). 그래서 반응 항 F ÷ (E + K) 가 그만큼 더 내려가야 거른다
-  - 거른 꼭대기는 사건 제외(digest-R17)와 큰 판정 행 머리의 꼭대기 판정(digest-R19)이 쓴다
-- **digest-R177** — 관심 스토리라인(`followed`)은 아래 둘에서 거른 꼭대기를 뺀 것이다
-  - x ≥ `STORYLINE_FOLLOW_THRESHOLD` 인 꼭대기. 묶음 여럿이면 그 가운데 하나라도다. `STORYLINE_FOLLOW_THRESHOLD` 는 0.35(측정 전)다
-  - 추적 중인 사용자 스토리라인의 모든 꼭대기(`UserStorylines.trackedTops`). 추적한 사용자 스토리라인과 그 스토리라인이 이어짐으로 따라가는 뒤 스토리라인이다
-  - 거름이 앞서므로, 추적한 사용자 스토리라인도 거른 꼭대기면 관심 스토리라인이 아니다
-  - 관심 스토리라인은 주제 구독 밖 관심 스토리라인의 길(digest-R52)이 쓴다
-- **digest-R178** — 남길 스토리라인(`kept`)은 x ≥ `STORYLINE_KEEP_THRESHOLD` 인 꼭대기다. 묶음 여럿이면 그 가운데 하나라도다. `STORYLINE_KEEP_THRESHOLD` 는 0.2(측정 전)다
-  - 한 번 보인 스토리라인을 남길 기준이고 공개 조회가 없다. 화면용 조회는 그것을 쓰는 화면이 연다([ADR-0278](../adr/0278-followed-flows-are-tops-at-or-above-the-follow-threshold-or-subscribed-less-the-excluded-and-the-keep-threshold-is-0-2.md))
-- **digest-R179** — 가중치 · 관심 값은 묶음 값의 평균을 쓰고, 거름 · 관심 스토리라인 · 남길 스토리라인은 묶음마다의 값으로 판정한다
-- **digest-R180** — 지금을 기준 시각으로 둔 관심 스토리라인과 남길 스토리라인은 `user` 가 선언한 `StorylineStandingNow` 로도 답한다(`StorylineStandingService`)
-  - 계정이 없으면 빈 값이다
-  - 재료의 키 버전이 `ActiveEvaluations.ATTEMPTS` 번 모두 어긋나면 `IllegalStateException` 이다
-  - `user` 의 정리 실행이 정리를 만들 스토리라인 · 남길 스토리라인을 가릴 때 부른다([user Spec](user.md#사용자-스토리라인의-정리) user-R68 · R69)
-
-### 관심사 히스토리
-
-판단의 이유는 아래 ADR 에 있다.
-
-- [ADR-0225](../adr/0225-interest-history-values-read-only-the-window-before-each-reference-time-and-the-period-in-progress-is-measured-at-the-call.md)
-- [ADR-0226](../adr/0226-new-and-lost-interests-are-neighbouring-periods-crossing-one-threshold-on-the-interest-value.md)
-- [ADR-0227](../adr/0227-the-interest-history-shows-subtopic-interest-and-the-users-own-topic-subscription-changes-only.md)
-- [ADR-0228](../adr/0228-consumer-queries-scoped-by-a-user-argument-may-be-called-on-screen-paths-with-the-session-user.md)
-- [ADR-0229](../adr/0229-interest-history-periods-are-monday-weeks-and-calendar-months-in-the-users-zone-and-the-query-takes-a-span-or-reference-times.md)
-- [ADR-0215](../adr/0215-interests-are-not-stored-entities-and-are-computed-from-signal-history-at-query-time.md)
-- [ADR-0293](../adr/0293-the-interest-history-also-shows-the-interest-of-summarized-flows.md) — 스토리라인이 보이고 사라지는 판정
-
-- **digest-R34** — 기간 경계(`InterestPeriods`). 하위 규칙은 digest-R181 ~ R183 이다
-- **digest-R35** — 기준 시각마다의 관심(`InterestTimelines` · `InterestWindow`): 재료는 첫 기준 시각의 창 시작부터 마지막 기준 시각까지 한 번 읽는다. 기준 시각 T 마다 창 끝을 T 로 둔 주제 관심을 digest-R23 의 산식으로 낸다
-  - 반복 판정(digest-R50)도 T 의 창 안 행으로 한다
-  - T 뒤의 노출 · 반응 · 구독 변경은 그 기간에 들지 않는다
-  - 같은 창의 스토리라인 관심(digest-R49)도 꼭대기마다 낸다. 신호가 있는 꼭대기만이다
-  - 주제는 활성 체계의 중분류다. 지난 기간의 노출 사건(소속 기사의 평가) · 구독도 계보로 활성 키로 풀린다
-- **digest-R36** — 관심사 히스토리의 판정(`InterestShifts` · `InterestTimelines` · `InterestRules.PRESENCE_THRESHOLD`). 하위 규칙은 digest-R184 ~ R187 이다
-- **digest-R37** — 조회(`InterestHistoryService`)의 빈 값과 실패
-  - 계정이 없으면(`UserTimezones` 가 빈 값) 빈 값이다
-  - 맞출 버전은 그때의 활성 버전이다. 재료의 키 버전이 어긋나면 처음부터 다시 하고, `ActiveEvaluations.ATTEMPTS` 번 모두 어긋나면 `IllegalStateException` 이다
-  - 기준 시각 조건(둘 이상 · 시간 순, 같은 시각 허용)은 재료를 읽기 전에 본다. 앞이 뒤보다 늦으면 `IllegalArgumentException` 이다
-  - 리포트는 백그라운드 작업으로 `at` 을 자기 경계로 부른다
-- **digest-R181** — 기간은 사용자 시간대에서 주는 월요일, 월은 1일에 시작한다. 경계는 그날의 시작 시각이고, 자정이 없는 날은 첫 유효 시각이다
-  - 사용자 시간대는 `user` 의 `UserTimezones` 다. 관심 설정의 시간대이고, 설정 행이 없으면 계정을 만들 때의 값이다
-- **digest-R182** — 부르는 시각을 담은 기간을 마지막으로 `span.count()` + 1 개를 만든다. 맨 앞은 견줌용이다
-  - 지난 기간의 기준 시각은 기간 끝, 진행 중인 기간의 기준 시각은 부르는 시각이다
-  - 기간이 시작되는 정각에 부르면 앞 기간 끝과 같은 기준 시각이다. 그래서 진행 중인 기간은 앞 기간과 관심이 같고 변화가 없다
-- **digest-R183** — 고를 수 있는 기간은 `InterestHistorySpan` 이다. 주 13 · 26 · 52, 월 12 · 24 · 36 이고, 처음은 13주다. 단위를 바꾸면 주 13 · 월 12 다
-- **digest-R184** — 관심 있음 = 관심 ≥ θ 다. θ 는 `InterestRules.PRESENCE_THRESHOLD` 0.2(측정 전)다
-  - 새로 생긴 관심은 이번 기준 시각에 관심 있음이고 앞 기준 시각에 아닌 중분류다. 사라진 관심은 그 반대다
-  - 싫어요 쪽(관심 ≤ −θ)은 관심 있음이 아니다
-- **digest-R185** — 드러난 주제는 보인 기간(견줌용 제외) 가운데 한 번이라도 |관심| ≥ θ 인 중분류다
-- **digest-R186** — 기간마다의 주제 구독 변경은 앞 기준 시각 이상 · 이 기준 시각 미만에 원인이 사용자이고 푼 중분류가 있는 주제 구독 이력 행이다. 관심 신호와 같은 고르기다(`InterestSignals.subscriberTopicChanges`)
-  - 좋아요 / 싫어요 · 스토리라인 구독 이력은 행으로 내지 않는다
-- **digest-R187** — 스토리라인이 보이고 사라지는 판정(`StorylineShifts`)의 기준은 digest-R51 의 것 그대로다
-  - 꼭대기는 스토리라인 관심이 관심 스토리라인 기준(`STORYLINE_FOLLOW_THRESHOLD`, digest-R177) 이상이면 보인다. 한 번 보인 꼭대기는 남길 기준(`STORYLINE_KEEP_THRESHOLD`, digest-R178) 이상인 동안 남는다
-  - 보이게 된 꼭대기는 앞 기준 시각에 보이지 않았고 이번에 보이는 것이다. 보이지 않게 된 꼭대기는 그 반대다
-  - 맨 앞(견줌용) 기준 시각에 보이는 것은 관심 스토리라인 기준 이상인 꼭대기뿐이다
-  - 추적은 넣지 않고 관심 값만으로 본다
-
-### 구독 제안
-
-판단의 이유는 아래 ADR 에 있다.
-
-- [ADR-0245](../adr/0245-a-topic-suggestion-is-made-when-the-current-interest-of-an-unsubscribed-subtopic-reaches-its-own-threshold.md)
-- [ADR-0246](../adr/0246-a-declined-topic-suggestion-returns-only-after-a-period-and-a-higher-interest-and-a-decline-is-not-an-interest-signal.md)
-- [ADR-0247](../adr/0247-topic-suggestion-declines-are-kept-by-user-with-the-recorded-version-and-digest-answers-the-interest-at-decline-through-an-interface-declared-by-user.md)
-- [ADR-0248](../adr/0248-the-digest-interests-and-topic-suggestion-queries-may-be-called-on-screen-paths-with-the-session-user.md)
-- [ADR-0028](../adr/0028-explicit-signals-and-interest-weighted-candidates.md)
-
-- **digest-R41** — 구독 제안의 판정(`TopicSuggestionRule` · `InterestRules`). 하위 규칙은 digest-R188 ~ R190 이다
-- **digest-R42** — 조회(`TopicSuggestionService.suggestionsOf`)의 빈 값과 실패
-  - `user` 의 `DigestInterestsDirectory` 가 빈 값이면(계정 없음) 빈 값이다
-  - 맞출 버전은 그 관심 설정의 키 버전이다. `TopicSuggestionDeclines` 가 낸 버전이 다르거나 관심도 재료(`CurrentInterests`)의 키 버전이 다르면 처음부터 다시 한다. `ActiveEvaluations.ATTEMPTS` 번 모두 어긋나면 `IllegalStateException` 이다
-  - 구독한 중분류는 구독 행의 덮는 중분류 합집합이고, 순서 표는 그 버전의 `TagSetDirectory.names` 다
-  - 저장하지 않는다
-- **digest-R43** — 거절 때 관심(`TopicSuggestionService.levelOf`, `user` 의 `TopicInterestNow` 구현)
-  - 주어진 버전이 지금 활성 버전과 다르거나 계정이 없으면(`UserTimezones` 가 빈 값) 빈 값이다
-  - 아니면 `CurrentInterests` 로 그 버전의 지금 관심을 내어 그 중분류의 x 를 낸다. 신호가 없으면 0 이다
-  - 재료의 키 버전이 어긋나면 빈 값이다. 다시 하지 않고, 부르는 쪽이 버전이 바뀐 것으로 다룬다
-- **digest-R188** — 지금의 관심이 있는 활성 중분류 t 가운데 아래를 모두 지나는 것을 제안한다. 지금의 관심은 기준 시각 = 창 끝 = 부르는 시각으로 둔 digest-R23 의 산식 · digest-R25 의 창의 값이다
-  - 관심 x ≥ `SUGGESTION_THRESHOLD` 다. `SUGGESTION_THRESHOLD` 는 0.35(측정 전)이고 "관심 있음" θ 와 따로 둔 값이다
-  - 구독 행이 덮는 중분류가 아니다. 대분류 구독은 하위 전체를 덮는다
-  - 거절이 없거나, 거절 시각 + `SUGGESTION_DECLINE_PERIOD` 가 되었고(그 시각 포함) 지금 x 가 거절 때 x 보다 엄격히 크다. `SUGGESTION_DECLINE_PERIOD` 는 90일(측정 전)이다. 같거나 작으면 내지 않고, 거절 때 x 가 상한 1 이면 다시 내지 않는다
-- **digest-R189** — 제안의 순서는 관심 내림차순이고, 같으면 태그 체계 순(`TagSetNames.topicOrder`)이다
-- **digest-R190** — 구독하지 않은 중분류의 노출은 그 중분류가 사건의 주제(digest-R44)인 노출 사건에서 생긴다. 그런 사건은 큰 슬롯 사건, 주제 구독 밖 관심 스토리라인의 길로 든 사건(digest-R52), 구독한 중분류와 함께 그 중분류도 주제인 구독 사건이다
-  - 한 사건의 반응은 그 사건 주제의 중분류마다 그대로 든다(digest-R23)
-  - 제안은 큰 판정을 직접 부르지 않는다. 거절은 관심 재료가 아니다
 
 ### 로컬 대체물
 
@@ -1667,6 +1310,70 @@ public record TokenUsage(int inputTokens, int outputTokens) { }
 ### 폐지한 규칙
 
 - **digest-R20** — (폐지 — 후보가 사건이라 같은 사건은 후보로 한 번 든다(digest-R17). 큰 슬롯이 쓴 사건을 구독 후보에서 빼는 일은 digest-R21)
+- **digest-R23** — (폐지 — [user-R147](user.md#관심도))
+- **digest-R24** — (폐지 — [user-R148](user.md#관심도))
+- **digest-R25** — (폐지 — [user-R149](user.md#관심도))
+- **digest-R34** — (폐지 — [user-R150](user.md#관심사-히스토리))
+- **digest-R35** — (폐지 — [user-R151](user.md#관심사-히스토리))
+- **digest-R36** — (폐지 — [user-R152](user.md#관심사-히스토리))
+- **digest-R37** — (폐지 — [user-R153](user.md#관심사-히스토리))
+- **digest-R41** — (폐지 — [user-R154](user.md#구독-제안))
+- **digest-R42** — (폐지 — [user-R155](user.md#구독-제안))
+- **digest-R43** — (폐지 — [user-R156](user.md#구독-제안))
+- **digest-R44** — (폐지 — [tag-R199](tag.md#활성-키와-묶음의-값))
+- **digest-R49** — (폐지 — [user-R157](user.md#관심도))
+- **digest-R50** — (폐지 — [user-R158](user.md#관심도))
+- **digest-R51** — (폐지 — [user-R159](user.md#관심도))
+- **digest-R109** — (폐지 — 활성 키 풀기는 [tag-R200](tag.md#활성-키와-묶음의-값), 버전이 어긋날 때 다시 하기는 digest-R246)
+- **digest-R133** — (폐지 — [tag-R201](tag.md#활성-키와-묶음의-값))
+- **digest-R134** — (폐지 — [tag-R202](tag.md#활성-키와-묶음의-값))
+- **digest-R135** — (폐지 — [tag-R203](tag.md#활성-키와-묶음의-값))
+- **digest-R136** — (폐지 — [tag-R204](tag.md#활성-키와-묶음의-값))
+- **digest-R137** — (폐지 — [tag-R205](tag.md#활성-키와-묶음의-값))
+- **digest-R147** — (폐지 — [user-R160](user.md#관심도))
+- **digest-R148** — (폐지 — [user-R161](user.md#관심도))
+- **digest-R149** — (폐지 — [user-R162](user.md#관심도))
+- **digest-R150** — (폐지 — [user-R163](user.md#관심도))
+- **digest-R151** — (폐지 — [user-R164](user.md#관심도))
+- **digest-R152** — (폐지 — [user-R165](user.md#관심도))
+- **digest-R153** — (폐지 — [user-R166](user.md#관심도))
+- **digest-R154** — (폐지 — [user-R167](user.md#관심도))
+- **digest-R155** — (폐지 — [user-R168](user.md#관심도))
+- **digest-R156** — (폐지 — [user-R169](user.md#관심도))
+- **digest-R157** — (폐지 — [user-R170](user.md#관심도))
+- **digest-R158** — (폐지 — [user-R171](user.md#관심도))
+- **digest-R159** — (폐지 — [user-R172](user.md#관심도))
+- **digest-R160** — (폐지 — [user-R173](user.md#관심도))
+- **digest-R161** — (폐지 — [user-R174](user.md#관심도))
+- **digest-R162** — (폐지 — [user-R175](user.md#관심도))
+- **digest-R163** — (폐지 — [user-R176](user.md#관심도))
+- **digest-R164** — (폐지 — [user-R177](user.md#관심도))
+- **digest-R165** — (폐지 — [user-R178](user.md#관심도))
+- **digest-R166** — (폐지 — [user-R179](user.md#관심도))
+- **digest-R167** — (폐지 — [user-R180](user.md#관심도))
+- **digest-R168** — (폐지 — [user-R181](user.md#관심도))
+- **digest-R169** — (폐지 — [user-R182](user.md#관심도))
+- **digest-R170** — (폐지 — [user-R183](user.md#관심도))
+- **digest-R171** — (폐지 — [user-R184](user.md#관심도))
+- **digest-R172** — (폐지 — [user-R185](user.md#관심도))
+- **digest-R173** — (폐지 — [user-R186](user.md#관심도))
+- **digest-R174** — (폐지 — [user-R187](user.md#관심도))
+- **digest-R175** — (폐지 — [user-R188](user.md#관심도))
+- **digest-R176** — (폐지 — [user-R189](user.md#관심도))
+- **digest-R177** — (폐지 — [user-R190](user.md#관심도))
+- **digest-R178** — (폐지 — [user-R191](user.md#관심도))
+- **digest-R179** — (폐지 — [user-R192](user.md#관심도))
+- **digest-R180** — (폐지 — [user-R193](user.md#관심도))
+- **digest-R181** — (폐지 — [user-R194](user.md#관심사-히스토리))
+- **digest-R182** — (폐지 — [user-R195](user.md#관심사-히스토리))
+- **digest-R183** — (폐지 — [user-R196](user.md#관심사-히스토리))
+- **digest-R184** — (폐지 — [user-R197](user.md#관심사-히스토리))
+- **digest-R185** — (폐지 — [user-R198](user.md#관심사-히스토리))
+- **digest-R186** — (폐지 — [user-R199](user.md#관심사-히스토리))
+- **digest-R187** — (폐지 — [user-R200](user.md#관심사-히스토리))
+- **digest-R188** — (폐지 — [user-R201](user.md#구독-제안))
+- **digest-R189** — (폐지 — [user-R202](user.md#구독-제안))
+- **digest-R190** — (폐지 — [user-R203](user.md#구독-제안))
 
 ## 6. 데이터
 
@@ -1710,7 +1417,7 @@ public record TokenUsage(int inputTokens, int outputTokens) { }
 `digest_section_events`:
 
 - 섹션의 선정 이유(digest-R48)가 읽는다
-- 노출 기록이고(digest-R24), 위치 0 의 사건이 반응의 항목 키다(digest-R14)
+- `user` 의 `DigestExposures` 가 이 행을 노출로 읽는다(user-R167 · R168). 위치 0 의 사건이 반응의 항목 키다(digest-R14)
 - `event_id` 는 `event` 의 사건 ID 다. 모듈 사이라 FK 가 없다
 - 섹션을 지우면 함께 지워진다
 

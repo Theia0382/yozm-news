@@ -14,7 +14,7 @@
 
 ## 결정
 
-> 부분 대체 — 아래 세 항목의 키(꼭대기마다 · 그 사건의 꼭대기 · 지금 꼭대기의 스토리라인 관심)는 [ADR-0283](0283-storyline-interest-is-keyed-by-user-storyline-and-its-value-is-spread-to-each-top-for-selection.md), 첫 항목의 "산식(평활 · 반감기 감쇠 · 가중치 변환)은 키 종류에 무관한 하나"는 [ADR-0298](0298-storyline-interest-drops-silent-exposures-before-the-latest-reacted-exposure-per-flow-and-topics-and-tracking-are-left-out.md), 첫 항목의 "스토리라인 묶음의 처음 값은 주제 묶음과 같다"는 [ADR-0295](0295-the-subscription-signal-of-interest-is-a-term-outside-the-exposure-denominator-and-the-topic-value-is-below-the-presence-threshold.md). 지금 상태: [digest Spec "관심도"](../specs/digest.md#관심도) digest-R23 · R49 · R50
+> 부분 대체 — 아래 세 항목의 키(꼭대기마다 · 그 사건의 꼭대기 · 지금 꼭대기의 스토리라인 관심)는 [ADR-0283](0283-storyline-interest-is-keyed-by-user-storyline-and-its-value-is-spread-to-each-top-for-selection.md), 첫 항목의 "산식(평활 · 반감기 감쇠 · 가중치 변환)은 키 종류에 무관한 하나"는 [ADR-0298](0298-storyline-interest-drops-silent-exposures-before-the-latest-reacted-exposure-per-flow-and-topics-and-tracking-are-left-out.md), 첫 항목의 "스토리라인 묶음의 처음 값은 주제 묶음과 같다"는 [ADR-0295](0295-the-subscription-signal-of-interest-is-a-term-outside-the-exposure-denominator-and-the-topic-value-is-below-the-presence-threshold.md). 지금 상태: [user Spec "관심도"](../specs/user.md#관심도) digest-R23 · R49 · R50
 - **스토리라인 관심은 포함 나무의 꼭대기마다 주제 관심과 같은 산식으로 센다.** 산식(평활 · 반감기 감쇠 · 가중치 변환)은 키 종류에 무관한 하나이고, 상수는 키 종류마다 묶음으로 둔다 — 스토리라인 묶음의 처음 값은 주제 묶음과 같다. 사건의 꼭대기가 k 개면 그 사건은 꼭대기마다 몫 1/k 로 든다.
 - **사건의 첫 노출 날짜 앞 7일 안(앞선 날짜)에 그 사건의 꼭대기가 노출됐으면 다시 본 흐름의 사건(반복)이다.** 꼭대기가 없는 사건은 주제 관심에만, 처음 본 흐름의 사건은 주제 · 스토리라인 관심 둘 다, 반복인 사건은 스토리라인 관심에만 든다. 노출과 반응은 같은 길을 간다.
 - **스토리라인 구독 변경은 그 스토리라인의 지금 꼭대기의 스토리라인 관심에만 든다.** 주제 관심에는 들지 않는다.

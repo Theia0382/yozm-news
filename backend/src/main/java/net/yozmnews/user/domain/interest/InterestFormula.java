@@ -12,7 +12,7 @@ import java.util.Set;
 import net.yozmnews.feedback.FeedbackValue;
 
 /**
- * 관심도 산식 — 정본 — docs/specs/digest.md §5
+ * 관심도 산식 — 정본 — docs/specs/user.md §5
  * <p>
  * 식은 하나이고 키 종류(주제 중분류 등)마다 다른 상수 · 성질은 {@link InterestConstants} 묶음으로 받는다. 기준 시각 T 에서 무게 w(at) =
  * 0.5 ^ (max(0, T − at) ÷ 반감기) — T 뒤의 시각은 무게 1. 키 k 마다

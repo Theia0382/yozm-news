@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * {@code user} 의 공급 인터페이스 {@code DigestExposures} 의 구현 — 노출 저장소에 맡기고, 범위의 시작이 끝보다 늦으면 거부한다. 노출의 정의(섹션
  * 사건 SQL)는 {@code JdbcExposureRepositoryTests} 가 지킨다.
  * <p>
- * 지키는 규칙: digest-R24
+ * 지키는 규칙: user-R148
  */
 class DigestExposuresServiceTests {
 

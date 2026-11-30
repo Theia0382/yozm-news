@@ -41,7 +41,7 @@ import org.springframework.stereotype.Service;
  * 스토리라인의 꼭대기({@code storyline}) · 사용자 스토리라인 묶음({@code user} 의 {@link UserStorylineDirectory} — 같은 범위의 신호로 낸
  * 것, 쓰지 않는다). 노출 행의 사건은 {@code event} 로 지금 사건으로 풀고, 지운 사건의 행은 버린다. 기준 시각마다 창으로 자르는 일은
  * {@link InterestWindow}, 행을 고르는 판단은 {@link InterestSignals}, 계산은 {@link InterestFormula} 가 한다.
- * docs/specs/digest.md §4 · §5
+ * docs/specs/user.md §4 · §5
  * <p>
  * 트랜잭션 없이 조회를 차례로 부른다. 사용자를 인자로 받는다 — 화면 경로에서는 세션 사용자로만 부른다.
  */

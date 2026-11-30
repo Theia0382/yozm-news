@@ -115,8 +115,8 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 - **개인 흐름 화면** — 사용자 스토리라인 하나를 찾아 추적 대상 꼭대기와 꼭대기마다의 한 걸음 고리를 읽고 흐름 밖 뒤 꼭대기에 정리된 흐름을 붙이거나, 그 추적 대상으로 지난 다이제스트 항목 한 쪽을 읽는다(reader-R13 · R14). 지난 항목은 커서를 검사한 뒤 사용자 스토리라인을 찾는다(reader-R46)
 - **날짜 보기** — 다이제스트 홈과 날짜 하나가 `digest` 의 날짜 보기를 읽고 인용 기사의 정보와 항목의 정리를 붙인다(reader-R9). 다이제스트 홈은 날짜 보기를 엮은 뒤 수동 생성 상태를 읽는다(reader-R47)
 - **날짜 목록 · 수동 생성** — `digest` 의 날짜 목록 · 수동 생성 요청을 한 번 부르고 결과를 옮긴다(reader-R10 · R11)
-- **관심사 히스토리** — `digest` 의 관심사 히스토리를 읽고 주제 이름과 정리된 사용자 스토리라인을 붙인다(reader-R8). `span` 의 열거 변환은 처리기 앞에서 한다(reader-R27)
-- **구독 제안** — `digest` 의 구독 제안을 읽고 주제 이름을 붙인다(reader-R12)
+- **관심사 히스토리** — `user` 의 관심사 히스토리를 읽고 주제 이름과 정리된 사용자 스토리라인을 붙인다(reader-R8). `span` 의 열거 변환은 처리기 앞에서 한다(reader-R27)
+- **구독 제안** — `user` 의 구독 제안을 읽고 주제 이름을 붙인다(reader-R12)
 - **리포트 목록 · 다시 만들기 · 생성 조건** — `report` 의 조회 · 공개 API 를 한 번 부르고 결과를 옮긴다(reader-R15 · R16 · R17)
 - **리포트 한 편** — `report` 의 한 편을 읽고, 인용 · 숫자 줄이 가리키는 스토리라인 · 사건에 표시 이름을 붙인다(reader-R16). 스토리라인 · 사건은 모든 섹션에서 모은 뒤 한 번에 이름을 붙인다(reader-R61 ~ R64)
 
@@ -155,8 +155,8 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 | `tag` | `TagSetDirectory`(`names`)와 그 결과 `TagSetNames`(`topicName` · `categoryOf` · `topicOrder`) | 주제 이름 · 대분류 · 체계 순서 |
 | `event` | `EventDirectory`(`representativesOfAll` · `articleIdsOf`) | 대표 기사, 사건 여럿의 기사 ID |
 | `storyline` | `StorylineDirectory`(`findAll` · `events` · `nearTopsOf` · `topLinksOf`) | 여럿 찾기 · 타임라인 · 꼭대기의 한 걸음 고리 · 멈출 꼭대기까지의 걸음 |
-| `digest` | `ReceivedArticles`(`receivedAmong`) · `DigestDirectory`(`latest` · `on` · `dates` · `requestStatus` · `itemsOfStorylines`) · `DigestRequests`(`request`) · `InterestHistory`(`recent`) · `TopicSuggestions`(`suggestionsOf`) | 받은 소식, 다이제스트 조회 · 스토리라인에 묶인 지난 항목, 수동 생성 요청, 관심사 히스토리, 구독 제안. 모두 세션 사용자의 것이다 |
-| `user` | `UserStorylineSummaries`(`shown` · `find` · `summariesOf` · `summarizedMembers`) · `ViewableStorylines`(`cardable`) · 값 타입 `TopicSubscriptionAction` · `GenerationFailureCause` | 정리된 사용자 스토리라인과 볼 수 있는 꼭대기의 저장 값(세션 사용자의 것). 카드를 볼 수 있는 스토리라인 — 공용 타임라인 · 카드를 볼 수 있는가는 `user` 가 정한다([ADR-0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md)). 그 밖의 것은 값 타입만 쓴다 |
+| `digest` | `ReceivedArticles`(`receivedAmong`) · `DigestDirectory`(`latest` · `on` · `dates` · `requestStatus` · `itemsOfStorylines`) · `DigestRequests`(`request`) | 받은 소식, 다이제스트 조회 · 스토리라인에 묶인 지난 항목, 수동 생성 요청. 모두 세션 사용자의 것이다 |
+| `user` | `InterestHistory`(`recent`) · `TopicSuggestions`(`suggestionsOf`) · `UserStorylineSummaries`(`shown` · `find` · `summariesOf` · `summarizedMembers`) · `ViewableStorylines`(`cardable`) · 값 타입 `TopicSubscriptionAction` · `GenerationFailureCause` | 관심사 히스토리 · 구독 제안, 정리된 사용자 스토리라인과 볼 수 있는 꼭대기의 저장 값(모두 세션 사용자의 것). 카드를 볼 수 있는 스토리라인 — 공용 타임라인 · 카드를 볼 수 있는가는 `user` 가 정한다([ADR-0355](../adr/0355-the-public-timeline-opens-only-storylines-in-the-users-summarized-flows-and-cards-also-open-for-the-tracking-list-and-history.md)). 그 밖의 것은 값 타입만 쓴다 |
 | `report` | `ReportDirectory`(`list` · `find`) · `ReportRequests`(`regenerate`) · `ReportConditions`(`current`) | 변화 리포트 목록 · 한 편, 실패한 리포트 다시 만들기(둘 다 세션 사용자의 것), 생성 조건의 값 |
 | `platform` | 키 없이 허용 표시 `@AllowedWithoutLlmKey` · 문제 응답 `ApiProblem` · 사용자 식별자 `UserId` | 화면 처리기가 키 없이 열리고, 오류를 문제 응답으로 내고, 세션 사용자를 받는다 |
 
@@ -225,7 +225,7 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 
 ### 관심사 히스토리
 
-판단의 이유는 [ADR-0227](../adr/0227-the-interest-history-shows-subtopic-interest-and-the-users-own-topic-subscription-changes-only.md) · [ADR-0229](../adr/0229-interest-history-periods-are-monday-weeks-and-calendar-months-in-the-users-zone-and-the-query-takes-a-span-or-reference-times.md) · [ADR-0228](../adr/0228-consumer-queries-scoped-by-a-user-argument-may-be-called-on-screen-paths-with-the-session-user.md) · [ADR-0293](../adr/0293-the-interest-history-also-shows-the-interest-of-summarized-flows.md)에 있다. 기간 · 관심 · 변화의 판단은 `digest` 의 것이다(digest-R34 ~ R37).
+판단의 이유는 [ADR-0227](../adr/0227-the-interest-history-shows-subtopic-interest-and-the-users-own-topic-subscription-changes-only.md) · [ADR-0229](../adr/0229-interest-history-periods-are-monday-weeks-and-calendar-months-in-the-users-zone-and-the-query-takes-a-span-or-reference-times.md) · [ADR-0228](../adr/0228-consumer-queries-scoped-by-a-user-argument-may-be-called-on-screen-paths-with-the-session-user.md) · [ADR-0293](../adr/0293-the-interest-history-also-shows-the-interest-of-summarized-flows.md)에 있다. 기간 · 관심 · 변화의 판단은 `user` 의 것이다(user-R150 ~ R153).
 
 - **reader-R8** — 관심사 히스토리(`GET /api/interest-history`)의 기간 선택과 응답을 덮는다. 세션 사용자로 `InterestHistory.recent` 를 부른다. 화면 동작은 [web-R15](web.md#관심사-히스토리)다.
   - reader-R27 — 기간 선택
@@ -256,7 +256,7 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 - **reader-R30** — 주제는 기간 가운데 한 번이라도 관심 값이 있는 중분류이고 `TagSetNames.topicOrder()` 순이다. 주제마다 아래를 싣는다.
   - 키 · 이름 · 대분류 이름(`TagSetNames.categoryOf` → `topicName`)
   - 기간마다 관심 칸 `level`. 신호가 없으면 null 이다
-  - 드러남 `prominent`(digest-R36)
+  - 드러남 `prominent`(user-R152)
 - **reader-R31** — 주제 이름은 조회가 낸 태그 체계 버전(`InterestTimeline.tagSet`)으로 읽는다. 그 버전에 없는 키는 불변식이 깨진 것이라 `IllegalStateException` 이다
 - **reader-R32** — 사용자 스토리라인 줄은 지금 정리된 사용자 스토리라인이고 `UserStorylineSummaries.shown` 의 순서다. 줄마다 ID · 정리의 제목 · 기간마다 관심 칸 `level` 을 싣는다.
   - `level` 은 그 기간 `InterestPoint.storylineLevels` 의 헤드 값이고, 없으면 null 이다
@@ -266,9 +266,9 @@ HTTP 엔드포인트는 아래 표와 같다. 모든 경로에 공통인 것:
 
 ### 구독 제안
 
-판단의 이유는 [ADR-0249](../adr/0249-topic-suggestions-show-as-a-card-on-the-digest-home-and-accepting-uses-the-tag-preference-save.md) · [ADR-0245](../adr/0245-a-topic-suggestion-is-made-when-the-current-interest-of-an-unsubscribed-subtopic-reaches-its-own-threshold.md) · [ADR-0248](../adr/0248-the-digest-interests-and-topic-suggestion-queries-may-be-called-on-screen-paths-with-the-session-user.md)에 있다. 제안의 판정은 `digest` 의 것이다(digest-R41 · R42).
+판단의 이유는 [ADR-0249](../adr/0249-topic-suggestions-show-as-a-card-on-the-digest-home-and-accepting-uses-the-tag-preference-save.md) · [ADR-0245](../adr/0245-a-topic-suggestion-is-made-when-the-current-interest-of-an-unsubscribed-subtopic-reaches-its-own-threshold.md) · [ADR-0248](../adr/0248-the-digest-interests-and-topic-suggestion-queries-may-be-called-on-screen-paths-with-the-session-user.md)에 있다. 제안의 판정은 `user` 의 것이다(user-R154 · R155).
 
-- **reader-R12** — 구독 제안(`GET /api/topic-suggestions`)의 응답을 덮는다. `digest` 의 `TopicSuggestions.suggestionsOf` 를 세션 사용자로 부른다. 화면 동작(카드 · 수락 · 거절)은 [web-R11](web.md#다이제스트)이다.
+- **reader-R12** — 구독 제안(`GET /api/topic-suggestions`)의 응답을 덮는다. `user` 의 `TopicSuggestions.suggestionsOf` 를 세션 사용자로 부른다. 화면 동작(카드 · 수락 · 거절)은 [web-R11](web.md#다이제스트)이다.
   - reader-R35 — 응답의 칸
   - reader-R36 — 이름의 태그 체계 버전
   - reader-R37 — 관심 값 · 기준을 싣지 않음

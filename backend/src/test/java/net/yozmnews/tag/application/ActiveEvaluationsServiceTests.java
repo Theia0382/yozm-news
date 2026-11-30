@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
  * 활성 키로 푼 평가와 기사 묶음의 값의 조회 — 평가는 버전 1(옛) · 2(활성)에 있고, 버전 1 의 주제 econ.old 는 활성 버전에서 econ.new 다. 평가 ·
  * 계보 표는 시험 대체물이 낸다.
  * <p>
- * 지키는 규칙: digest-R44 · digest-R109
+ * 지키는 규칙: tag-R199 · tag-R200
  */
 class ActiveEvaluationsServiceTests {
 

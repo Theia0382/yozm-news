@@ -31,7 +31,7 @@ import org.springframework.test.context.TestPropertySource;
  * 실제 PostgreSQL 위에서 다이제스트 · 섹션 · 섹션 사건 행을 직접 넣는다. 섹션 사건의 사건은 행만 있으면 되므로 사건 테이블에 넣지 않는다(모듈
  * 사이라 FK 가 없다).
  * <p>
- * 지키는 규칙: digest-R24
+ * 지키는 규칙: user-R148
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest

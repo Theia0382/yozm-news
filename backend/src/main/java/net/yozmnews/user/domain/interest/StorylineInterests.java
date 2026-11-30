@@ -8,7 +8,7 @@ import net.yozmnews.storyline.StorylineId;
 
 /**
  * 한 사용자의 스토리라인(포함 나무의 꼭대기)마다 관심도 가중치 — {@link StorylineLevels#weights} 가 낸다. 맵에 없는 꼭대기는
- * 중립({@link InterestRules#NEUTRAL})이다. docs/specs/digest.md §5
+ * 중립({@link InterestRules#NEUTRAL})이다. docs/specs/user.md §5
  */
 public final class StorylineInterests {
 

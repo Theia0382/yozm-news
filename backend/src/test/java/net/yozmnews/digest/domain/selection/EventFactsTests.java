@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
  * 사건의 값 — {@code tag} 가 센 묶음의 값에 사건을 붙인다. 규칙(몫 · 최대 · {@code low_confidence})은 {@code tag} 의
  * {@code ArticleGroupFactsTests} 가 지킨다.
  * <p>
- * 지키는 규칙: digest-R44
+ * 지키는 규칙: tag-R199
  */
 class EventFactsTests {
 

@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * 거절한 구독 제안 하나 — {@link TopicSuggestionRule} 의 입력. docs/specs/digest.md §5 · digest-R41
+ * 거절한 구독 제안 하나 — {@link TopicSuggestionRule} 의 입력. docs/specs/user.md §5 · user-R154
  *
  * @param level 거절 때 관심 x
  * @param declinedAt 거절한 시각

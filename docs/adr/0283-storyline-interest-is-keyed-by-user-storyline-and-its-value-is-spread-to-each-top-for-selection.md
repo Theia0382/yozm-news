@@ -13,9 +13,9 @@
 
 ## 결정
 
-> 부분 대체(둘째 문장) — [ADR-0294](0294-a-user-storyline-is-one-per-head-and-a-top-before-a-fork-belongs-to-several-of-them.md). 지금 상태: [digest Spec "관심도"](../specs/digest.md#관심도) digest-R49
+> 부분 대체(둘째 문장) — [ADR-0294](0294-a-user-storyline-is-one-per-head-and-a-top-before-a-fork-belongs-to-several-of-them.md). 지금 상태: [user Spec "관심도"](../specs/user.md#관심도) digest-R49
 - **스토리라인 관심의 키는 사용자 스토리라인이다.** 노출 · 반응은 사건의 꼭대기마다 그 꼭대기의 사용자 스토리라인에 1/k 로 들고(같은 사용자 스토리라인의 꼭대기 둘이면 더한다), 추적 신호는 그 스토리라인의 꼭대기의 사용자 스토리라인에 든다. 사용자 스토리라인이 없는 꼭대기는 스토리라인 관심이 없다(중립).
-> 부분 대체 — [ADR-0294](0294-a-user-storyline-is-one-per-head-and-a-top-before-a-fork-belongs-to-several-of-them.md). 지금 상태: [digest Spec "관심도"](../specs/digest.md#관심도) digest-R49 · R51
+> 부분 대체 — [ADR-0294](0294-a-user-storyline-is-one-per-head-and-a-top-before-a-fork-belongs-to-several-of-them.md). 지금 상태: [user Spec "관심도"](../specs/user.md#관심도) digest-R49 · R51
 - **값은 그 사용자 스토리라인의 모든 꼭대기에 같은 값으로 펼친다.** 순위 · 거름 · 큰 슬롯 · 관심 흐름은 꼭대기마다의 값을 그대로 읽는다.
 - **다시 본 흐름(반복)의 범위는 사용자 스토리라인이다.** 사용자 스토리라인이 없는 꼭대기는 그 꼭대기가 범위다.
 - **관심 흐름의 "추적한 흐름"은 추적 중인 사용자 스토리라인의 모든 꼭대기다.**

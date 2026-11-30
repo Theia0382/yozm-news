@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Test;
  * <p>
  * 스토리라인 · 반복 시험은 기준 시각 뒤에 노출해 무게를 1 로 두고(창 끝은 넉넉히 뒤), 다이제스트 날짜는 노출 시각의 UTC 날짜다.
  * <p>
- * 지키는 규칙: digest-R25 · digest-R35
+ * 지키는 규칙: user-R149 · user-R151
  */
 class InterestWindowTests {
 

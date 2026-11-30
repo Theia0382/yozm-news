@@ -8,8 +8,8 @@ import net.yozmnews.user.domain.interest.CandidateInterestLevels;
 import net.yozmnews.user.domain.interest.InterestRules;
 
 /**
- * 후보 선별이 받는 관심 — 사건 가중치 · 주제 거름 · 거른 꼭대기 · 관심 스토리라인의 판정 넷. 산식과 기준은 구현이 갖는다. docs/specs/digest.md §5 ·
- * digest-R18 · digest-R51
+ * 후보 선별이 받는 관심 — 사건 가중치 · 주제 거름 · 거른 꼭대기 · 관심 스토리라인의 판정 넷. 산식과 기준은 구현이 갖는다. docs/specs/user.md §3 ·
+ * digest-R18 · user-R159
  */
 public interface CandidateInterests {
 

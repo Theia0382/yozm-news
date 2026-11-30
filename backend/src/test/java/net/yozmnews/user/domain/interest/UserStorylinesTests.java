@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 사용자 스토리라인 묶음 — 갈라지기 전 꼭대기는 묶음 여럿에 든다.
  * <p>
- * 지키는 규칙: digest-R49 · digest-R51
+ * 지키는 규칙: user-R157 · user-R159
  */
 class UserStorylinesTests {
 

@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * {@code user} 가 선언한 공급 인터페이스 {@link DigestExposures} 의 구현 — 노출 저장소에 맡긴다. 트랜잭션 · 역할 애너테이션이 없다.
- * docs/specs/digest.md §4 · digest-R24
+ * docs/specs/digest.md §4 · user-R148
  */
 @Service
 class DigestExposuresService implements DigestExposures {

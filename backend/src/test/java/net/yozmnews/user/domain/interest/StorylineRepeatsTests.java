@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 다시 본 스토리라인(반복) 판정 — 기준은 사건의 첫 노출 날짜, 기간은 그 앞 7일(앞선 날짜만).
  * <p>
- * 지키는 규칙: digest-R50
+ * 지키는 규칙: user-R158
  */
 class StorylineRepeatsTests {
 

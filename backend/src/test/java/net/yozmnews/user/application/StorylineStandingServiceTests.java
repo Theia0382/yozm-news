@@ -50,7 +50,7 @@ import org.springframework.test.context.TestPropertySource;
  * <li>추적 + 싫어요 하나: −w ÷ (w + 3) + w ÷ 3 ≈ 0.080 — 거름 기준 초과 · 남길 기준 미만</li>
  * </ul>
  * <p>
- * 지키는 규칙: digest-R49 · digest-R51
+ * 지키는 규칙: user-R157 · user-R159
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest

@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 /**
  * 스토리라인 관심 — 가중치 변환, 거른 꼭대기(x ≤ −0.2), 관심 스토리라인(x ≥ 0.35 ∪ 구독 − 거른 꼭대기), 남길 스토리라인(x ≥ 0.2).
  * <p>
- * 지키는 규칙: digest-R49 · digest-R51
+ * 지키는 규칙: user-R157 · user-R159
  */
 class StorylineLevelsTests {
 

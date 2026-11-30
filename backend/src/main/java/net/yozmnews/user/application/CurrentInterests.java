@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
  * 한 기준 시각의 관심을 내는 정본 — 지금의 관심(기준 시각과 창 끝이 모두 부르는 시각)과 후보 선별의 관심(기준 시각은 기간 끝,
  * {@link #of}). 재료는 {@link InterestMaterials} 가 창 [{@link InterestWindow#start}(기준 시각), 창 끝)에서 한 번 읽고, 계산은
  * {@link InterestWindow#levels} 가 한다. 구독 제안의 조회와 거절 때 관심, 스토리라인 판정({@link StorylineStandingService}), 후보
- * 선별({@code digest} 가 {@link CandidateInterestsDirectory} 로)이 함께 쓴다. docs/specs/digest.md §4
+ * 선별({@code digest} 가 {@link CandidateInterestsDirectory} 로)이 함께 쓴다. docs/specs/user.md §4
  * <p>
  * 트랜잭션 없이 조회를 차례로 부른다. 사용자를 인자로 받는다 — 화면 경로에서는 세션 사용자로만 부른다.
  */

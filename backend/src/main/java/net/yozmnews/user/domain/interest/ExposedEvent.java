@@ -8,7 +8,7 @@ import net.yozmnews.feedback.FeedbackValue;
 import net.yozmnews.user.DigestExposure;
 
 /**
- * 관심도가 보는 노출 사건 하나 — 키 종류(주제 중분류 등)에 무관하다. docs/specs/digest.md §5
+ * 관심도가 보는 노출 사건 하나 — 키 종류(주제 중분류 등)에 무관하다. docs/specs/user.md §5
  *
  * @param keys 사건이 관심을 더하는 키 → 그 키에 드는 몫 배수(0 초과 1 이하). 주제 중분류는 사건의 주제마다 1 이다
  * @param exposedAt 그 사용자의 다이제스트가 이 사건을 보인 가장 늦은 시각 — 노출과 그 반응의 감쇠를 함께 정한다
