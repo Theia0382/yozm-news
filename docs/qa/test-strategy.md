@@ -162,6 +162,7 @@
   - 앱 컨텍스트를 잘라 띄우는 시험은 시험 구성의 시계 bean 을 넣는다
     - Spring Modulith 모듈 시험에는 `InstantSource` 로 선언한 것(`TestClocks.FixedClockConfiguration`)
     - `AppClock` 으로 받는 구성요소를 만드는 컨텍스트에는 `AppClock` 으로 선언한 것(`TestClocks.FixedAppClockConfiguration`)
+  - 앱 전체를 띄우는 시험(MockMvc 로 화면 경로를 부르는 시험 등)은 `@TestBean` 으로 `AppClock` bean 을 `TestClocks` 의 고정 시계로 바꾼다. 그 시험 클래스는 스프링 시험 문맥을 따로 만든다
 - **외부 응답 픽스처** — WireMock 픽스처는 실제 응답 형식 · 공식 문서에서 따온다. 오류 응답(401 · 429 · 5xx · 시간 초과)도 픽스처로 둔다
 - **커밋 경계를 지나는 동작** — 커밋 뒤 이벤트 발행 · 트랜잭션 밖 외부 호출을 판정하는 테스트는 테스트 자체를 트랜잭션으로 감싸지 않는다
 - **테스트 간 데이터 격리** — 테스트는 다른 테스트가 남긴 데이터에 기대지 않는다. 실행 순서가 바뀌어도 결과가 같아야 한다
