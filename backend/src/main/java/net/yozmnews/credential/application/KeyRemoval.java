@@ -24,7 +24,7 @@ public class KeyRemoval {
 	public void remove(UserId user, Provider provider) {
 		Objects.requireNonNull(user, "user");
 		Objects.requireNonNull(provider, "provider");
-		this.keys.lockByOwner(user.value(), provider.key()).ifPresent(this.keys::delete);
+		this.keys.findLockedByUserIdAndProvider(user.value(), provider.key()).ifPresent(this.keys::delete);
 	}
 
 }

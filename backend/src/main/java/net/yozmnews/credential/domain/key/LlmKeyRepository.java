@@ -3,7 +3,8 @@ package net.yozmnews.credential.domain.key;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.data.jdbc.repository.query.Query;
+import org.springframework.data.relational.core.sql.LockMode;
+import org.springframework.data.relational.repository.Lock;
 import org.springframework.data.repository.CrudRepository;
 
 /**
@@ -21,23 +22,14 @@ public interface LlmKeyRepository extends CrudRepository<StoredLlmKey, Long> {
 	boolean existsByUserId(long userId);
 
 	/** 키 행을 잠그고 읽는다 — 상태 전이와 재암호화가 쓰기 전에 부른다. 트랜잭션 안에서 부른다 */
-	@Query("select * from llm_credentials where id = :id for update")
-	Optional<StoredLlmKey> lockById(long id);
+	@Lock(LockMode.PESSIMISTIC_WRITE)
+	Optional<StoredLlmKey> findLockedById(long id);
 
-	/** 주인의 키 행을 잠그고 읽는다 — 교체가 지우기 전에 부른다. 트랜잭션 안에서 부른다 */
-	@Query("select * from llm_credentials where user_id = :userId and provider = :provider for update")
-	Optional<StoredLlmKey> lockByOwner(long userId, String provider);
+	/** 주인의 키 행을 잠그고 읽는다 — 교체가 지우기 전에 부른다. 공급자는 {@code Provider.key()}. 트랜잭션 안에서 부른다 */
+	@Lock(LockMode.PESSIMISTIC_WRITE)
+	Optional<StoredLlmKey> findLockedByUserIdAndProvider(long userId, String provider);
 
-	/** DEK 를 감싼 KEK 가 활성 버전이 아닌 키의 ID — 작은 ID 부터 {@code limit} 개까지 */
-	@Query("select id from llm_credentials where kek_version <> :active order by id limit :limit")
-	List<Long> idsNotOnVersion(int active, int limit);
-
-	/** DEK 를 감싼 KEK 가 활성 버전이 아닌 키의 수 */
-	@Query("select count(*) from llm_credentials where kek_version <> :active")
-	long countNotOnVersion(int active);
-
-	/** KEK 버전마다 그 버전을 가리키는 키의 수 — 버전 순 */
-	@Query("select kek_version, count(*) as keys from llm_credentials group by kek_version order by kek_version")
-	List<KekVersionUse> versionsInUse();
+	/** DEK 를 감싼 KEK 가 이 버전이 아닌 키의 수 */
+	long countByKekVersionNot(int kekVersion);
 
 }

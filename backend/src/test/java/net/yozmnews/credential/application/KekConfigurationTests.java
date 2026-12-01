@@ -5,15 +5,14 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 import java.io.IOException;
-import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
 import net.yozmnews.credential.domain.crypto.EnvelopeCipher;
 import net.yozmnews.credential.domain.crypto.KeyEncryptionKeys;
+import net.yozmnews.credential.domain.key.KekVersionLedger;
 import net.yozmnews.credential.domain.key.KekVersionUse;
-import net.yozmnews.credential.domain.key.LlmKeyRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -118,7 +117,7 @@ class KekConfigurationTests {
 		Path file = Files.writeString(dir.resolve("kek"), "1:" + ONES + "\n2:" + TWOS + "\n");
 
 		this.runner.withPropertyValues("yozmnews.credential.kek-file=" + file)
-			.withBean(LlmKeyRepository.class, () -> keysInUse(new KekVersionUse(1, 3)))
+			.withBean(KekVersionLedger.class, () -> keysInUse(new KekVersionUse(1, 3)))
 			.run(context -> {
 				assertThat(context).hasNotFailed();
 				assertThat(context.getBean(EnvelopeCipher.class).activeVersion()).isEqualTo(2);
@@ -127,7 +126,7 @@ class KekConfigurationTests {
 
 	@Test
 	void theContextDoesNotStartWithoutTheSetting() {
-		this.runner.withBean(LlmKeyRepository.class, () -> keysInUse()).run(context -> {
+		this.runner.withBean(KekVersionLedger.class, () -> keysInUse()).run(context -> {
 			assertThat(context).hasFailed();
 			assertThat(context.getStartupFailure()).rootCause()
 				.hasMessage("yozmnews.credential.kek-file(환경 변수 YOZMNEWS_CREDENTIAL_KEK_FILE) 가 없다"
@@ -140,7 +139,7 @@ class KekConfigurationTests {
 		Path file = Files.writeString(dir.resolve("kek"), "2:" + TWOS + "\n");
 
 		this.runner.withPropertyValues("yozmnews.credential.kek-file=" + file)
-			.withBean(LlmKeyRepository.class, () -> keysInUse(new KekVersionUse(1, 3), new KekVersionUse(2, 5)))
+			.withBean(KekVersionLedger.class, () -> keysInUse(new KekVersionUse(1, 3), new KekVersionUse(2, 5)))
 			.run(context -> {
 				assertThat(context).hasFailed();
 				assertThat(context.getStartupFailure()).rootCause()
@@ -149,16 +148,21 @@ class KekConfigurationTests {
 			});
 	}
 
-	/** 버전마다의 키 수만 답하는 저장소 대역 — 기동 검사가 읽는 것은 그것뿐이다 */
-	private static LlmKeyRepository keysInUse(KekVersionUse... inUse) {
-		return (LlmKeyRepository) Proxy.newProxyInstance(LlmKeyRepository.class.getClassLoader(),
-				new Class<?>[] { LlmKeyRepository.class }, (proxy, method, args) -> switch (method.getName()) {
-					case "versionsInUse" -> List.of(inUse);
-					case "toString" -> "keysInUse";
-					case "hashCode" -> System.identityHashCode(proxy);
-					case "equals" -> proxy == args[0];
-					default -> throw new UnsupportedOperationException(method.getName());
-				});
+	/** 버전마다의 키 수만 답하는 장부 대역 — 기동 검사가 읽는 것은 그것뿐이다 */
+	private static KekVersionLedger keysInUse(KekVersionUse... inUse) {
+		return new KekVersionLedger() {
+
+			@Override
+			public List<Long> idsNotOnVersion(int active, int limit) {
+				throw new UnsupportedOperationException("idsNotOnVersion");
+			}
+
+			@Override
+			public List<KekVersionUse> versionsInUse() {
+				return List.of(inUse);
+			}
+
+		};
 	}
 
 }

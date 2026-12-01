@@ -4,6 +4,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 import net.yozmnews.credential.domain.crypto.EnvelopeCipher;
+import net.yozmnews.credential.domain.key.KekVersionLedger;
 import net.yozmnews.credential.domain.key.LlmKeyRepository;
 import net.yozmnews.credential.domain.key.StoredLlmKey;
 import org.slf4j.Logger;
@@ -28,12 +29,15 @@ public class DekRewrap {
 
 	private final LlmKeyRepository keys;
 
+	private final KekVersionLedger ledger;
+
 	private final EnvelopeCipher cipher;
 
 	private final TransactionTemplate transaction;
 
-	DekRewrap(LlmKeyRepository keys, EnvelopeCipher cipher, TransactionTemplate transaction) {
+	DekRewrap(LlmKeyRepository keys, KekVersionLedger ledger, EnvelopeCipher cipher, TransactionTemplate transaction) {
 		this.keys = Objects.requireNonNull(keys, "keys");
+		this.ledger = Objects.requireNonNull(ledger, "ledger");
 		this.cipher = Objects.requireNonNull(cipher, "cipher");
 		this.transaction = Objects.requireNonNull(transaction, "transaction");
 	}
@@ -43,7 +47,7 @@ public class DekRewrap {
 		int active = this.cipher.activeVersion();
 		int rewrapped = 0;
 		int failed = 0;
-		for (long id : this.keys.idsNotOnVersion(active, BATCH)) {
+		for (long id : this.ledger.idsNotOnVersion(active, BATCH)) {
 			try {
 				if (Boolean.TRUE.equals(this.transaction.execute(status -> rewrap(id, active)))) {
 					rewrapped++;
@@ -54,7 +58,7 @@ public class DekRewrap {
 				logger.warn("KEK 재암호화 — 키 {} 를 다시 감싸지 못했다: {}", id, ex.getClass().getSimpleName());
 			}
 		}
-		RewrapResult result = new RewrapResult(rewrapped, failed, this.keys.countNotOnVersion(active));
+		RewrapResult result = new RewrapResult(rewrapped, failed, this.keys.countByKekVersionNot(active));
 		if (result.rewrapped() > 0 || result.remaining() > 0) {
 			logger.info("KEK 재암호화 — 다시 감쌈 {} · 실패 {} · 남음 {}", result.rewrapped(), result.failed(),
 					result.remaining());
@@ -63,7 +67,7 @@ public class DekRewrap {
 	}
 
 	private boolean rewrap(long id, int active) {
-		Optional<StoredLlmKey> locked = this.keys.lockById(id);
+		Optional<StoredLlmKey> locked = this.keys.findLockedById(id);
 		if (locked.isEmpty() || locked.get().kekVersion() == active) {
 			return false;
 		}

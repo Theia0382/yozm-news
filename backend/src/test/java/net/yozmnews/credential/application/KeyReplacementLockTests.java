@@ -90,7 +90,7 @@ class KeyReplacementLockTests {
 
 		// 교체하는 트랜잭션 — 옛 행을 잠그고 지우고 새 행을 넣은 채 커밋을 미룬다
 		Future<Long> replacement = this.holder.submit(() -> this.transaction.execute(status -> {
-			this.keys.lockByOwner(OWNER.user().value(), OWNER.provider().key()).ifPresent(this.keys::delete);
+			this.keys.findLockedByUserIdAndProvider(OWNER.user().value(), OWNER.provider().key()).ifPresent(this.keys::delete);
 			long newId = store("sk-lock-new-0123456789abBBBB").id();
 			replaced.countDown();
 			await(release);
@@ -120,7 +120,7 @@ class KeyReplacementLockTests {
 
 		// 결과를 쓰는 트랜잭션이 행을 잠근 채 머문다
 		Future<?> writing = this.holder.submit(() -> this.transaction.executeWithoutResult(status -> {
-			StoredLlmKey key = this.keys.lockById(id).orElseThrow();
+			StoredLlmKey key = this.keys.findLockedById(id).orElseThrow();
 			this.keys.save(key.checked(KeyStatus.INVALID, key.validatedAt()));
 			locked.countDown();
 			await(release);
@@ -129,7 +129,7 @@ class KeyReplacementLockTests {
 
 		// 같은 주인의 교체 · 삭제가 쓰는 잠금 조회는 기다린다
 		Future<?> removal = this.executor.submit(() -> this.transaction.executeWithoutResult(
-				status -> this.keys.lockByOwner(OWNER.user().value(), OWNER.provider().key()).ifPresent(this.keys::delete)));
+				status -> this.keys.findLockedByUserIdAndProvider(OWNER.user().value(), OWNER.provider().key()).ifPresent(this.keys::delete)));
 		assertThatExceptionOfType(TimeoutException.class).isThrownBy(() -> removal.get(500, TimeUnit.MILLISECONDS));
 
 		release.countDown();

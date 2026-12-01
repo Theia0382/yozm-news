@@ -9,8 +9,8 @@ import net.yozmnews.credential.domain.crypto.EnvelopeCipher;
 import net.yozmnews.credential.domain.crypto.KekFile;
 import net.yozmnews.credential.domain.crypto.KekFileRead;
 import net.yozmnews.credential.domain.crypto.KeyEncryptionKeys;
+import net.yozmnews.credential.domain.key.KekVersionLedger;
 import net.yozmnews.credential.domain.key.KekVersionUse;
-import net.yozmnews.credential.domain.key.LlmKeyRepository;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,10 +47,10 @@ class KekConfiguration {
 		return keys;
 	}
 
-	/** 저장소는 DB 초기화(Flyway) 뒤에 만들어지므로 첫 기동에서도 키 테이블을 본다 */
+	/** 장부는 DB 초기화(Flyway) 뒤에 만들어지므로({@code JdbcClient} 에 기댄다) 첫 기동에서도 키 테이블을 본다 */
 	@Bean
-	EnvelopeCipher envelopeCipher(KeyEncryptionKeys keys, LlmKeyRepository repository) {
-		requireVersionsInUse(keys, repository.versionsInUse());
+	EnvelopeCipher envelopeCipher(KeyEncryptionKeys keys, KekVersionLedger ledger) {
+		requireVersionsInUse(keys, ledger.versionsInUse());
 		return new EnvelopeCipher(keys);
 	}
 
