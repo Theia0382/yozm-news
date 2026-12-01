@@ -897,7 +897,7 @@ public record ArticleGroupFacts(Set<String> subtopics, Set<String> regions, @Nul
   - 채움 요청과 채움 회차
   - 공개 조회 · 집계 · 검수의 구현
 - `adapter/in/job` — 평가 반복 작업과 채움 반복 작업(작업 역할)
-- `adapter/out/persistence` — `ThresholdRepository` · `EvaluationQueueRepository` · `EvaluationResultRepository` · `TagBackfillRepository` 의 JdbcClient 구현
+- `adapter/out/persistence` — `ThresholdRepository` · `EvaluationQueueRepository` · `EvaluationResultRepository` · `TagBackfillRepository` · `TagSetActivation` 의 JdbcClient 구현
 
 나가는 쪽 포트는 없다. 태그 판정은 `evaluation` 의 공개 API `ArticleTagging` 을 부른다(§4 나가는 쪽).
 
@@ -926,14 +926,15 @@ public record ArticleGroupFacts(Set<String> subtopics, Set<String> regions, @Nul
 sequenceDiagram
     participant S as TagSetSeeding
     participant TS as TagSetRepository
+    participant TA as TagSetActivation
     participant W as TagSetVersionStore
     participant TR as ThresholdRepository
 
     Note over S: 싱글톤을 모두 만든 뒤, 웹 서버와 작업 서버가 시작하기 전 (tag-R42)
     rect rgba(128, 128, 128, 0.12)
     Note over S,TR: 트랜잭션 하나 (tag-R41)
-    S->>TS: lockForChange, 자기 자신과 충돌하는 표 잠금 (tag-R41)
-    S->>TS: anyExists
+    S->>TA: lockForChange, 자기 자신과 충돌하는 표 잠금 (tag-R41)
+    S->>TS: count — 버전이 있는가
     opt 버전이 없다 (tag-R40)
         S->>W: first(기본 체계, 시스템, 지금)
         W->>TS: save(버전 1, 활성) (tag-R40)
@@ -957,13 +958,14 @@ sequenceDiagram
     participant A as admin
     participant S as TagSetAdministrationService
     participant TS as TagSetRepository
+    participant TA as TagSetActivation
     participant TR as ThresholdRepository
     participant F as StoreFloorsReader
 
     A->>S: changeThresholds(태그 종류, 태그 기준, 저장 기준, 행위자)
     rect rgba(128, 128, 128, 0.12)
     Note over S,F: 트랜잭션 하나 (tag-R64)
-    S->>TS: lockAgainstChange, 활성 전환과 충돌하는 표 잠금 (tag-R65)
+    S->>TA: lockAgainstChange, 활성 전환과 충돌하는 표 잠금 (tag-R65)
     S->>TS: 활성 버전 읽기 (tag-R3 · tag-R62)
     S->>TR: lockCurrent(버전, 태그 종류), 행 잠금 (tag-R64)
     S->>TR: changes(버전)
@@ -988,6 +990,7 @@ sequenceDiagram
     participant V as TagSetVersioning
     participant D as ArticleDirectory(article)
     participant TS as TagSetRepository
+    participant TA as TagSetActivation
     participant W as TagSetVersionStore
     participant TR as ThresholdRepository
     participant Q as EvaluationQueueRepository
@@ -1002,7 +1005,7 @@ sequenceDiagram
         end
         rect rgba(128, 128, 128, 0.12)
         Note over V,Q: 트랜잭션 하나 (tag-R116)
-        V->>TS: lockForChange, 첫 기동 적재와 같은 표 잠금 (tag-R116)
+        V->>TA: lockForChange, 첫 기동 적재와 같은 표 잠금 (tag-R116)
         V->>TS: 활성 버전 읽기 (tag-R3)
         V->>TR: current(기준 버전)
         V->>V: TagSetRevision.review, 대조 · 같은 내용 · 변경 목록 (tag-R124 ~ tag-R128)
@@ -1010,7 +1013,7 @@ sequenceDiagram
             V-->>A: Invalid · Unchanged, 아무것도 쓰지 않는다 (tag-R119 · tag-R126)
         else 바뀌었다
             V->>W: next(기준 버전, 정의, 행위자, 지금)
-            W->>TS: deactivate(기준 버전) (tag-R117)
+            W->>TA: deactivate(기준 버전) (tag-R117)
             W->>TS: save(번호 + 1, 활성, 계보 행) (tag-R116)
             W->>TR: 주제 · 지역마다 insertInitial (tag-R116 · tag-R67)
             V->>Q: requeue(재평가 대상, 지금) (tag-R131)
@@ -1070,14 +1073,14 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     participant R as EvaluationRound
-    participant TS as TagSetRepository
+    participant TA as TagSetActivation
     participant Q as EvaluationQueueRepository
     participant Res as EvaluationResultRepository
 
     rect rgba(128, 128, 128, 0.12)
     Note over R,Res: 트랜잭션 하나 (tag-R93)
-    R->>TS: lockAgainstChange, 활성 전환과 충돌하는 표 잠금 (tag-R96)
-    R->>TS: isActive(뭉치가 읽은 버전) (tag-R96)
+    R->>TA: lockAgainstChange, 활성 전환과 충돌하는 표 잠금 (tag-R96)
+    R->>TA: isActive(뭉치가 읽은 버전) (tag-R96)
     alt 활성이다
         R->>Q: 토큰이 맞을 때만 대기 행 지우기 · 바꾸기 (tag-R93 · tag-R98)
         opt 판정됨이고 대기 행을 지웠다
@@ -1123,6 +1126,7 @@ sequenceDiagram
     participant A as admin
     participant S as TagBackfillAdministrationService
     participant TS as TagSetRepository
+    participant TA as TagSetActivation
     participant Res as EvaluationResultRepository
     participant TR as ThresholdRepository
     participant B as TagBackfillRepository
@@ -1133,7 +1137,7 @@ sequenceDiagram
     else 일수가 맞다
         rect rgba(128, 128, 128, 0.12)
         Note over S,B: 트랜잭션 하나 (tag-R159)
-        S->>TS: lockAgainstChange, 활성 전환과 충돌하는 표 잠금 (tag-R159)
+        S->>TA: lockAgainstChange, 활성 전환과 충돌하는 표 잠금 (tag-R159)
         S->>Res: countByVersion(덮을 범위)
         S->>TS: 모든 버전
         S->>TR: 버전마다 current, 채울 저장 기준 (tag-R159)
@@ -1254,8 +1258,9 @@ sequenceDiagram
 
 #### `domain/tagset`
 
-- `TagSet` — 버전 하나의 aggregate(`tag_sets`)와 그 자식 행(태그 `TagRow` · 중요도 기준 `ImportanceRubricRow` · 계보 `LineageRow`). 버전 내용과 계보를 바꾸는 메서드가 없다(tag-R4). `TagSet.first` 가 번호 1 의 활성 버전을, `TagSet.next` 가 다음 번호의 활성 버전과 계보 행을 만든다. 활성 표시는 aggregate 를 다시 저장하지 않고 저장소의 조건부 갱신으로 끈다
-- `TagSetRepository` — 버전 저장소(Spring Data JDBC). 표 잠금 두 모드(`lockForChange` · `lockAgainstChange`)와 활성 끄기(`deactivate`)를 갖는다(tag-R41 · R65 · R96 · R116)
+- `TagSet` — 버전 하나의 aggregate(`tag_sets`)와 그 자식 행(태그 `TagRow` · 중요도 기준 `ImportanceRubricRow` · 계보 `LineageRow`). 버전 내용과 계보를 바꾸는 메서드가 없다(tag-R4). `TagSet.first` 가 번호 1 의 활성 버전을, `TagSet.next` 가 다음 번호의 활성 버전과 계보 행을 만든다. 활성 표시는 aggregate 를 다시 저장하지 않고 `TagSetActivation` 의 조건부 갱신으로 끈다
+- `TagSetRepository` — 버전 저장소(Spring Data JDBC)
+- `TagSetActivation` — 활성 전환. 표 잠금 두 모드(`lockForChange` · `lockAgainstChange`)와 활성 읽기(`isActive` — 없는 버전이면 실패) · 활성 끄기(`deactivate`)를 갖는다(tag-R41 · R65 · R96 · R116 · R117 · R159)
 - `TagSetParser` — 원문을 정의로 읽는다. `YamlTextReader` → `TagSetBinder` → `TagSetValidator` 를 지나고, 입력 오류는 예외가 아니라 문제 목록으로 돌려준다. 원문 상한 `MAX_CHARS` 의 정본이다(tag-R44)
 - `TagSetBinder` — 트리를 초안으로 묶는다. 파일 형식의 키 목록이 이 클래스에 있다. 공통 거부는 `platform` 의 `StrictYamlBinding` 이 한다(tag-R45 · R46)
 - `TagSetValidator` — 초안을 정의로 검증한다. 원문 검증 규칙(tag-R6 ~ R8 · R10 · R22)의 정본이다
@@ -1361,7 +1366,8 @@ sequenceDiagram
 #### 저장소 구현
 
 - `JdbcThresholdRepository` — `ThresholdRepository` 의 PostgreSQL 구현(JdbcClient). 현재 행 잠금은 행 잠금이고, 갱신과 이력 추가는 같은 트랜잭션의 두 문장이다
-- `TagSetRepository` — Spring Data JDBC 저장소. 표 잠금 두 모드는 PostgreSQL 의 표 잠금이고, 활성 끄기는 조건부 갱신이다. 행 잠금을 쓰지 않는 까닭은 Javadoc 에 있다
+- `TagSetRepository` — Spring Data JDBC 저장소
+- `JdbcTagSetActivation` — `TagSetActivation` 의 PostgreSQL 구현(JdbcClient). 표 잠금 두 모드는 PostgreSQL 의 표 잠금이고, 활성 끄기는 조건부 갱신이다. 행 잠금을 쓰지 않는 까닭은 `TagSetActivation` 의 Javadoc 에 있다
 - `JdbcTagBackfillRepository` — `TagBackfillRepository` 의 PostgreSQL 구현(JdbcClient). 끝나지 않은 채움이 하나뿐인 것은 부분 고유 인덱스로 판정하고, 위반 예외 없이 넣었는지를 돌려받는다(tag-R160). 회차의 잠금은 잡힌 행을 건너뛰고, 쓰기는 점유 토큰을 조건으로 한 갱신이다
 - `JdbcEvaluationQueueRepository` — `EvaluationQueueRepository` 의 PostgreSQL 구현(JdbcClient). 넣기 · 재평가는 한 문장이고(tag-R84 · R131), 회차의 잠금은 잡힌 행을 건너뛴다(tag-R90). 회차의 반영은 점유 토큰을 조건으로 한 갱신 · 삭제다. 평가 가능 시각의 정착 시간은 `EvaluationSchedule` 이 정하고 SQL 에 값을 두지 않는다
 - `JdbcEvaluationResultRepository` — `EvaluationResultRepository` 의 PostgreSQL 구현(JdbcClient). 분포는 `jsonb` 로 쓴다. 흘려 받기는 SQL 한 문장을 `STREAM_FETCH_SIZE`(1,000행) 커서로 받아 결과를 담아 두지 않고, 트랜잭션 밖에서 부르면 `IllegalStateException` 이다(tag-R149). 최신 평가 고르기와 첫 평가 시각 고르기는 조회마다 같은 정렬 · 같은 질의 조각을 쓴다(tag-R82 · R151)

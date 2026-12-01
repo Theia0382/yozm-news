@@ -503,7 +503,7 @@ public final class UnknownFeedException extends RuntimeException { public FeedId
   - 기동 대조와 피드 건강 검사
 - `domain` — 아래 하위 패키지의 저장 단위와 판단의 정본
 - `adapter/out/rss` — 포트 `ArticleSource` 의 v1 구현(Apache HttpClient)
-- `adapter/out/persistence` — 수집 상태 · 피드 상태 · 요청 예약 · 출처 이름 저장소와 운영 목록 조회의 JdbcClient 구현
+- `adapter/out/persistence` — 수집 상태 · 피드 상태 · 요청 예약 · 출처 이름 저장소, 소스 행의 공유 잠금, 피드 행 만들기와 운영 목록 조회의 JdbcClient 구현
 
 | 하위 패키지 | 책임 |
 |---|---|
@@ -991,7 +991,9 @@ sequenceDiagram
 #### `domain/registry`
 
 - `Source` · `Feed` — aggregate(Spring Data JDBC). 운영 설정(켜짐 · 수집 주기 · 숨긴 시각)만 둔다. 이름 · URL · 섹션은 수집 프로필에, 수집 상태는 다른 행(`feed_poll_states`)에 있다. `hide` · `unhide` 의 뜻은 source-R143 · source-R146 이다(source-R1 · source-R7)
-- `SourceRepository` · `FeedRepository` — 두 aggregate 의 저장소. 피드 행은 "없으면 넣기"로만 만든다(source-R64). 소스 행의 배타 잠금과 공유 잠금이 삭제와 그 밖의 쓰기를 줄 세운다(source-R154)
+- `SourceRepository` · `FeedRepository` — 두 aggregate 의 저장소. 소스 삭제 · 피드 삭제는 소스 행을 배타 잠금하고 읽는다(`findLockedById`, source-R150 · source-R154)
+- `SourceSharedLock` — 소스 행의 공유 잠금(`FOR KEY SHARE`). 요청 시작 시각 예약 · 기동 대조가 걸고, 삭제의 배타 잠금과만 줄을 선다(source-R154)
+- `FeedCreation` — 피드 행 만들기. 피드 행은 "없으면 넣기"로만 만든다(source-R64)
 - `ProfileResolver` — 소스의 수집 프로필을 얻는다. 프리셋은 카탈로그에서, 운영자 프로필은 저장된 원문을 검증해서 얻는다. 저장된 소스와 운영 목록의 행이 같은 판정을 쓴다(source-R60 · source-R72)
 - `ProfileRevision` — 운영자 원문 수정의 판정. 켜진 피드 · 소스가 켜진 채 남는가를 본다(source-R85 · source-R86)
 - `SourceListingRepository` — 운영 목록의 조회 포트. 소스 · 피드의 운영 설정 행과 피드의 수집 상태 행을 읽기만 한다(source-R90)
@@ -1107,6 +1109,8 @@ public sealed interface FetchResult {
 - `JdbcFeedPollStateRepository` · `JdbcFeedStatusRepository` · `JdbcSourceFetchSlotRepository` — 수집 상태 · 피드 상태 · 요청 예약 저장소의 JdbcClient 구현. 쓰기 조건이 점유 토큰 · 행 잠금이라 aggregate 저장 대신 JdbcClient 로 쓴다. 피드 상태 저장소는 수집 상태의 열 목록 · 행 읽기를 함께 쓴다
 - `JdbcSourceAttributionRepository` — 출처 이름 저장소의 JdbcClient 구현. 기록은 이름이 다를 때만 쓴다(source-R159)
 - `JdbcSourceListingRepository` — 운영 목록 조회 포트의 JdbcClient 구현. 수집 상태 행이 없는 피드도 함께 읽는다(source-R94). 열 목록 · 행 읽기는 수집 상태 저장소의 것을 쓴다
+- `JdbcSourceSharedLock` — `SourceSharedLock` 의 JdbcClient 구현. 이 모듈에서 소스 행을 공유 잠금하는 문장은 이것 하나이고, 요청 예약 저장소도 이것을 쓴다
+- `JdbcFeedCreation` — `FeedCreation` 의 JdbcClient 구현. 같은 소스 · 피드 키의 판정은 고유 제약이 한다
 - `SourceRepository` · `FeedRepository` 는 Spring Data JDBC 가 구현한다
 
 #### 수집 프로필 읽기

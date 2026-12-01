@@ -43,3 +43,7 @@
 | Spring Data JPA | 위 "맥락" 참고 |
 | jOOQ | 타입 안전한 SQL은 장점이지만 코드 생성 단계가 추가된다. JdbcClient로 부족해지면 조회 쪽에 한해 다시 검토한다 |
 | MyBatis | SQL 직접 작성 측면은 JdbcClient로 충분하고, XML 매퍼가 추가로 필요하지 않다 |
+
+## 후속 기록
+
+- 2026-12-01: "조회 SQL은 각 모듈의 `adapter/out/persistence` 또는 조회 전용 클래스에"의 범위 밖이던 잠금 · 쓰기 SQL 의 자리(보충) — [ADR-0368](0368-domain-repositories-carry-no-sql-and-queries-spring-data-cannot-derive-go-behind-a-narrow-domain-interface-implemented-with-jdbcclient.md) · [`overview` §6 "데이터 접근"](../overview.md#6-횡단-규약)

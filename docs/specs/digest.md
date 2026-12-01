@@ -562,7 +562,7 @@ sequenceDiagram
 저장 단위:
 
 - `Digest` — 상태 aggregate(`digests`)이고 상태 전이의 정본이다(digest-R1). 바꾸는 메서드는 새 값을 돌려주고, 버전(`@Version`)을 갖는다. 끝낸 시각은 저장 정밀도로 갖는다(digest-R60)
-- `DigestRepository` — 상태 저장소. 다이제스트 행 잠금(`lock`)을 갖는다
+- `DigestRepository` — 상태 저장소. 다이제스트 행을 잠그고 읽는다(`findLockedById`)
 - `DigestLedger` — 행 조회(digest-R29 ~ R32 · R54). 구현은 `JdbcDigestLedger` 다
 - `DigestOwnerLock` — 한 사용자의 행 만들기 잠금. 트랜잭션 advisory 잠금이고 첫 키는 'DGST' 다(digest-R212 · R216). 구현은 `JdbcDigestOwnerLock` 이다
 - `DigestJobQueue` — 생성 작업 등록 포트. 작업 서버(외부 의존성)에 토큰을 작업 ID 로 넣는다(digest-R213). 구현은 `adapter/out/job` 의 `JobRunrDigestJobQueue` 다

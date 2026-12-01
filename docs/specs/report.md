@@ -246,11 +246,11 @@ public record ReportConditions(int minDigestDays, int minWeeklyReports) {
 | `application` | 유스케이스, 공개 조회 · 공개 API 의 구현 | — |
 | `adapter/in/job` | 반복 작업과 생성 작업 | — |
 | `adapter/out/job` | 생성 작업 등록 포트의 JobRunr 구현 | — |
-| `adapter/out/persistence` | 조회 저장소 · 행 조회의 JdbcClient 구현, 사용자 잠금의 PostgreSQL 구현 | — |
+| `adapter/out/persistence` | 조회 저장소 · 행 조회 · 시작 기록의 JdbcClient 구현, 사용자 잠금의 PostgreSQL 구현 | — |
 | `adapter/out/llm` | 실제 생성기와 그 결선(profile `local` 밖) | — |
 | `adapter/out/fake` | 생성기의 로컬 대체물과 그 결선 | — |
 
-저장은 둘로 나뉜다. 여러 번 저장되는 상태(`Report`)와 끝날 때 한 번 쓰는 내용(`ReportSection`, 인용을 자식으로)이다. 두 aggregate 는 ID 로 잇는다([ADR-0014](../adr/0014-spring-data-jdbc.md)). 통계 스냅숏은 jsonb 칸이라 aggregate 의 속성이 아니고 상태 저장소의 쓰기 하나가 쓴다(report-R37).
+저장은 둘로 나뉜다. 여러 번 저장되는 상태(`Report`)와 끝날 때 한 번 쓰는 내용(`ReportSection`, 인용을 자식으로)이다. 두 aggregate 는 ID 로 잇는다([ADR-0014](../adr/0014-spring-data-jdbc.md)). 통계 스냅숏은 jsonb 칸이라 aggregate 의 속성이 아니고 시작 기록의 쓰기 하나(`ReportStartRecords.writeStart`)가 쓴다(report-R37).
 
 협력은 과정마다 아래와 같다.
 
@@ -531,7 +531,8 @@ sequenceDiagram
 저장 단위:
 
 - `Report` — 상태 aggregate(`reports`)이고 상태 전이의 정본이다(report-R1). 바꾸는 메서드는 새 값을 돌려주고, 버전(`@Version`)을 갖는다
-- `ReportRepository` — 상태 저장소. 리포트 행 잠금(`lock`)과 버전을 올리지 않는 쓰기 셋(`writeStart` · `writeZone` · `clearStart`), 행의 시간대 읽기(`zoneOf`)를 갖는다(report-R37 · R38 · R39)
+- `ReportRepository` — 상태 저장소. 리포트 행을 잠그고 읽는다(`findLockedById`)
+- `ReportStartRecords` — 리포트 행의 시작의 기록(스냅숏 · 직전 리포트 · 사용자 시간대). aggregate 밖 칸이라 버전을 올리지 않는 쓰기 셋(`writeStart` · `writeZone` · `clearStart`)과 행의 시간대 읽기(`zoneOf`)를 갖는다(report-R37 · R38 · R39)
 - `ReportLedger` — 일정 · 생성 작업 · 거두기의 행 조회. 쓰지 않는다(report-R150 · R153 · R157 · R160)
 - `ReportOwnerLock` — 사용자 하나의 리포트 예약을 차례로 세우는 잠금. 트랜잭션이 끝나면 풀린다(report-R153)
 - `ReportJobQueue` — 생성 작업 등록 포트(아래 "나가는 쪽")
@@ -633,8 +634,9 @@ public interface ReportJobQueue {
 
 - `JdbcReportViewRepository` — `ReportViewRepository` 의 JdbcClient 구현. 직전 리포트 읽기(`previous`)도 이 저장소다(report-R101)
 - `JdbcReportLedger` — `ReportLedger` 의 JdbcClient 구현
+- `JdbcReportStartRecords` — `ReportStartRecords` 의 JdbcClient 구현
 - `JdbcReportOwnerLock` — `ReportOwnerLock` 의 PostgreSQL 구현. 트랜잭션 advisory 잠금이고 이름 공간은 `REPORT_OWNER_LOCK_NAMESPACE`, 둘째 키는 사용자 ID 의 해시다. 해시가 겹치면 차례가 늘 뿐 결과는 같다
-- 상태 · 내용 저장소는 Spring Data JDBC 다. 시작의 기록(스냅숏 · 직전 리포트 · 사용자 시간대)은 상태 저장소의 쓰기 하나(`writeStart`)가 쓴다(report-R37)
+- 상태 · 내용 저장소는 Spring Data JDBC 다. 시작의 기록(스냅숏 · 직전 리포트 · 사용자 시간대)은 `ReportStartRecords` 의 쓰기 하나(`writeStart`)가 쓴다(report-R37)
 
 재료 조립의 직전 리포트 글은 이 모듈의 `ReportDirectory.find` 로 읽는다.
 
@@ -662,19 +664,19 @@ public interface ReportJobQueue {
 - **report-R35** — 다시 등록(`redispatch`)은 `SCHEDULED` 에서만 새 토큰 · 등록 시각을 적는다. 예약 시각은 그대로다(report-R30)
 - **report-R36** — 시작(`start`)은 `SCHEDULED` 에서만 `RUNNING` 으로 간다. 쓸 모델의 공급자 키(`Provider.key()`) · 모델 ID · 시작 시각을 적는다
   - 생성 중 · 끝난 리포트는 시작하지 못한다(`IllegalStateException`)
-- **report-R37** — 시작의 기록은 시작과 같은 트랜잭션에서 시작 저장 직전에 상태 저장소의 쓰기 하나(`writeStart`)로 쓴다. 그래서 시작한 행은 언제나 스냅숏 · 시간대가 있다. 이 쓰기는 버전을 올리지 않는다. 시작의 기록은 아래 셋이다
+- **report-R37** — 시작의 기록은 시작과 같은 트랜잭션에서 시작 저장 직전에 시작 기록의 쓰기 하나(`ReportStartRecords.writeStart`)로 쓴다. 그래서 시작한 행은 언제나 스냅숏 · 시간대가 있다. 이 쓰기는 버전을 올리지 않는다. 시작의 기록은 아래 셋이다
   - 통계 스냅숏
   - 이은 직전 리포트(report-R18). 없으면 비운다
   - 기간 날짜를 적는 사용자 시간대. 입력의 시간대다(report-R26)
 - **report-R38** — 끝나지 않은 리포트를 실패로 끝내기(`abandon`)는 `SCHEDULED` · `RUNNING` 에서 `FAILED` 로 간다(report-R29 · R30)
   - 실패 코드 · 메시지 · 끝낸 시각을 적고 토큰 · 소요 시간은 없다. 메시지는 report-R40 과 같이 자른다
-  - 생성을 기다리던 리포트는 시작하지 않은 채 끝나 공급자 · 모델 · 시작 시각이 없다. 끝내기 직전 같은 트랜잭션에서 그때의 사용자 시간대를 상태 저장소의 쓰기(`writeZone`)로 쓴다
+  - 생성을 기다리던 리포트는 시작하지 않은 채 끝나 공급자 · 모델 · 시작 시각이 없다. 끝내기 직전 같은 트랜잭션에서 그때의 사용자 시간대를 시작 기록의 쓰기(`ReportStartRecords.writeZone`)로 쓴다
   - 생성 중이던 리포트는 시작의 기록이 그대로다
   - 끝난 리포트는 끝내지 못한다(`IllegalStateException`)
 - **report-R39** — 다시 만들기(`regenerate`)는 `FAILED` 에서만 `SCHEDULED` 로 간다(report-R32)
   - 새 토큰 · 등록 시각 · 예약 시각(받은 때)을 적고 다시 만든 횟수에 1 을 더한다
   - 시작 · 결과 칸을 비운다. 만든 시각은 그대로다
-  - 저장 직후 같은 트랜잭션에서 시작의 기록(스냅숏 · 직전 리포트 · 시간대)을 상태 저장소의 쓰기(`clearStart`)로 비운다
+  - 저장 직후 같은 트랜잭션에서 시작의 기록(스냅숏 · 직전 리포트 · 시간대)을 시작 기록의 쓰기(`ReportStartRecords.clearStart`)로 비운다
   - 상한은 부르는 쪽이 본다(report-R167)
 - **report-R40** — 끝내기(`complete`)는 `RUNNING` 에서만 한다(`IllegalStateException`). 끝낸 시각은 저장 정밀도(마이크로초)로 적는다. 끝난 상태마다 적는 칸은 아래다
   - `READY` — 토큰 · 소요 시간(밀리초)

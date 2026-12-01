@@ -684,8 +684,8 @@ sequenceDiagram
 
 ### `domain`
 
-- `Account` — 계정 aggregate(`users`). 이메일 · 표시 이름 · 역할 · 상태를 갖고 비밀번호 해시를 갖지 않는다. 저장소 `AccountRepository` 는 계정 공개 조회도 읽는다
-- `PasswordCredential` — 자체 로그인 자격 aggregate(`user_password_credentials`). 해시 · 강제 변경 표시 · 바꾼 시각과 그 전이(바꾸기 · 초기 비밀번호 다시 정하기)를 갖는다. 계정과 사용자 ID 로만 잇는다. 저장소 `PasswordCredentialRepository`
+- `Account` — 계정 aggregate(`users`). 이메일 · 표시 이름 · 역할 · 상태를 갖고 비밀번호 해시를 갖지 않는다. 저장소 `AccountRepository` 는 계정 공개 조회도 읽는다. 계정 공개 조회의 ID 목록(역할 · 상태 · ID 다음 쪽 — ID 순)은 저장 인터페이스 `AccountIds`, 구현 `JdbcAccountIds` 가 읽는다
+- `PasswordCredential` — 자체 로그인 자격 aggregate(`user_password_credentials`). 해시 · 강제 변경 표시 · 바꾼 시각과 그 전이(바꾸기 · 초기 비밀번호 다시 정하기)를 갖는다. 계정과 사용자 ID 로만 잇는다. 저장소 `PasswordCredentialRepository` — 자격을 바꾸는 길과 로그인의 다시 확인은 자격 행을 잠그고 읽는다(`findLockedByUserId`, account-R59 · R60)
 - `EmailAddress` — 이메일 정규화의 정본(account-R13)
 - `DisplayName` — 표시 이름 규칙의 정본. 최대 길이 `MAX_CODE_POINTS` 와 이메일의 `@` 앞부분에서 만들기를 갖는다(account-R67)
 - `Onboarding` — 계정을 만드는 길의 닫힌 집합 정본(account-R64)
@@ -708,7 +708,7 @@ sequenceDiagram
 - `SecretDigest` — 높은 엔트로피 비밀(운영자 토큰 · 초대 토큰 · 복구 코드)의 SHA-256 다이제스트와 상수 시간 대조의 정본(account-R43 · R71 · R75)
 - `RecoveryCode` — 복구 코드의 생성 · 읽기 · 보이는 꼴(account-R71). 저장 인터페이스 `RecoveryCodeRepository`, 구현 `JdbcRecoveryCodes`
 - `InvitationToken` — 초대 토큰의 생성 · 형식 읽기(account-R75)
-- `Invitation` — 초대 aggregate(`user_invitations`). 상태 판정 · 쓰기 · 취소를 갖는다. 규칙 `InvitationPolicy`(만료 · 메모 · 목록 크기), 저장소 `InvitationRepository`(account-R24)
+- `Invitation` — 초대 aggregate(`user_invitations`). 상태 판정 · 쓰기 · 취소를 갖는다. 규칙 `InvitationPolicy`(만료 · 메모 · 목록 크기), 저장소 `InvitationRepository`(account-R24) — 가입 · 취소는 초대 행을 잠그고 읽는다(`findLockedById`, account-R78 · R79), 최근 목록은 ID 역순이다(`findAllByOrderByIdDesc`). 토큰은 다이제스트로만 찾는다 — 저장 인터페이스 `InvitationTokens` 가 다이제스트의 초대 ID 를 찾고(구현 `JdbcInvitationTokens`), 초대는 그 ID 로 읽는다
 - `SignUpPolicyRepository` — 가입 정책의 저장 인터페이스와 처음 값 상수 `INITIAL_OPEN`. 구현 `JdbcSignUpPolicy`(account-R25)
 - `FirstAdminValues` · `FirstAdminDecision` — 첫 운영자 값 읽기와 기동 판정의 정본, 기동 실패 이유 문구(account-R27). 잠금 `FirstAdminLock`, 구현 `JdbcFirstAdminLock`
 - `AdminCredential` — 운영자 자격의 판정 정본. 토큰 형식(최소 · 최대 길이 상수), 설정 여부, 상수 시간 대조를 갖고 값은 `SecretDigest` 로만 갖는다(account-R2)
@@ -733,6 +733,8 @@ public interface HumanVerifier {
 | `SessionAccounts` | `JdbcSessionAccounts` |
 | `SignUpPolicyRepository` | `JdbcSignUpPolicy` |
 | `FirstAdminLock` | `JdbcFirstAdminLock` |
+| `AccountIds` | `JdbcAccountIds` |
+| `InvitationTokens` | `JdbcInvitationTokens` |
 
 세션 지우기(`OtherSessions`)는 세션 저장소의 사용자 이름 색인을 쓴다.
 
