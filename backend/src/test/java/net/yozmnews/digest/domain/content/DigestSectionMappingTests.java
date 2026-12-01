@@ -84,7 +84,7 @@ class DigestSectionMappingTests {
 		Digest ready = this.digests
 			.save(running.complete(new Completion.Ready(new TokenUsage(1_200, 340), Duration.ofMillis(2_000), 2, 1), T1));
 
-		Digest read = this.digests.lock(ready.id().value()).orElseThrow();
+		Digest read = this.digests.findLockedById(ready.id().value()).orElseThrow();
 		assertThat(read.status()).isEqualTo(DigestStatus.READY);
 		assertThat(read.version()).contains(2L);
 		assertThat(read.digestDate()).isEqualTo(LocalDate.parse("2026-11-16"));
@@ -109,12 +109,12 @@ class DigestSectionMappingTests {
 				new DigestPeriod(Instant.parse("2026-11-14T22:00:00Z"), Instant.parse("2026-11-15T22:00:00Z")),
 				DigestTrigger.SCHEDULED, first, T0));
 
-		Digest read = this.digests.lock(scheduled.id().value()).orElseThrow();
+		Digest read = this.digests.findLockedById(scheduled.id().value()).orElseThrow();
 		assertThat(read.dispatchToken()).isEqualTo(first);
 		assertThat(read.dispatchedAt()).isEqualTo(T0);
 
 		this.digests.save(read.redispatch(second, T1));
-		Digest again = this.digests.lock(scheduled.id().value()).orElseThrow();
+		Digest again = this.digests.findLockedById(scheduled.id().value()).orElseThrow();
 		assertThat(again.dispatchToken()).isEqualTo(second);
 		assertThat(again.dispatchedAt()).isEqualTo(T1);
 		assertThat(again.createdAt()).isEqualTo(T0);
@@ -126,7 +126,7 @@ class DigestSectionMappingTests {
 
 		Digest running = this.digests.save(scheduled().start(openRouter, 2, 0, T0));
 
-		Digest read = this.digests.lock(running.id().value()).orElseThrow();
+		Digest read = this.digests.findLockedById(running.id().value()).orElseThrow();
 		assertThat(read.provider()).contains("openrouter");
 		assertThat(read.model()).contains("openai/gpt-6.1-terra");
 	}

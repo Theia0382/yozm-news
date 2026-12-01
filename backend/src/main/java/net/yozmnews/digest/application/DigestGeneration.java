@@ -246,7 +246,7 @@ public class DigestGeneration {
 	}
 
 	private Digest lock(DigestId id) {
-		return this.digests.lock(id.value())
+		return this.digests.findLockedById(id.value())
 			.orElseThrow(() -> new IllegalArgumentException("없는 다이제스트다: " + id.value()));
 	}
 
