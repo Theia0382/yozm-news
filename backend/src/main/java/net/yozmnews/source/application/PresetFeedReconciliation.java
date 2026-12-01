@@ -14,6 +14,7 @@ import net.yozmnews.source.domain.registry.ProfileResolution;
 import net.yozmnews.source.domain.registry.ProfileResolver;
 import net.yozmnews.source.domain.registry.Source;
 import net.yozmnews.source.domain.registry.SourceRepository;
+import net.yozmnews.source.domain.registry.SourceSharedLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.event.Level;
@@ -36,6 +37,8 @@ class PresetFeedReconciliation {
 
 	private final SourceRepository sources;
 
+	private final SourceSharedLock sharedLock;
+
 	private final FeedRepository feeds;
 
 	private final ProfileResolver resolver;
@@ -48,10 +51,11 @@ class PresetFeedReconciliation {
 
 	private final InstantSource clock;
 
-	PresetFeedReconciliation(SourceRepository sources, FeedRepository feeds, ProfileResolver resolver,
-			FeedProvisioner provisioner, SourceAttributionRepository attributions, TransactionTemplate transaction,
-			InstantSource clock) {
+	PresetFeedReconciliation(SourceRepository sources, SourceSharedLock sharedLock, FeedRepository feeds,
+			ProfileResolver resolver, FeedProvisioner provisioner, SourceAttributionRepository attributions,
+			TransactionTemplate transaction, InstantSource clock) {
 		this.sources = sources;
+		this.sharedLock = sharedLock;
 		this.feeds = feeds;
 		this.resolver = resolver;
 		this.provisioner = provisioner;
@@ -90,7 +94,7 @@ class PresetFeedReconciliation {
 
 	private void reconcile(Source source, ProfileResolution.Resolved resolved) {
 		// 목록을 읽은 뒤 지워진 소스는 건너뛴다 — 공유 잠금이 삭제와 줄을 세우고, 지워졌으면 행이 없다
-		if (this.sources.lockForKeyShare(source.id().value()).isEmpty()) {
+		if (!this.sharedLock.lock(source.id())) {
 			logger.info("기동 대조 사이 지워진 소스를 건너뛴다 — 소스 {}", source.id().value());
 			return;
 		}

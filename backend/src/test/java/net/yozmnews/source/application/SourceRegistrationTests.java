@@ -22,6 +22,7 @@ import net.yozmnews.source.domain.registry.FeedRepository;
 import net.yozmnews.source.domain.registry.ProfileResolver;
 import net.yozmnews.source.domain.registry.Source;
 import net.yozmnews.source.domain.registry.SourceRepository;
+import net.yozmnews.source.domain.registry.SourceSharedLock;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -86,6 +87,9 @@ class SourceRegistrationTests {
 
 	@Autowired
 	SourceRepository sourceRepository;
+
+	@Autowired
+	SourceSharedLock sharedLock;
 
 	@Autowired
 	ProfileResolver resolver;
@@ -281,7 +285,7 @@ class SourceRegistrationTests {
 			return found;
 		}).when(meanwhile).findAllBySourceId(anyLong());
 
-		new PresetFeedReconciliation(this.sourceRepository, meanwhile, this.resolver, this.provisioner,
+		new PresetFeedReconciliation(this.sourceRepository, this.sharedLock, meanwhile, this.resolver, this.provisioner,
 				this.attributions, this.transaction, InstantSource.system())
 			.reconcile();
 
@@ -330,8 +334,8 @@ class SourceRegistrationTests {
 			return all;
 		}).when(deleting).findAll();
 
-		new PresetFeedReconciliation(deleting, this.feedRepository, this.resolver, this.provisioner, this.attributions,
-				this.transaction, InstantSource.system())
+		new PresetFeedReconciliation(deleting, this.sharedLock, this.feedRepository, this.resolver, this.provisioner,
+				this.attributions, this.transaction, InstantSource.system())
 			.reconcile();
 
 		assertThat(this.rows.feeds(next)).containsExactly("all:false");
