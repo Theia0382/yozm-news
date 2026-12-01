@@ -12,12 +12,14 @@ import java.time.LocalDate;
 
 import com.jayway.jsonpath.JsonPath;
 import net.yozmnews.LlmKeyRows;
+import net.yozmnews.TestClocks;
 import net.yozmnews.TestcontainersConfiguration;
 import net.yozmnews.account.SignedInUsers;
 import net.yozmnews.account.application.PasswordHashing;
 import net.yozmnews.account.domain.account.AccountRepository;
 import net.yozmnews.account.domain.credential.PasswordCredentialRepository;
 import net.yozmnews.digest.DigestRounds;
+import net.yozmnews.platform.AppClock;
 import net.yozmnews.reader.DigestScreenRows;
 import net.yozmnews.reader.ReaderRows;
 import net.yozmnews.reader.UserStorylineSummaryRows;
@@ -33,6 +35,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -40,7 +43,8 @@ import org.springframework.test.web.servlet.MockMvc;
  * 실패 코드 · 갈래(실패 메시지는 내지 않음), 날짜의 사용량, 날짜 목록의 쪽, 수동 생성 결과 넷, 요청의 400 · 404.
  * <p>
  * 실제 PostgreSQL 위에서 행을 SQL 로 넣는다. 기사의 출처 이름은 이름 있는 피드가 없어 비어 있다 — 엮는 규칙은 {@code article} 의 시험이 본다.
- * 설정 행이 없는 사용자라 시간대는 계정을 만들 때의 값(Asia/Seoul)이다. 생성 작업은 돌지 않는다(작업 서버 끔).
+ * 설정 행이 없는 사용자라 시간대는 계정을 만들 때의 값(Asia/Seoul)이다. 생성 작업은 돌지 않는다(작업 서버 끔). 앱 시계는 고정 시계({@code NOW})라
+ * 오늘(KST)은 2026-11-19 이고, 행의 시각은 리터럴이다.
  * <p>
  * 지키는 규칙: reader-R7 · reader-R9 ~ reader-R11
  */
@@ -49,6 +53,12 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 @TestPropertySource(properties = "jobrunr.background-job-server.enabled=false")
 class DigestScreenControllerTests {
+
+	/** 시험의 지금 — KST 2026-11-19 12:00. 오늘(KST)은 2026-11-18T15:00:00Z 부터 2026-11-19T15:00:00Z 앞까지다 */
+	private static final Instant NOW = Instant.parse("2026-11-19T03:00:00Z");
+
+	@TestBean
+	AppClock clock;
 
 	@Autowired
 	JobScheduler digestJobs;
@@ -93,6 +103,10 @@ class DigestScreenControllerTests {
 		UserTables.deleteAll(this.jdbc);
 		this.jdbc.sql("delete from login_failures").update();
 		this.jdbc.sql("delete from llm_credentials").update();
+	}
+
+	static AppClock clock() {
+		return TestClocks.fixed(NOW);
 	}
 
 	@Test
@@ -221,10 +235,6 @@ class DigestScreenControllerTests {
 			.andExpect(jsonPath("$.shown.sections[0].userStorylines[1].title").value("오른쪽 갈래 제목"));
 	}
 
-	/**
-	 * 수동 생성 상태의 시간대 · 해결되지 않은 마지막 실패. 오늘 일정 생성 시각의 값은 이 계층에 시계를 넣을 수 없어(시스템 시계) 고정 시계의
-	 * 다이제스트 조회 시험이 보고, 여기서는 가장 늦은 날짜가 오늘보다 늦은 행으로 null 만 본다.
-	 */
 	@Test
 	void anItemOfASummarizedStorylineCarriesTheTitleAndIdOfThatUserStoryline() throws Exception {
 		long user = this.reader.id().value();
@@ -312,6 +322,10 @@ class DigestScreenControllerTests {
 			.andExpect(jsonPath("$.shown.sections[2].userStorylines").isEmpty());
 	}
 
+	/**
+	 * 수동 생성 상태의 시간대 · 해결되지 않은 마지막 실패. 오늘 일정 생성 시각은 가장 늦은 날짜(2099-01-01)가 오늘보다 늦은 행이라 null 이다 — 일정
+	 * 생성 시각의 값은 {@code DigestDirectoryServiceTests} 가 본다.
+	 */
 	@Test
 	void theStatusCarriesTheTimezoneAndTheUnresolvedFailureUntilACoveringRow() throws Exception {
 		long user = this.reader.id().value();
@@ -413,21 +427,32 @@ class DigestScreenControllerTests {
 	}
 
 	@Test
-	void aFourthRequestOfTheDayIsRefusedUntilTheNextDay() throws Exception {
+	void aFourthRequestOfTheDayIsRefusedUntilTheNextLocalMidnight() throws Exception {
 		long user = this.reader.id().value();
-		for (int i = 0; i < 3; i++) {
-			long row = this.rows.digest(user, "2026-11-05", "EMPTY", null, null, null);
-			this.jdbc.sql("update digests set created_at = now() where id = :id").param("id", row).update();
-		}
+		// KST 2026-11-19 01:00 에 만든 수동 셋 — 오늘의 몫을 다 썼다
+		manualRows(user, "2026-11-18T16:00:00Z");
 
 		this.mockMvc.perform(post("/api/digests").with(this.reader))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.result").value("DAILY_LIMIT_REACHED"))
-			.andExpect(jsonPath("$.resetsAt").isNotEmpty())
-			.andExpect(jsonPath("$.digestDate").isEmpty());
+			.andExpect(jsonPath("$.resetsAt").value("2026-11-19T15:00:00Z"))
+			.andExpect(jsonPath("$.digestDate").isEmpty())
+			.andExpect(jsonPath("$.regenerated").isEmpty());
 		this.mockMvc.perform(get("/api/digests/latest").with(this.reader))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.status.remainingToday").value(0));
+		assertThat(this.rows.count(user)).isEqualTo(3);
+	}
+
+	@Test
+	void rowsMadeBeforeTheLocalMidnightAreNotCountedToday() throws Exception {
+		long user = this.reader.id().value();
+		// 대조 — KST 2026-11-18 23:59:59 에 만든 셋은 어제의 몫이다
+		manualRows(user, "2026-11-18T14:59:59Z");
+
+		this.mockMvc.perform(get("/api/digests/latest").with(this.reader))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status.remainingToday").value(3));
 	}
 
 	@Test
@@ -443,6 +468,17 @@ class DigestScreenControllerTests {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.status.usableModel").value(false));
 		assertThat(this.rows.count(this.reader.id().value())).isZero();
+	}
+
+	/** 다 끝난 수동 다이제스트 행 셋 — 만든 시각이 {@code createdAt} */
+	private void manualRows(long user, String createdAt) {
+		for (int i = 0; i < 3; i++) {
+			long row = this.rows.digest(user, "2026-11-19", "EMPTY", null, null, null);
+			this.jdbc.sql("update digests set created_at = cast(:at as timestamptz) where id = :id")
+				.param("at", createdAt)
+				.param("id", row)
+				.update();
+		}
 	}
 
 }
