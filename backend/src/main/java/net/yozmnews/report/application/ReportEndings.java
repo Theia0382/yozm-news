@@ -7,6 +7,7 @@ import net.yozmnews.report.domain.generator.ReportFailureCauses;
 import net.yozmnews.report.domain.report.Report;
 import net.yozmnews.report.domain.report.ReportPeriod;
 import net.yozmnews.report.domain.report.ReportRepository;
+import net.yozmnews.report.domain.report.ReportStartRecords;
 import net.yozmnews.user.ReportFailed;
 import net.yozmnews.user.ReportFailedKind;
 import org.springframework.context.ApplicationEventPublisher;
@@ -29,10 +30,13 @@ class ReportEndings {
 
 	private final ReportRepository reports;
 
+	private final ReportStartRecords startRecords;
+
 	private final ApplicationEventPublisher events;
 
-	ReportEndings(ReportRepository reports, ApplicationEventPublisher events) {
+	ReportEndings(ReportRepository reports, ReportStartRecords startRecords, ApplicationEventPublisher events) {
 		this.reports = Objects.requireNonNull(reports, "reports");
+		this.startRecords = Objects.requireNonNull(startRecords, "startRecords");
 		this.events = Objects.requireNonNull(events, "events");
 	}
 
@@ -64,7 +68,7 @@ class ReportEndings {
 
 	/** 실패한 리포트의 알림 이벤트 — 기간 날짜는 행의 시간대로 */
 	private ReportFailed failed(Report report) {
-		ZoneId zone = ZoneId.of(this.reports.zoneOf(report.id().value())
+		ZoneId zone = ZoneId.of(this.startRecords.zoneOf(report.id())
 			.orElseThrow(() -> new IllegalStateException("끝난 리포트에 시간대가 없다: " + report.id().value())));
 		ReportPeriod period = report.period();
 		ReportFailedKind kind = switch (period.kind()) {

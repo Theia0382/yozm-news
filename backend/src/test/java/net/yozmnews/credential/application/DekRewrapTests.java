@@ -13,6 +13,7 @@ import net.yozmnews.TestcontainersConfiguration;
 import net.yozmnews.credential.domain.crypto.EnvelopeCipher;
 import net.yozmnews.credential.domain.crypto.KeyEncryptionKeys;
 import net.yozmnews.credential.domain.crypto.KeyOwner;
+import net.yozmnews.credential.domain.key.KekVersionLedger;
 import net.yozmnews.credential.domain.key.KeyHint;
 import net.yozmnews.credential.domain.key.LlmKeyRepository;
 import net.yozmnews.credential.domain.key.StoredLlmKey;
@@ -27,6 +28,8 @@ import org.springframework.boot.data.jdbc.test.autoconfigure.DataJdbcTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -40,7 +43,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>
  * 지키는 규칙: credential-R7
  */
-@DataJdbcTest
+@DataJdbcTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = KekVersionLedger.class))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import(TestcontainersConfiguration.class)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -53,6 +56,9 @@ class DekRewrapTests {
 
 	@Autowired
 	LlmKeyRepository keys;
+
+	@Autowired
+	KekVersionLedger ledger;
 
 	@Autowired
 	PlatformTransactionManager transactions;
@@ -145,7 +151,7 @@ class DekRewrapTests {
 		EnvelopeCipher old = new EnvelopeCipher(keks(1));
 		StoredLlmKey gone = store(old, 7);
 		StoredLlmKey kept = store(old, 8);
-		DekRewrap rewrap = new DekRewrap(deletingAfterListing(gone.id()), new EnvelopeCipher(keks(1, 2)),
+		DekRewrap rewrap = new DekRewrap(this.keys, deletingAfterListing(gone.id()), new EnvelopeCipher(keks(1, 2)),
 				new TransactionTemplate(this.transactions));
 
 		assertThat(rewrap.run()).isEqualTo(new RewrapResult(1, 0, 0));
@@ -167,15 +173,15 @@ class DekRewrapTests {
 	}
 
 	private DekRewrap rewrap(EnvelopeCipher cipher) {
-		return new DekRewrap(this.keys, cipher, new TransactionTemplate(this.transactions));
+		return new DekRewrap(this.keys, this.ledger, cipher, new TransactionTemplate(this.transactions));
 	}
 
-	/** 대상을 찾은 직후 그 가운데 한 키의 행을 지우는 저장소 — 회차 도중의 삭제 · 교체를 흉내 낸다. 나머지는 실제 저장소 그대로다 */
-	private LlmKeyRepository deletingAfterListing(long id) {
-		return (LlmKeyRepository) Proxy.newProxyInstance(LlmKeyRepository.class.getClassLoader(),
-				new Class<?>[] { LlmKeyRepository.class }, (proxy, method, args) -> {
+	/** 대상을 찾은 직후 그 가운데 한 키의 행을 지우는 장부 — 회차 도중의 삭제 · 교체를 흉내 낸다. 나머지는 실제 장부 그대로다 */
+	private KekVersionLedger deletingAfterListing(long id) {
+		return (KekVersionLedger) Proxy.newProxyInstance(KekVersionLedger.class.getClassLoader(),
+				new Class<?>[] { KekVersionLedger.class }, (proxy, method, args) -> {
 					try {
-						Object result = method.invoke(this.keys, args);
+						Object result = method.invoke(this.ledger, args);
 						if (method.getName().equals("idsNotOnVersion")) {
 							this.jdbc.sql("delete from llm_credentials where id = :id").param("id", id).update();
 						}

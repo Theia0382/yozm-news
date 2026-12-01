@@ -21,7 +21,7 @@ import net.yozmnews.tag.domain.queue.EvaluationSchedule;
 import net.yozmnews.tag.domain.queue.PendingEvaluation;
 import net.yozmnews.tag.domain.result.EvaluationRecord;
 import net.yozmnews.tag.domain.result.EvaluationResultRepository;
-import net.yozmnews.tag.domain.tagset.TagSetRepository;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.threshold.ThresholdRepository;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -61,7 +61,7 @@ public class EvaluationRound {
 
 	private final EvaluationQueueRepository queue;
 
-	private final TagSetRepository tagSets;
+	private final TagSetActivation activation;
 
 	private final TransactionTemplate transaction;
 
@@ -71,14 +71,14 @@ public class EvaluationRound {
 
 	EvaluationRound(PendingEvaluations pending, TagSetDirectory directory, ThresholdRepository thresholds,
 			ArticleTagging tagging, EvaluationResultRepository results, EvaluationQueueRepository queue,
-			TagSetRepository tagSets, TransactionTemplate transaction, AppClock clock, RoundRunner runner) {
+			TagSetActivation activation, TransactionTemplate transaction, AppClock clock, RoundRunner runner) {
 		this.pending = pending;
 		this.directory = directory;
 		this.thresholds = thresholds;
 		this.tagging = tagging;
 		this.results = results;
 		this.queue = queue;
-		this.tagSets = tagSets;
+		this.activation = activation;
 		this.transaction = transaction;
 		this.clock = clock;
 		this.runner = runner;
@@ -189,8 +189,8 @@ public class EvaluationRound {
 			Runnable whenReleased) {
 		PendingEvaluation claim = claimed.get(index);
 		boolean active = Boolean.TRUE.equals(this.transaction.execute(status -> {
-			this.tagSets.lockAgainstChange();
-			if (this.tagSets.isActive(version.value())) {
+			this.activation.lockAgainstChange();
+			if (this.activation.isActive(version)) {
 				whenActive.run();
 				return true;
 			}

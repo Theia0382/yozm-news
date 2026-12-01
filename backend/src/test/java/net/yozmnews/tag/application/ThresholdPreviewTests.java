@@ -24,6 +24,7 @@ import net.yozmnews.tag.ThresholdWarning;
 import net.yozmnews.tag.domain.result.EvaluationRecord;
 import net.yozmnews.tag.domain.result.EvaluationResultRepository;
 import net.yozmnews.tag.domain.result.StoredTag;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.threshold.ThresholdRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -69,6 +70,9 @@ class ThresholdPreviewTests {
 
 	@Autowired
 	TagSetRepository tagSets;
+
+	@Autowired
+	TagSetActivation activation;
 
 	@Autowired
 	TransactionTemplate transaction;
@@ -121,7 +125,8 @@ class ThresholdPreviewTests {
 	@Test
 	void onlyTheEvaluationsOfTheActiveVersionAreCounted() {
 		TagSetId second = TagSetVersions.activate(this.administration.versionText(this.first).orElseThrow(),
-				this.tagSets, this.thresholds, this.transaction, Instant.parse("2026-11-04T00:00:00Z"));
+				this.tagSets, this.activation, this.thresholds, this.transaction,
+				Instant.parse("2026-11-04T00:00:00Z"));
 		insert(second, 4, Instant.parse("2026-10-30T00:00:00Z"), List.of(topic("politics.executive", 0.45)));
 
 		ThresholdPreviewResult.Previewed previewed = (ThresholdPreviewResult.Previewed) preview(MultiTagKind.TOPIC,

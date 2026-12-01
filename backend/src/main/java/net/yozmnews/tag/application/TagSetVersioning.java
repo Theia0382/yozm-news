@@ -19,6 +19,7 @@ import net.yozmnews.tag.TagSetReviewResult;
 import net.yozmnews.tag.TagSetVersionView;
 import net.yozmnews.tag.domain.queue.EvaluationQueueRepository;
 import net.yozmnews.tag.domain.tagset.TagSet;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetDefinition;
 import net.yozmnews.tag.domain.tagset.TagSetParse;
 import net.yozmnews.tag.domain.tagset.TagSetParser;
@@ -49,6 +50,8 @@ class TagSetVersioning {
 
 	private final TagSetRepository tagSets;
 
+	private final TagSetActivation activation;
+
 	private final ThresholdRepository thresholds;
 
 	private final TagSetVersionStore versionStore;
@@ -65,11 +68,13 @@ class TagSetVersioning {
 
 	private final TagSetParser parser = new TagSetParser();
 
-	TagSetVersioning(TagSetRepository tagSets, ThresholdRepository thresholds, EvaluationQueueRepository queue,
-			ArticleDirectory articles, TransactionTemplate transaction, ApplicationEventPublisher events, InstantSource clock) {
+	TagSetVersioning(TagSetRepository tagSets, TagSetActivation activation, ThresholdRepository thresholds,
+			EvaluationQueueRepository queue, ArticleDirectory articles, TransactionTemplate transaction,
+			ApplicationEventPublisher events, InstantSource clock) {
 		this.tagSets = tagSets;
+		this.activation = activation;
 		this.thresholds = thresholds;
-		this.versionStore = new TagSetVersionStore(tagSets, thresholds);
+		this.versionStore = new TagSetVersionStore(tagSets, activation, thresholds);
 		this.queue = queue;
 		this.articles = articles;
 		this.transaction = transaction;
@@ -132,7 +137,7 @@ class TagSetVersioning {
 		// 기사 조회는 트랜잭션 밖이다 — 그 사이 처음 본 기사는 ArticleStored 로, 지운 기사는 회차가 대기에서 뺀다(tag-R25)
 		List<ArticleId> recent = recent(recentDays, now);
 		TagSetActivationResult result = Objects.requireNonNull(this.transaction.execute(status -> {
-			this.tagSets.lockForChange();
+			this.activation.lockForChange();
 			TagSet base = TagSetDirectoryService.active(this.tagSets);
 			return switch (revise(base, definition)) {
 				case Revision.Rejected rejected -> new TagSetActivationResult.Invalid(views(rejected.problems()));

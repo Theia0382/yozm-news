@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jdbc.test.autoconfigure.DataJdbcTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -24,7 +26,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
  * <p>
  * 지키는 규칙: credential-R11 · credential-R18
  */
-@DataJdbcTest
+@DataJdbcTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = KekVersionLedger.class))
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import(TestcontainersConfiguration.class)
 class LlmKeyRepositoryTests {
@@ -35,6 +37,9 @@ class LlmKeyRepositoryTests {
 
 	@Autowired
 	LlmKeyRepository keys;
+
+	@Autowired
+	KekVersionLedger ledger;
 
 	@Autowired
 	JdbcClient jdbc;
@@ -122,21 +127,21 @@ class LlmKeyRepositoryTests {
 			.id();
 		this.keys.save(StoredLlmKey.register(new KeyOwner(new UserId(9), Provider.OPENAI), sealed(3), "", NOW));
 
-		assertThat(this.keys.versionsInUse()).containsExactly(new KekVersionUse(1, 2), new KekVersionUse(3, 1));
-		assertThat(this.keys.idsNotOnVersion(3, 100)).containsExactly(first, second);
-		assertThat(this.keys.idsNotOnVersion(3, 1)).containsExactly(first);
-		assertThat(this.keys.countNotOnVersion(3)).isEqualTo(2);
-		assertThat(this.keys.countNotOnVersion(1)).isEqualTo(1);
+		assertThat(this.ledger.versionsInUse()).containsExactly(new KekVersionUse(1, 2), new KekVersionUse(3, 1));
+		assertThat(this.ledger.idsNotOnVersion(3, 100)).containsExactly(first, second);
+		assertThat(this.ledger.idsNotOnVersion(3, 1)).containsExactly(first);
+		assertThat(this.keys.countByKekVersionNot(3)).isEqualTo(2);
+		assertThat(this.keys.countByKekVersionNot(1)).isEqualTo(1);
 	}
 
 	@Test
 	void locksAKeyByIdAndByOwner() {
 		long id = this.keys.save(StoredLlmKey.register(ALICE_OPENAI, sealed(1), "WXYZ", NOW)).id();
 
-		assertThat(this.keys.lockById(id)).map(StoredLlmKey::hint).contains("WXYZ");
-		assertThat(this.keys.lockByOwner(7, "openai")).map(StoredLlmKey::id).contains(id);
-		assertThat(this.keys.lockById(id + 1)).isEmpty();
-		assertThat(this.keys.lockByOwner(7, "anthropic")).isEmpty();
+		assertThat(this.keys.findLockedById(id)).map(StoredLlmKey::hint).contains("WXYZ");
+		assertThat(this.keys.findLockedByUserIdAndProvider(7, "openai")).map(StoredLlmKey::id).contains(id);
+		assertThat(this.keys.findLockedById(id + 1)).isEmpty();
+		assertThat(this.keys.findLockedByUserIdAndProvider(7, "anthropic")).isEmpty();
 	}
 
 	private static SealedKey sealed(int kekVersion) {

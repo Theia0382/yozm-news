@@ -38,6 +38,7 @@ import net.yozmnews.tag.VersionedEvaluationRow;
 import net.yozmnews.tag.domain.result.EvaluationRecord;
 import net.yozmnews.tag.domain.result.EvaluationResultRepository;
 import net.yozmnews.tag.domain.result.StoredTag;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.threshold.ThresholdRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -95,6 +96,9 @@ class EvaluationReviewTests {
 	TagSetRepository tagSets;
 
 	@Autowired
+	TagSetActivation activation;
+
+	@Autowired
 	ThresholdRepository thresholds;
 
 	@Autowired
@@ -133,7 +137,8 @@ class EvaluationReviewTests {
 		insert(this.first, 6, Instant.parse("2026-11-03T15:00:00Z"), "straight", 0.7, STRAIGHT,
 				List.of(topic("politics.executive", 0.9)));
 		TagSetId second = TagSetVersions.activate(this.tagSetAdministration.versionText(this.first).orElseThrow(),
-				this.tagSets, this.thresholds, this.transaction, Instant.parse("2026-11-04T00:00:00Z"));
+				this.tagSets, this.activation, this.thresholds, this.transaction,
+				Instant.parse("2026-11-04T00:00:00Z"));
 		insert(second, 7, Instant.parse("2026-10-31T00:00:00Z"), "straight", 0.7, STRAIGHT,
 				List.of(topic("politics.executive", 0.9)));
 		// 준비의 원문 내보내기도 지금 기준을 읽는다 — 시험이 부른 것만 남긴다

@@ -105,8 +105,7 @@ class OperatorAccountService implements AccountAdministration {
 				return new InitialPasswordResetResult.NoAccount();
 			}
 			UserId user = account.get().id();
-			this.credentials.lockForUpdate(user.value());
-			PasswordCredential credential = this.credentials.findById(user.value())
+			PasswordCredential credential = this.credentials.findLockedByUserId(user.value())
 				.orElseThrow(() -> new IllegalStateException("계정의 자격이 없다: " + user.value()));
 			if (!credential.mustChange()) {
 				return new InitialPasswordResetResult.NotPending();

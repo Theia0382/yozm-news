@@ -63,8 +63,7 @@ public class SignIn {
 	@Transactional
 	public boolean stillCurrent(SignInOutcome.SignedIn signedIn) {
 		long user = signedIn.userId().value();
-		this.credentials.lockForUpdate(user);
-		return this.credentials.findById(user)
+		return this.credentials.findLockedByUserId(user)
 			.map(credential -> credential.version() == signedIn.credentialVersion())
 			.orElse(false);
 	}

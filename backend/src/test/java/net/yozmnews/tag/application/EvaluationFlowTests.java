@@ -56,6 +56,7 @@ import net.yozmnews.tag.domain.queue.EvaluationSchedule;
 import net.yozmnews.tag.domain.result.EvaluationRecord;
 import net.yozmnews.tag.domain.result.EvaluationResultRepository;
 import net.yozmnews.tag.domain.result.StoredEvaluation;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.threshold.ThresholdRepository;
 import org.jspecify.annotations.Nullable;
@@ -123,6 +124,9 @@ class EvaluationFlowTests {
 
 	@Autowired
 	TagSetRepository tagSets;
+
+	@Autowired
+	TagSetActivation activation;
 
 	@Autowired
 	TagSetVersioning versioning;
@@ -754,7 +758,7 @@ class EvaluationFlowTests {
 
 	private Runnable round(ArticleTagging tagging, EvaluationResultRepository results, AppClock clock) {
 		EvaluationRound round = new EvaluationRound(this.pending, this.directory, this.thresholds, tagging, results,
-				this.queue, this.tagSets, this.transaction, clock, this.runner);
+				this.queue, this.activation, this.transaction, clock, this.runner);
 		return round::run;
 	}
 
@@ -762,7 +766,7 @@ class EvaluationFlowTests {
 	private void switchToASecondVersion() {
 		String text = this.versioning.versionText(this.directory.activeTagSet().id()).orElseThrow()
 			.replace("description: \"미국\"", "description: \"미국 · 미국령\"");
-		TagSetVersions.activate(text, this.tagSets, this.thresholds, this.transaction, this.now.get());
+		TagSetVersions.activate(text, this.tagSets, this.activation, this.thresholds, this.transaction, this.now.get());
 	}
 
 	/** 실패 없이 대기 중이고 점유가 없다 */

@@ -12,6 +12,7 @@ import net.yozmnews.report.domain.report.Report;
 import net.yozmnews.report.domain.report.ReportLedger;
 import net.yozmnews.report.domain.report.ReportPeriod;
 import net.yozmnews.report.domain.report.ReportRepository;
+import net.yozmnews.report.domain.report.ReportStartRecords;
 import net.yozmnews.report.domain.report.ScheduledReport;
 import net.yozmnews.report.domain.schedule.ReportScheduleRules;
 import net.yozmnews.user.UserTimezones;
@@ -49,6 +50,8 @@ public class StalledReports {
 
 	private final ReportRepository reports;
 
+	private final ReportStartRecords startRecords;
+
 	private final ReportLedger ledger;
 
 	private final ReportEndings endings;
@@ -61,9 +64,10 @@ public class StalledReports {
 
 	private final AppClock clock;
 
-	StalledReports(ReportRepository reports, ReportLedger ledger, ReportEndings endings, ReportDispatch dispatch,
-			UserTimezones timezones, TransactionTemplate transaction, AppClock clock) {
+	StalledReports(ReportRepository reports, ReportStartRecords startRecords, ReportLedger ledger, ReportEndings endings,
+			ReportDispatch dispatch, UserTimezones timezones, TransactionTemplate transaction, AppClock clock) {
 		this.reports = Objects.requireNonNull(reports, "reports");
+		this.startRecords = Objects.requireNonNull(startRecords, "startRecords");
 		this.ledger = Objects.requireNonNull(ledger, "ledger");
 		this.endings = Objects.requireNonNull(endings, "endings");
 		this.dispatch = Objects.requireNonNull(dispatch, "dispatch");
@@ -103,13 +107,13 @@ public class StalledReports {
 
 	/** 트랜잭션 안에서 — 시작 기한이 지났으면 실패로 끝내고 null, 아니면 새 토큰으로 바꾸고 그 등록 */
 	private @Nullable ScheduledReport recoverScheduled(ReportId id, Instant now, Cuts cuts) {
-		@Nullable Report report = this.reports.lock(id.value()).orElse(null);
+		@Nullable Report report = this.reports.findLockedById(id.value()).orElse(null);
 		if (report == null || report.status() != ReportStatus.SCHEDULED
 				|| !report.dispatchedAt().isBefore(cuts.dispatchWait())) {
 			return null;
 		}
 		if (!report.scheduledAt().isAfter(cuts.startDeadline())) {
-			this.reports.writeZone(id.value(),
+			this.startRecords.writeZone(id,
 					this.timezones.timezoneOf(report.userId()).orElse(ReportPeriod.NO_ACCOUNT_ZONE).getId());
 			this.endings.save(report.abandon(ReportFailure.INTERRUPTED, NOT_STARTED, now));
 			return null;
@@ -121,7 +125,7 @@ public class StalledReports {
 
 	/** 트랜잭션 안에서 — 임대가 지난 생성 중인 리포트를 실패로 끝낸다 */
 	private void interruptRunning(ReportId id, Instant now, Cuts cuts) {
-		@Nullable Report report = this.reports.lock(id.value()).orElse(null);
+		@Nullable Report report = this.reports.findLockedById(id.value()).orElse(null);
 		if (report == null || report.status() != ReportStatus.RUNNING) {
 			return;
 		}

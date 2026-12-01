@@ -31,7 +31,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  */
 @JdbcTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({ TestcontainersConfiguration.class, JdbcSourceFetchSlotRepository.class })
+@Import({ TestcontainersConfiguration.class, JdbcSourceFetchSlotRepository.class, JdbcSourceSharedLock.class })
 class JdbcSourceFetchSlotRepositoryTests {
 
 	@Autowired

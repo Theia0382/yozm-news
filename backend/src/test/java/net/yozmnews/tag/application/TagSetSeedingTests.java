@@ -16,6 +16,7 @@ import net.yozmnews.platform.ChangeActor;
 import net.yozmnews.tag.MultiTagKind;
 import net.yozmnews.tag.TagSetAdministration;
 import net.yozmnews.tag.TagSetDirectory;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetDefinition;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.tagset.TagSetTexts;
@@ -58,6 +59,9 @@ class TagSetSeedingTests {
 	TagSetRepository tagSets;
 
 	@Autowired
+	TagSetActivation activation;
+
+	@Autowired
 	ThresholdRepository thresholds;
 
 	@Autowired
@@ -77,7 +81,7 @@ class TagSetSeedingTests {
 	@BeforeEach
 	void startFromEmptyTables() {
 		TagSetRows.removeAll(this.jdbc);
-		this.seeding = new TagSetSeeding(this.definition, this.tagSets, this.thresholds,
+		this.seeding = new TagSetSeeding(this.definition, this.tagSets, this.activation, this.thresholds,
 				new TransactionTemplate(this.transactionManager), InstantSource.fixed(NOW));
 	}
 
@@ -130,7 +134,7 @@ class TagSetSeedingTests {
 		TagSetDefinition revised = TagSetTexts.parsed(TagSetWriter.write(this.definition.content(),
 				this.thresholds.current(this.directory.activeTagSet().id()))
 			.replace("description: \"미국\"", "description: \"미국 · 미국령\""));
-		TagSetSeeding afterRevision = new TagSetSeeding(revised, this.tagSets, this.thresholds,
+		TagSetSeeding afterRevision = new TagSetSeeding(revised, this.tagSets, this.activation, this.thresholds,
 				new TransactionTemplate(this.transactionManager), InstantSource.fixed(NOW));
 
 		assertThat(afterRevision.seedIfEmpty()).isFalse();
@@ -140,7 +144,7 @@ class TagSetSeedingTests {
 		// 개정한 내용을 새 버전으로 들이면 다시 알리지 않는다 — 태그 기준 · 저장 기준은 비교하지 않는다
 		TagSetVersions.activate(TagSetWriter.write(revised.content(),
 				this.thresholds.current(this.directory.activeTagSet().id())).replace("tagThreshold: 0.5", "tagThreshold: 0.6"),
-				this.tagSets, this.thresholds, new TransactionTemplate(this.transactionManager), NOW);
+				this.tagSets, this.activation, this.thresholds, new TransactionTemplate(this.transactionManager), NOW);
 		int noticesBefore = occurrences(output.getAll(), NOTICE);
 		afterRevision.seedIfEmpty();
 

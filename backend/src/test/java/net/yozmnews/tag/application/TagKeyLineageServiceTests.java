@@ -11,6 +11,7 @@ import net.yozmnews.tag.TagKeyMapping;
 import net.yozmnews.tag.TagKind;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.tag.domain.tagset.TagSet;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.threshold.ThresholdRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -45,6 +46,9 @@ class TagKeyLineageServiceTests {
 
 	@Autowired
 	TagSetRepository tagSets;
+
+	@Autowired
+	TagSetActivation activation;
 
 	@Autowired
 	ThresholdRepository thresholds;
@@ -105,7 +109,7 @@ class TagKeyLineageServiceTests {
 	}
 
 	private TagSetId activate(String text) {
-		return TagSetVersions.activate(text, this.tagSets, this.thresholds,
+		return TagSetVersions.activate(text, this.tagSets, this.activation, this.thresholds,
 				new TransactionTemplate(this.transactionManager), NOW);
 	}
 

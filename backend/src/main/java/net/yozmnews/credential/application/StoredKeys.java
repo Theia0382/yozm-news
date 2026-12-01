@@ -64,7 +64,7 @@ class StoredKeys implements StoredKeySource {
 			return;
 		}
 		Instant now = this.clock.instant().truncatedTo(ChronoUnit.MICROS);
-		this.transaction.executeWithoutResult(status -> this.keys.lockById(keyId)
+		this.transaction.executeWithoutResult(status -> this.keys.findLockedById(keyId)
 			.ifPresent(key -> record(key, next.get(), now)));
 	}
 

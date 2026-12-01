@@ -97,8 +97,7 @@ public class AccountRecovery {
 	}
 
 	private RecoveryOutcome reset(UserId user, String normalized, Instant now) {
-		this.credentials.lockForUpdate(user.value());
-		PasswordCredential credential = this.credentials.findById(user.value())
+		PasswordCredential credential = this.credentials.findLockedByUserId(user.value())
 			.orElseThrow(() -> new IllegalStateException("복구한 계정의 자격이 없다: " + user.value()));
 		this.credentials.save(credential.changed(this.hashing.hash(normalized), now));
 		RecoveryCode code = RecoveryCode.generate(this.random);

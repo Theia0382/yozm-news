@@ -25,6 +25,7 @@ import net.yozmnews.tag.TopicStatusCounts;
 import net.yozmnews.tag.domain.result.EvaluationRecord;
 import net.yozmnews.tag.domain.result.EvaluationResultRepository;
 import net.yozmnews.tag.domain.result.StoredTag;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.threshold.ThresholdRepository;
 import net.yozmnews.tag.domain.threshold.ThresholdValues;
@@ -70,6 +71,9 @@ class EvaluationOverviewTests {
 
 	@Autowired
 	TagSetRepository tagSets;
+
+	@Autowired
+	TagSetActivation activation;
 
 	@Autowired
 	ThresholdRepository thresholds;
@@ -211,8 +215,8 @@ class EvaluationOverviewTests {
 	@Test
 	void theChosenVersionIsCountedEvenAfterAnotherVersionIsActivated() {
 		TagSetId second = TagSetVersions.activate(
-				this.tagSetAdministration.versionText(this.first).orElseThrow(), this.tagSets, this.thresholds,
-				this.transaction, Instant.parse("2026-11-03T00:00:00Z"));
+				this.tagSetAdministration.versionText(this.first).orElseThrow(), this.tagSets, this.activation,
+				this.thresholds, this.transaction, Instant.parse("2026-11-03T00:00:00Z"));
 
 		assertThat(this.administration.overview(this.first, PERIOD).orElseThrow().evaluations()).isEqualTo(2);
 		assertThat(this.administration.overview(second, PERIOD).orElseThrow().evaluations()).isZero();
@@ -236,7 +240,7 @@ class EvaluationOverviewTests {
 	/** 기간 전(2026-10-20)에 처음 값을 둔 새 버전 — 첫 기동 적재의 처음 값 시각은 시험 실행 시각이라 기간보다 뒤다 */
 	private TagSetId versionBeforeThePeriod() {
 		return TagSetVersions.activate(this.tagSetAdministration.versionText(this.first).orElseThrow(), this.tagSets,
-				this.thresholds, this.transaction, Instant.parse("2026-10-20T00:00:00Z"));
+				this.activation, this.thresholds, this.transaction, Instant.parse("2026-10-20T00:00:00Z"));
 	}
 
 	/** 그 버전 주제의 저장 기준을 그 시각에 바꾼다 — 시스템 시계를 쓰는 changeThresholds 로는 지난 시각의 변경을 만들 수 없다 */

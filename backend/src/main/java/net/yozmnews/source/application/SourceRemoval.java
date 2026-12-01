@@ -127,7 +127,7 @@ class SourceRemoval {
 		Instant now = this.clock.instant();
 		FeedHiding hiding = this.transaction.execute(status -> {
 			Feed feed = this.feeds.findById(id.value()).orElseThrow(() -> new UnknownFeedException(id));
-			Source source = visibleSourceOf(feed, id);
+			Source source = visible(this.sources.findById(feed.sourceId().value()), id);
 			if (feed.hidden()) {
 				return new FeedHiding.Unchanged();
 			}
@@ -157,7 +157,7 @@ class SourceRemoval {
 	void unhideFeed(FeedId id) {
 		Source shown = this.transaction.execute(status -> {
 			Feed feed = this.feeds.findById(id.value()).orElseThrow(() -> new UnknownFeedException(id));
-			Source source = visibleSourceOf(feed, id);
+			Source source = visible(this.sources.findById(feed.sourceId().value()), id);
 			if (!feed.hidden()) {
 				return null;
 			}
@@ -178,10 +178,7 @@ class SourceRemoval {
 	void deleteSource(SourceId id) {
 		SourceDeletion deletion = this.transaction.execute(status -> {
 			// 소스 행을 먼저 잠근다 — 같은 소스의 운영 변경 · 요청 예약 · 기동 대조와 줄을 서고, 그 뒤에 피드를 읽는다
-			if (this.sources.lockForUpdate(id.value()).isEmpty()) {
-				throw new UnknownSourceException(id);
-			}
-			Source source = this.sources.findById(id.value()).orElseThrow(() -> new UnknownSourceException(id));
+			Source source = this.sources.findLockedById(id.value()).orElseThrow(() -> new UnknownSourceException(id));
 			List<FeedId> feedIds = this.feeds.findAllBySourceId(id.value())
 				.stream()
 				.map(Feed::id)
@@ -210,10 +207,7 @@ class SourceRemoval {
 		FeedRemoval removal = this.transaction.execute(status -> {
 			Feed found = this.feeds.findById(id.value()).orElseThrow(() -> new UnknownFeedException(id));
 			// 소스 행을 먼저 잠근다 — 원문 수정이 같은 식별자를 다시 넣는 것과 줄을 서고, 그 뒤에 다시 읽어 판정한다
-			if (this.sources.lockForUpdate(found.sourceId().value()).isEmpty()) {
-				throw new UnknownFeedException(id);
-			}
-			Source source = visibleSourceOf(found, id);
+			Source source = visible(this.sources.findLockedById(found.sourceId().value()), id);
 			Feed feed = this.feeds.findById(id.value()).orElseThrow(() -> new UnknownFeedException(id));
 			Optional<FeedRemovalRefusal> refusal = FeedRemovalRule.refusal(this.resolver.resolve(source), feed.feedKey());
 			if (refusal.isPresent()) {
@@ -235,11 +229,9 @@ class SourceRemoval {
 		};
 	}
 
-	/** 숨긴 소스의 피드는 피드 단위 연산의 대상이 아니다 — 소스 단위로 다시 보이거나 지운다 */
-	private Source visibleSourceOf(Feed feed, FeedId id) {
-		return this.sources.findById(feed.sourceId().value())
-			.filter(source -> !source.hidden())
-			.orElseThrow(() -> new UnknownFeedException(id));
+	/** 숨긴 소스의 피드는 피드 단위 연산의 대상이 아니다 — 소스 단위로 다시 보이거나 지운다. 피드의 소스를 읽은 결과를 받는다 */
+	private static Source visible(Optional<Source> source, FeedId id) {
+		return source.filter(found -> !found.hidden()).orElseThrow(() -> new UnknownFeedException(id));
 	}
 
 	private static @Nullable String presetKey(Source source) {

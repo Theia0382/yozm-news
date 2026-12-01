@@ -112,8 +112,8 @@ public record CredentialInvalidated(UserId user, Provider provider, long keyId, 
 |---|---|
 | (최상위) | §3 의 공개 타입 |
 | `domain/crypto` | 봉투 암호와 KEK. 값 타입 `KeyOwner` · `SealedKey` · `KekFileRead` |
-| `domain/key` | 키의 저장 단위, 주인 잠금, 상태 · 힌트 규칙. 조회 값 `KekVersionUse` |
-| `adapter/out/persistence` | 주인 잠금의 PostgreSQL 구현 |
+| `domain/key` | 키의 저장 단위, 주인 잠금, KEK 버전 조회, 상태 · 힌트 규칙. 조회 값 `KekVersionUse` |
+| `adapter/out/persistence` | 주인 잠금 · KEK 버전 조회의 PostgreSQL 구현 |
 | `application` | 유스케이스, 공급 인터페이스와 공개 API 의 구현, KEK 의 기동 적재와 검사, 설정. 결과 타입 `RegistrationOutcome` · `RecheckOutcome` · `KeyView` · `ProviderKey` · `RewrapResult` |
 | `adapter/in/web` | 키 처리기와 요청 · 응답 타입 |
 | `adapter/in/job` | 재암호화 반복 작업 |
@@ -149,7 +149,7 @@ sequenceDiagram
         rect rgba(128, 128, 128, 0.12)
         Note over G,D: 트랜잭션 하나 (credential-R33)
         G->>L: lock(주인) (credential-R35 · credential-R36)
-        G->>D: lockByOwner, 옛 행이 있으면 delete (credential-R33)
+        G->>D: findLockedByUserIdAndProvider, 옛 행이 있으면 delete (credential-R33)
         G->>G: EnvelopeCipher.seal 로 봉인, KeyHint.of 로 힌트 (credential-R1 · credential-R9)
         G->>D: save(새 행) (credential-R34)
         end
@@ -184,7 +184,7 @@ sequenceDiagram
         opt KeyStatus.after 가 다음 상태를 낸다 (credential-R43)
             rect rgba(128, 128, 128, 0.12)
             Note over S,D: 트랜잭션 하나 (credential-R44)
-            S->>D: lockById(id) (credential-R44)
+            S->>D: findLockedById(id) (credential-R44)
             opt 그 ID 의 행이 있다
                 S->>D: save(전이한 행) (credential-R43 · credential-R45)
                 opt VALID 에서 INVALID 로 바뀐다
@@ -205,14 +205,15 @@ sequenceDiagram
 sequenceDiagram
     participant J as RewrapKeysJob
     participant W as DekRewrap
+    participant V as KekVersionLedger
     participant D as LlmKeyRepository
     participant E as EnvelopeCipher
     J->>W: run(), 10분마다 (credential-R25)
-    W->>D: idsNotOnVersion(활성 버전, 100) (credential-R25)
+    W->>V: idsNotOnVersion(활성 버전, 100) (credential-R25)
     loop 키 ID 마다
         rect rgba(128, 128, 128, 0.12)
         Note over W,D: 트랜잭션 하나 (credential-R26)
-        W->>D: lockById(id) (credential-R26)
+        W->>D: findLockedById(id) (credential-R26)
         alt 행이 없거나 이미 활성 버전이다
             W->>W: 건너뛴다 (credential-R26)
         else 다시 감쌀 키
@@ -225,7 +226,7 @@ sequenceDiagram
             W->>W: 키 ID 와 예외 클래스 이름을 경고 로그로 남기고 다음 키로 (credential-R27)
         end
     end
-    W->>D: countNotOnVersion(활성 버전)
+    W->>D: countByKekVersionNot(활성 버전)
     opt 다시 감쌌거나 남은 키가 있다
         W->>W: 수를 로그에 남긴다 (credential-R28)
     end
@@ -238,7 +239,7 @@ sequenceDiagram
     participant B as 기동
     participant K as KekConfiguration
     participant P as KekFile
-    participant D as LlmKeyRepository
+    participant V as KekVersionLedger
     B->>K: KeyEncryptionKeys 빈 (credential-R22)
     alt 설정이 없거나 비었다, 파일이 없거나 읽지 못한다
         K-->>B: IllegalStateException, 기동하지 않는다 (credential-R24)
@@ -250,7 +251,7 @@ sequenceDiagram
     end
     K-->>B: KeyEncryptionKeys
     B->>K: EnvelopeCipher 빈
-    K->>D: versionsInUse() (credential-R6)
+    K->>V: versionsInUse() (credential-R6)
     alt 설정에 없는 버전을 가리키는 키가 있다
         K-->>B: IllegalStateException, 그 버전과 키의 수 (credential-R6)
     end
@@ -286,7 +287,8 @@ sequenceDiagram
 ### `domain`
 
 - `StoredLlmKey` — 키 aggregate(`llm_credentials`)와 그 전이(검증 결과 반영 · 재암호화). 문자열 표현은 ID · 공급자 · 상태뿐이다
-- `LlmKeyRepository` — 키 저장소. 상태 전이 · 재암호화 · 교체는 행을 잠그고 읽는다(credential-R44 · R26 · R33)
+- `LlmKeyRepository` — 키 저장소. 상태 전이 · 재암호화 · 교체는 행을 잠그고 읽는다(`findLockedById` · `findLockedByUserIdAndProvider`, credential-R44 · R26 · R33). 활성 버전이 아닌 키의 수(`countByKekVersionNot`)를 센다
+- `KekVersionLedger` — 키의 KEK 버전 조회. 재암호화가 다시 감쌀 키의 ID 를 고르고(credential-R25), 기동 검사가 버전마다의 키 수를 본다(credential-R6). 구현은 `adapter/out/persistence` 의 `JdbcKekVersionLedger` 다
 - `KeyOwnerLock` — 한 주인의 교체 잠금. 트랜잭션 안에서 잠그고 트랜잭션이 끝나면 풀린다. 구현은 `adapter/out/persistence` 의 `JdbcKeyOwnerLock` 이다(credential-R35 · R36)
 - `EnvelopeCipher` — 봉투 암호의 정본. 봉인 · 열기 · 재암호화를 한다(credential-R1 ~ R4). JDK 의 암호 기능만 쓴다
 - `KeyEncryptionKeys` — KEK 의 집합. 활성 버전은 가장 큰 번호다. 문자열 표현은 버전 목록뿐이다(credential-R8)

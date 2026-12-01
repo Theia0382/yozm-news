@@ -7,6 +7,7 @@ import java.time.ZoneOffset;
 import net.yozmnews.source.SourceId;
 import net.yozmnews.source.domain.poll.SlotLock;
 import net.yozmnews.source.domain.poll.SourceFetchSlotRepository;
+import net.yozmnews.source.domain.registry.SourceSharedLock;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -20,18 +21,17 @@ class JdbcSourceFetchSlotRepository implements SourceFetchSlotRepository {
 
 	private final JdbcClient jdbc;
 
-	JdbcSourceFetchSlotRepository(JdbcClient jdbc) {
+	private final SourceSharedLock sharedLock;
+
+	JdbcSourceFetchSlotRepository(JdbcClient jdbc, SourceSharedLock sharedLock) {
 		this.jdbc = jdbc;
+		this.sharedLock = sharedLock;
 	}
 
 	@Override
 	public SlotLock lockNextFetchAt(SourceId source) {
 		// 소스 행을 먼저 공유 잠금한다 — 삭제의 for update 와 줄을 서고, 이미 지워졌으면 예약 행을 만들지 않는다
-		if (this.jdbc.sql("select id from sources where id = :source for key share")
-			.param("source", source.value())
-			.query(Long.class)
-			.optional()
-			.isEmpty()) {
+		if (!this.sharedLock.lock(source)) {
 			return new SlotLock.SourceGone();
 		}
 		this.jdbc.sql("""

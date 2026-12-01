@@ -81,7 +81,7 @@ public class DigestRun {
 	/** 생성을 기다리는 다이제스트면 생성기를 부르지 않고 실패로 끝낸다 — 그사이 다른 실행이 시작했거나 끝냈으면 그 상태 */
 	private DigestStatus abandon(DigestId id, String message) {
 		return Objects.requireNonNull(this.transaction.execute(status -> {
-			Digest locked = this.digests.lock(id.value())
+			Digest locked = this.digests.findLockedById(id.value())
 				.orElseThrow(() -> new IllegalArgumentException("없는 다이제스트다: " + id.value()));
 			if (locked.status() != DigestStatus.SCHEDULED) {
 				return locked.status();

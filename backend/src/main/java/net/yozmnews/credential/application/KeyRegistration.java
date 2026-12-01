@@ -65,7 +65,7 @@ public class KeyRegistration {
 		Instant now = this.clock.instant().truncatedTo(ChronoUnit.MICROS);
 		return Objects.requireNonNull(this.transaction.execute(status -> {
 			this.ownerLock.lock(owner);
-			this.keys.lockByOwner(owner.user().value(), owner.provider().key()).ifPresent(this.keys::delete);
+			this.keys.findLockedByUserIdAndProvider(owner.user().value(), owner.provider().key()).ifPresent(this.keys::delete);
 			return KeyView
 				.of(this.keys.save(StoredLlmKey.register(owner, this.cipher.seal(key, owner), KeyHint.of(key), now)));
 		}));

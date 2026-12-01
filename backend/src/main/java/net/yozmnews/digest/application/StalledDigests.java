@@ -97,7 +97,7 @@ public class StalledDigests {
 
 	/** 트랜잭션 안에서 — 시작 기한이 지났으면 실패로 끝내고 null, 아니면 새 토큰으로 바꾸고 그 등록 */
 	private @Nullable ScheduledDigest recoverScheduled(DigestId id, Instant now, Cuts cuts) {
-		@Nullable Digest digest = this.digests.lock(id.value()).orElse(null);
+		@Nullable Digest digest = this.digests.findLockedById(id.value()).orElse(null);
 		if (digest == null || digest.status() != DigestStatus.SCHEDULED
 				|| !digest.dispatchedAt().isBefore(cuts.dispatchWait())) {
 			return null;
@@ -113,7 +113,7 @@ public class StalledDigests {
 
 	/** 트랜잭션 안에서 — 임대가 지난 생성 중인 다이제스트를 실패로 끝낸다 */
 	private void interruptRunning(DigestId id, Instant now, Cuts cuts) {
-		@Nullable Digest digest = this.digests.lock(id.value()).orElse(null);
+		@Nullable Digest digest = this.digests.findLockedById(id.value()).orElse(null);
 		if (digest == null || digest.status() != DigestStatus.RUNNING) {
 			return;
 		}

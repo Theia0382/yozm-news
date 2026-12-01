@@ -22,6 +22,7 @@ import net.yozmnews.tag.domain.backfill.TagBackfill;
 import net.yozmnews.tag.domain.backfill.TagBackfillRepository;
 import net.yozmnews.tag.domain.result.EvaluationResultRepository;
 import net.yozmnews.tag.domain.tagset.TagSet;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.threshold.ThresholdRepository;
 import org.springframework.stereotype.Service;
@@ -38,6 +39,8 @@ class TagBackfillAdministrationService implements TagBackfillAdministration {
 
 	private final TagSetRepository tagSets;
 
+	private final TagSetActivation activation;
+
 	private final ThresholdRepository thresholds;
 
 	private final EvaluationResultRepository results;
@@ -48,10 +51,11 @@ class TagBackfillAdministrationService implements TagBackfillAdministration {
 
 	private final InstantSource clock;
 
-	TagBackfillAdministrationService(TagSetRepository tagSets, ThresholdRepository thresholds,
-			EvaluationResultRepository results, TagBackfillRepository backfills, TransactionTemplate transaction,
-			InstantSource clock) {
+	TagBackfillAdministrationService(TagSetRepository tagSets, TagSetActivation activation,
+			ThresholdRepository thresholds, EvaluationResultRepository results, TagBackfillRepository backfills,
+			TransactionTemplate transaction, InstantSource clock) {
 		this.tagSets = tagSets;
+		this.activation = activation;
 		this.thresholds = thresholds;
 		this.results = results;
 		this.backfills = backfills;
@@ -85,7 +89,7 @@ class TagBackfillAdministrationService implements TagBackfillAdministration {
 		}
 		return Objects.requireNonNull(this.transaction.execute(status -> {
 			// 활성 전환과 줄을 선다 — 버전 목록과 그 지금 기준이 한 순간의 것이다
-			this.tagSets.lockAgainstChange();
+			this.activation.lockAgainstChange();
 			Instant to = this.clock.instant();
 			Instant from = from(to, days);
 			Map<TagSetId, Long> counts = this.results.countByVersion(from, to);

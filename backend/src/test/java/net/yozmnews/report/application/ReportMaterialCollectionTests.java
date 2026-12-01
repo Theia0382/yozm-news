@@ -44,6 +44,7 @@ import net.yozmnews.report.domain.input.UserStorylineMaterial;
 import net.yozmnews.report.domain.input.UserStorylineSummary;
 import net.yozmnews.report.domain.report.ReportPeriod;
 import net.yozmnews.report.domain.report.ReportRepository;
+import net.yozmnews.report.domain.report.ReportStartRecords;
 import net.yozmnews.report.domain.view.ReportViewRepository;
 import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineId;
@@ -135,6 +136,9 @@ class ReportMaterialCollectionTests {
 
 	@Autowired
 	ReportRepository reportRows;
+
+	@Autowired
+	ReportStartRecords startRecords;
 
 	@Autowired
 	ReportSectionRepository sections;
@@ -423,7 +427,7 @@ class ReportMaterialCollectionTests {
 	}
 
 	private ReportGeneration generation() {
-		return new ReportGeneration(this.reportRows, this.sections, this.endings,
+		return new ReportGeneration(this.reportRows, this.startRecords, this.sections, this.endings,
 				new FakeReportGenerator(), this.transaction,
 				TestClocks.of(() -> Instant.parse("2026-11-12T00:00:00Z")));
 	}

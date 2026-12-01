@@ -369,6 +369,7 @@
 | [0365](0365-the-public-timeline-carries-no-flow-tracking-button.md) | 공용 타임라인에는 흐름 추적 버튼을 두지 않는다 | 승인 |
 | [0366](0366-interest-is-computed-by-user-and-digest-answers-exposures-through-an-interface-declared-by-user.md) | 관심도는 `user` 가 계산하고, 노출은 `user` 가 선언한 공급 인터페이스로 `digest` 가 섹션 사건에서 답한다 | 승인 |
 | [0367](0367-event-values-and-active-key-resolution-are-a-public-tag-query-over-article-groups.md) | 사건의 값 규칙과 활성 키 풀기는 `tag` 가 기사 묶음의 공개 조회로 낸다 | 승인 |
+| [0368](0368-domain-repositories-carry-no-sql-and-queries-spring-data-cannot-derive-go-behind-a-narrow-domain-interface-implemented-with-jdbcclient.md) | `domain` 저장소 인터페이스에는 SQL 문을 두지 않고, Spring Data 가 표현하지 못하는 질의는 `domain` 의 좁은 인터페이스 뒤 `adapter` 의 `JdbcClient` 가 맡는다 | 승인 |
 
 ## 운영 규칙
 

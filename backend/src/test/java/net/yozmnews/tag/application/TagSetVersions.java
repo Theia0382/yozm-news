@@ -5,6 +5,7 @@ import java.time.Instant;
 import net.yozmnews.platform.ChangeActor;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.tag.domain.tagset.TagSet;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetDefinition;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.tagset.TagSetTexts;
@@ -21,10 +22,10 @@ final class TagSetVersions {
 	}
 
 	/** 원문을 다음 버전으로 저장하고 활성으로 바꾼다 */
-	static TagSetId activate(String text, TagSetRepository tagSets, ThresholdRepository thresholds,
-			TransactionTemplate transaction, Instant now) {
+	static TagSetId activate(String text, TagSetRepository tagSets, TagSetActivation activation,
+			ThresholdRepository thresholds, TransactionTemplate transaction, Instant now) {
 		TagSetDefinition definition = TagSetTexts.parsed(text);
-		TagSetVersionStore versions = new TagSetVersionStore(tagSets, thresholds);
+		TagSetVersionStore versions = new TagSetVersionStore(tagSets, activation, thresholds);
 		return transaction.execute(status -> {
 			TagSet base = tagSets.findByActiveTrue().orElseThrow();
 			return versions.next(base, definition, ChangeActor.OPERATOR, now).id();
