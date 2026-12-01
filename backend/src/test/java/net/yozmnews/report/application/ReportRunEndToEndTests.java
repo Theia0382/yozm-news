@@ -32,6 +32,7 @@ import net.yozmnews.report.domain.generator.ReportRequest;
 import net.yozmnews.report.domain.report.ReportLedger;
 import net.yozmnews.report.domain.report.ReportPeriod;
 import net.yozmnews.report.domain.report.ReportRepository;
+import net.yozmnews.report.domain.report.ReportStartRecords;
 import net.yozmnews.storyline.StorylineDirectory;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.tag.TagSetDirectory;
@@ -88,6 +89,9 @@ class ReportRunEndToEndTests {
 
 	@Autowired
 	ReportRepository reports;
+
+	@Autowired
+	ReportStartRecords startRecords;
 
 	@Autowired
 	ReportSectionRepository sections;
@@ -290,14 +294,14 @@ class ReportRunEndToEndTests {
 			}
 
 		};
-		ReportGeneration generation = new ReportGeneration(this.reports, this.sections, this.endings, generator,
+		ReportGeneration generation = new ReportGeneration(this.reports, this.startRecords, this.sections, this.endings, generator,
 				this.transaction, TestClocks.of(() -> NOW));
-		return new ReportRun(this.reports, this.ledger, this.models, this.timezones, this.collection, generation,
+		return new ReportRun(this.reports, this.startRecords, this.ledger, this.models, this.timezones, this.collection, generation,
 				this.endings, this.transaction, () -> NOW);
 	}
 
 	private ReportId schedule(UserId user, ReportPeriod period) {
-		return new ReportGeneration(this.reports, this.sections, this.endings, new FakeReportGenerator(),
+		return new ReportGeneration(this.reports, this.startRecords, this.sections, this.endings, new FakeReportGenerator(),
 				this.transaction, TestClocks.of(() -> NOW))
 			.schedule(user, period)
 			.id();

@@ -14,6 +14,7 @@ import net.yozmnews.report.domain.report.Report;
 import net.yozmnews.report.domain.report.ReportLedger;
 import net.yozmnews.report.domain.report.ReportPeriod;
 import net.yozmnews.report.domain.report.ReportRepository;
+import net.yozmnews.report.domain.report.ReportStartRecords;
 import net.yozmnews.report.domain.schedule.ReportScheduleRules;
 import net.yozmnews.user.ReportModel;
 import net.yozmnews.user.ReportModelDirectory;
@@ -40,6 +41,8 @@ public class ReportRun {
 
 	private final ReportRepository reports;
 
+	private final ReportStartRecords startRecords;
+
 	private final ReportLedger ledger;
 
 	private final ReportModelDirectory models;
@@ -56,10 +59,11 @@ public class ReportRun {
 
 	private final InstantSource clock;
 
-	ReportRun(ReportRepository reports, ReportLedger ledger, ReportModelDirectory models, UserTimezones timezones,
-			ReportMaterialCollection collection, ReportGeneration generation, ReportEndings endings,
+	ReportRun(ReportRepository reports, ReportStartRecords startRecords, ReportLedger ledger, ReportModelDirectory models,
+			UserTimezones timezones, ReportMaterialCollection collection, ReportGeneration generation, ReportEndings endings,
 			TransactionTemplate transaction, InstantSource clock) {
 		this.reports = Objects.requireNonNull(reports, "reports");
+		this.startRecords = Objects.requireNonNull(startRecords, "startRecords");
 		this.ledger = Objects.requireNonNull(ledger, "ledger");
 		this.models = Objects.requireNonNull(models, "models");
 		this.timezones = Objects.requireNonNull(timezones, "timezones");
@@ -103,12 +107,12 @@ public class ReportRun {
 	 */
 	private ReportStatus abandon(ReportId id, String message) {
 		return Objects.requireNonNull(this.transaction.execute(status -> {
-			Report locked = this.reports.lock(id.value())
+			Report locked = this.reports.findLockedById(id.value())
 				.orElseThrow(() -> new IllegalArgumentException("없는 리포트다: " + id.value()));
 			if (locked.status() != ReportStatus.SCHEDULED) {
 				return locked.status();
 			}
-			this.reports.writeZone(id.value(),
+			this.startRecords.writeZone(id,
 					this.timezones.timezoneOf(locked.userId()).orElse(ReportPeriod.NO_ACCOUNT_ZONE).getId());
 			return this.endings
 				.save(locked.abandon(ReportFailure.NO_USABLE_MODEL, message, this.clock.instant()))

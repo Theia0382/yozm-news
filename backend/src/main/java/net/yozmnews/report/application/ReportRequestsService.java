@@ -12,6 +12,7 @@ import net.yozmnews.report.ReportRequests;
 import net.yozmnews.report.ReportStatus;
 import net.yozmnews.report.domain.report.Report;
 import net.yozmnews.report.domain.report.ReportRepository;
+import net.yozmnews.report.domain.report.ReportStartRecords;
 import net.yozmnews.report.domain.report.ScheduledReport;
 import net.yozmnews.report.domain.schedule.ReportScheduleRules;
 import net.yozmnews.user.ReportModelDirectory;
@@ -35,6 +36,8 @@ class ReportRequestsService implements ReportRequests {
 
 	private final ReportRepository reports;
 
+	private final ReportStartRecords startRecords;
+
 	private final ReportModelDirectory models;
 
 	private final ReportDispatch dispatch;
@@ -43,9 +46,10 @@ class ReportRequestsService implements ReportRequests {
 
 	private final InstantSource clock;
 
-	ReportRequestsService(ReportRepository reports, ReportModelDirectory models, ReportDispatch dispatch,
-			TransactionTemplate transaction, InstantSource clock) {
+	ReportRequestsService(ReportRepository reports, ReportStartRecords startRecords, ReportModelDirectory models,
+			ReportDispatch dispatch, TransactionTemplate transaction, InstantSource clock) {
 		this.reports = Objects.requireNonNull(reports, "reports");
+		this.startRecords = Objects.requireNonNull(startRecords, "startRecords");
 		this.models = Objects.requireNonNull(models, "models");
 		this.dispatch = Objects.requireNonNull(dispatch, "dispatch");
 		this.transaction = Objects.requireNonNull(transaction, "transaction");
@@ -68,7 +72,7 @@ class ReportRequestsService implements ReportRequests {
 
 	/** 트랜잭션 안에서 — 판정하고 받았으면 행을 되돌린다 */
 	private Decision decide(UserId user, ReportId id) {
-		Optional<Report> locked = this.reports.lock(id.value()).filter(report -> report.userId().equals(user));
+		Optional<Report> locked = this.reports.findLockedById(id.value()).filter(report -> report.userId().equals(user));
 		if (locked.isEmpty()) {
 			return new Decision(Optional.empty(), null);
 		}
@@ -84,7 +88,7 @@ class ReportRequestsService implements ReportRequests {
 		}
 		UUID token = UUID.randomUUID();
 		this.reports.save(report.regenerate(token, this.clock.instant()));
-		this.reports.clearStart(id.value());
+		this.startRecords.clearStart(id);
 		return new Decision(Optional.of(new ReportRegenerationOutcome.Requested()), new ScheduledReport(id, token));
 	}
 

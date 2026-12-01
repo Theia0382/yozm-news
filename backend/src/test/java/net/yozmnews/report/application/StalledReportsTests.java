@@ -18,6 +18,7 @@ import net.yozmnews.platform.AppClock;
 import net.yozmnews.report.ReportRounds;
 import net.yozmnews.report.domain.report.ReportLedger;
 import net.yozmnews.report.domain.report.ReportRepository;
+import net.yozmnews.report.domain.report.ReportStartRecords;
 import net.yozmnews.user.GenerationFailureCause;
 import net.yozmnews.user.ReportFailed;
 import net.yozmnews.user.UserTimezones;
@@ -61,6 +62,9 @@ class StalledReportsTests {
 	ReportRepository reports;
 
 	@Autowired
+	ReportStartRecords startRecords;
+
+	@Autowired
 	ReportLedger ledger;
 
 	@Autowired
@@ -100,7 +104,7 @@ class StalledReportsTests {
 
 	private StalledReports stalled(AppClock clock) {
 		ReportDispatch dispatch = new ReportDispatch((id, token) -> this.enqueued.add(Map.entry(id.value(), token)));
-		return new StalledReports(this.reports, this.ledger, this.endings, dispatch, this.timezones,
+		return new StalledReports(this.reports, this.startRecords, this.ledger, this.endings, dispatch, this.timezones,
 				this.transaction, clock);
 	}
 

@@ -35,6 +35,7 @@ import net.yozmnews.report.domain.report.Completion;
 import net.yozmnews.report.domain.report.Report;
 import net.yozmnews.report.domain.report.ReportPeriod;
 import net.yozmnews.report.domain.report.ReportRepository;
+import net.yozmnews.report.domain.report.ReportStartRecords;
 import net.yozmnews.report.domain.report.ScheduledReport;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -62,6 +63,8 @@ public class ReportGeneration {
 
 	private final ReportRepository reports;
 
+	private final ReportStartRecords startRecords;
+
 	private final ReportSectionRepository sections;
 
 	private final ReportEndings endings;
@@ -72,9 +75,10 @@ public class ReportGeneration {
 
 	private final AppClock clock;
 
-	ReportGeneration(ReportRepository reports, ReportSectionRepository sections, ReportEndings endings,
-			ReportGenerator generator, TransactionTemplate transaction, AppClock clock) {
+	ReportGeneration(ReportRepository reports, ReportStartRecords startRecords, ReportSectionRepository sections,
+			ReportEndings endings, ReportGenerator generator, TransactionTemplate transaction, AppClock clock) {
 		this.reports = Objects.requireNonNull(reports, "reports");
+		this.startRecords = Objects.requireNonNull(startRecords, "startRecords");
 		this.sections = Objects.requireNonNull(sections, "sections");
 		this.endings = Objects.requireNonNull(endings, "endings");
 		this.generator = Objects.requireNonNull(generator, "generator");
@@ -180,8 +184,7 @@ public class ReportGeneration {
 			// 끝났거나 다른 실행이 생성 중이다 — 다시 시작하지 않는다
 			return new Started(report.status(), report.userId(), 0);
 		}
-		this.reports.writeStart(id.value(), input.statsSnapshot(),
-				(input.previous() == null) ? null : input.previous().value(), input.zone().getId());
+		this.startRecords.writeStart(id, input.statsSnapshot(), input.previous(), input.zone().getId());
 		Report running = this.reports.save(report.start(model, this.clock.instant()));
 		if (aliases.hasNoSections()) {
 			Report empty = this.endings.save(running.complete(new Completion.Empty(), this.clock.instant()));
@@ -220,7 +223,7 @@ public class ReportGeneration {
 	}
 
 	private Report lock(ReportId id) {
-		return this.reports.lock(id.value())
+		return this.reports.findLockedById(id.value())
 			.orElseThrow(() -> new IllegalArgumentException("없는 리포트다: " + id.value()));
 	}
 

@@ -35,6 +35,7 @@ import net.yozmnews.report.adapter.out.llm.LlmReportGenerator;
 import net.yozmnews.report.domain.content.ReportSectionRepository;
 import net.yozmnews.report.domain.input.ReportInput;
 import net.yozmnews.report.domain.report.ReportRepository;
+import net.yozmnews.report.domain.report.ReportStartRecords;
 import net.yozmnews.report.domain.report.ReportLedger;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.user.ReportFailed;
@@ -81,6 +82,9 @@ class LlmReportGeneratorFlowTests {
 
 	@Autowired
 	ReportRepository reports;
+
+	@Autowired
+	ReportStartRecords startRecords;
 
 	@Autowired
 	ReportSectionRepository sections;
@@ -193,11 +197,11 @@ class LlmReportGeneratorFlowTests {
 				values (:user, 'TOPIC', 'economy.finance', 'SUBSCRIBE', now())
 				""").param("user", user.value()).update();
 		new InterestRows(this.jdbc).subscribe(user.value(), "economy.finance", "ADD", Instant.parse("2026-11-18T00:00:00Z"));
-		ReportGeneration generation = new ReportGeneration(this.reports, this.sections, this.endings,
+		ReportGeneration generation = new ReportGeneration(this.reports, this.startRecords, this.sections, this.endings,
 				new LlmReportGenerator(this.gateway), this.transaction, TestClocks.of(Instant::now));
 		ReportId id = generation.schedule(user, ReportFixtures.PERIOD).id();
 
-		ReportStatus status = new ReportRun(this.reports, this.ledger, this.models, this.timezones, this.collection,
+		ReportStatus status = new ReportRun(this.reports, this.startRecords, this.ledger, this.models, this.timezones, this.collection,
 				generation, this.endings, this.transaction, Instant::now)
 			.run(id);
 
@@ -227,7 +231,7 @@ class LlmReportGeneratorFlowTests {
 	}
 
 	private Map<String, Object> run(UserId user) {
-		ReportGeneration generation = new ReportGeneration(this.reports, this.sections, this.endings,
+		ReportGeneration generation = new ReportGeneration(this.reports, this.startRecords, this.sections, this.endings,
 				new LlmReportGenerator(this.gateway), this.transaction, TestClocks.of(Instant::now));
 		ReportId id = generation.schedule(user, ReportFixtures.PERIOD).id();
 		ReportInput input = ReportFixtures.input(user, ReportFixtures.PERIOD,

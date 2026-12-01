@@ -12,11 +12,13 @@ import net.yozmnews.TestcontainersConfiguration;
 import net.yozmnews.platform.UserId;
 import net.yozmnews.report.ReportFailure;
 import net.yozmnews.report.ReportFixtures;
+import net.yozmnews.report.ReportId;
 import net.yozmnews.report.ReportPeriodKind;
 import net.yozmnews.report.domain.report.Completion;
 import net.yozmnews.report.domain.report.Report;
 import net.yozmnews.report.domain.report.ReportPeriod;
 import net.yozmnews.report.domain.report.ReportRepository;
+import net.yozmnews.report.domain.report.ReportStartRecords;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +50,9 @@ class ReportStartRecordTests {
 	ReportRepository reports;
 
 	@Autowired
+	ReportStartRecords startRecords;
+
+	@Autowired
 	TransactionTemplate transaction;
 
 	@Autowired
@@ -67,20 +72,21 @@ class ReportStartRecordTests {
 		Report scheduled = this.reports.save(Report.schedule(user, ReportFixtures.PERIOD, UUID.randomUUID(), NOW));
 		long id = scheduled.id().value();
 		Report failed = this.transaction.execute(status -> {
-			this.reports.writeStart(id, "{\"version\":1}", previous, "Asia/Seoul");
+			this.startRecords.writeStart(new ReportId(id), "{\"version\":1}", new ReportId(previous), "Asia/Seoul");
 			Report running = this.reports.save(scheduled.start(ReportFixtures.MODEL, NOW.plusSeconds(1)));
 			return this.reports.save(running.complete(
 					new Completion.Failed(ReportFailure.PROVIDER_UNAVAILABLE, "일시 장애", null, null), NOW.plusSeconds(5)));
 		});
 
 		// 대조 — 시작한 실패 행에서 먼저 비우면 시작한 행의 스냅숏 제약에 걸린다(저장 → 비우기 순서)
-		assertThatThrownBy(() -> this.transaction.executeWithoutResult(status -> this.reports.clearStart(id)))
+		assertThatThrownBy(
+				() -> this.transaction.executeWithoutResult(status -> this.startRecords.clearStart(new ReportId(id))))
 			.isInstanceOf(DataIntegrityViolationException.class)
 			.hasMessageContaining("reports_snapshot");
 
 		this.transaction.executeWithoutResult(status -> {
 			this.reports.save(failed.regenerate(AGAIN, LATER));
-			this.reports.clearStart(id);
+			this.startRecords.clearStart(new ReportId(id));
 		});
 
 		assertThat(this.jdbc.sql("""

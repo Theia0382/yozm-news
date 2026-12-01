@@ -16,6 +16,7 @@ import net.yozmnews.report.ReportStatus;
 import net.yozmnews.report.domain.report.Completion;
 import net.yozmnews.report.domain.report.Report;
 import net.yozmnews.report.domain.report.ReportRepository;
+import net.yozmnews.report.domain.report.ReportStartRecords;
 import net.yozmnews.user.GenerationFailureCause;
 import net.yozmnews.user.ReportFailed;
 import net.yozmnews.user.ReportFailedKind;
@@ -51,6 +52,9 @@ class ReportEndingsTests {
 	ReportRepository reports;
 
 	@Autowired
+	ReportStartRecords startRecords;
+
+	@Autowired
 	TransactionTemplate transaction;
 
 	@Autowired
@@ -69,7 +73,7 @@ class ReportEndingsTests {
 		Report scheduled = this.reports.save(Report.schedule(new UserId(7), ReportFixtures.PERIOD, UUID.randomUUID(), NOW));
 
 		Report saved = this.transaction.execute(status -> {
-			this.reports.writeZone(scheduled.id().value(), "Asia/Seoul");
+			this.startRecords.writeZone(scheduled.id(), "Asia/Seoul");
 			return this.endings.save(scheduled.abandon(ReportFailure.NO_USABLE_MODEL, "쓸 모델이 없다", NOW));
 		});
 
@@ -85,7 +89,7 @@ class ReportEndingsTests {
 		Report scheduled = this.reports.save(Report.schedule(new UserId(7), ReportFixtures.PERIOD, UUID.randomUUID(), NOW));
 
 		Report saved = this.transaction.execute(status -> {
-			this.reports.writeZone(scheduled.id().value(), "America/Denver");
+			this.startRecords.writeZone(scheduled.id(), "America/Denver");
 			return this.endings.save(scheduled.abandon(ReportFailure.INTERRUPTED, "멈췄다", NOW));
 		});
 
@@ -100,8 +104,8 @@ class ReportEndingsTests {
 		Report scheduled = this.reports.save(Report.schedule(new UserId(7), ReportFixtures.PERIOD, UUID.randomUUID(), NOW));
 
 		this.transaction.executeWithoutResult(status -> {
-			this.reports.writeStart(scheduled.id().value(), "{}", null, "Asia/Seoul");
-			Report running = this.reports.save(this.reports.lock(scheduled.id().value())
+			this.startRecords.writeStart(scheduled.id(), "{}", null, "Asia/Seoul");
+			Report running = this.reports.save(this.reports.findLockedById(scheduled.id().value())
 				.orElseThrow()
 				.start(ReportFixtures.MODEL, NOW));
 			this.endings.save(running.complete(new Completion.Empty(), NOW));

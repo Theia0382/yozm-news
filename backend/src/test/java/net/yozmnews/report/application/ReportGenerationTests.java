@@ -44,6 +44,7 @@ import net.yozmnews.report.domain.input.UserStorylineMaterial;
 import net.yozmnews.report.domain.input.UserStorylineSummary;
 import net.yozmnews.report.domain.report.ReportPeriod;
 import net.yozmnews.report.domain.report.ReportRepository;
+import net.yozmnews.report.domain.report.ReportStartRecords;
 import net.yozmnews.storyline.StorylineId;
 import net.yozmnews.storyline.StorylineState;
 import org.junit.jupiter.api.BeforeEach;
@@ -84,6 +85,9 @@ class ReportGenerationTests {
 
 	@Autowired
 	ReportRepository reports;
+
+	@Autowired
+	ReportStartRecords startRecords;
 
 	@Autowired
 	ReportSectionRepository sections;
@@ -578,7 +582,7 @@ class ReportGenerationTests {
 	}
 
 	private ReportGeneration generation(ReportGenerator generator) {
-		return new ReportGeneration(this.reports, this.sections, this.endings, generator, this.transaction,
+		return new ReportGeneration(this.reports, this.startRecords, this.sections, this.endings, generator, this.transaction,
 				TestClocks.of(() -> this.now.get()));
 	}
 

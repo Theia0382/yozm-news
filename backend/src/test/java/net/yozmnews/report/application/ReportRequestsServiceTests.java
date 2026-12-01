@@ -21,6 +21,7 @@ import net.yozmnews.report.ReportRounds;
 import net.yozmnews.report.ReportStatus;
 import net.yozmnews.report.domain.report.ReportLedger;
 import net.yozmnews.report.domain.report.ReportRepository;
+import net.yozmnews.report.domain.report.ReportStartRecords;
 import net.yozmnews.tag.TagSetDirectory;
 import net.yozmnews.user.ReportFailed;
 import net.yozmnews.user.ReportModelDirectory;
@@ -59,6 +60,9 @@ class ReportRequestsServiceTests {
 
 	@Autowired
 	ReportRepository reports;
+
+	@Autowired
+	ReportStartRecords startRecords;
 
 	@Autowired
 	ReportLedger ledger;
@@ -108,7 +112,7 @@ class ReportRequestsServiceTests {
 
 	private ReportRequestsService requests(Instant now) {
 		ReportDispatch dispatch = new ReportDispatch((id, token) -> this.enqueued.add(Map.entry(id.value(), token)));
-		return new ReportRequestsService(this.reports, this.models, dispatch, this.transaction, () -> now);
+		return new ReportRequestsService(this.reports, this.startRecords, this.models, dispatch, this.transaction, () -> now);
 	}
 
 	@Test
@@ -211,7 +215,7 @@ class ReportRequestsServiceTests {
 
 	private StalledReports stalled(Instant now) {
 		ReportDispatch dispatch = new ReportDispatch((reportId, token) -> this.enqueued.add(Map.entry(reportId.value(), token)));
-		return new StalledReports(this.reports, this.ledger, this.endings, dispatch, this.timezones, this.transaction,
+		return new StalledReports(this.reports, this.startRecords, this.ledger, this.endings, dispatch, this.timezones, this.transaction,
 				TestClocks.fixed(now));
 	}
 
