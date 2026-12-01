@@ -192,10 +192,12 @@ class TagSetAdministrationTests {
 
 	@Test
 	void aChangeDoesNotWaitForAnotherChangeOrAResultWrite() throws Exception {
-		// 결과 쓰기 · 다른 변경이 쥐는 잠금(SHARE)과는 충돌하지 않는다 — 잠금을 쥔 동안 끝난다
-		ThresholdChangeResult result = whileAnotherTransactionHolds("share",
-				() -> this.administration.changeThresholds(MultiTagKind.TOPIC, new BigDecimal("0.6"),
-						new BigDecimal("0.1"), ChangeActor.OPERATOR));
+		// 결과 쓰기 · 다른 변경이 쥐는 잠금(SHARE)과는 충돌하지 않는다 — 잠금을 쥔 동안 끝난다. 기다리면 5초 안에 끝나지 않아 실패한다
+		ThresholdChangeResult result = whileAnotherTransactionHolds("share", () -> CompletableFuture
+			.supplyAsync(() -> this.administration.changeThresholds(MultiTagKind.TOPIC, new BigDecimal("0.6"),
+					new BigDecimal("0.1"), ChangeActor.OPERATOR))
+			.orTimeout(5, TimeUnit.SECONDS)
+			.join());
 
 		assertThat(result).isInstanceOf(ThresholdChangeResult.Changed.class);
 	}
