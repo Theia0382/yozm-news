@@ -13,6 +13,7 @@ import net.yozmnews.account.domain.account.Onboarding;
 import net.yozmnews.account.domain.credential.PasswordPolicy;
 import net.yozmnews.account.domain.invitation.Invitation;
 import net.yozmnews.account.domain.invitation.InvitationRepository;
+import net.yozmnews.account.domain.invitation.InvitationTokens;
 import net.yozmnews.account.domain.secret.InvitationToken;
 import net.yozmnews.account.domain.signup.SignUpPolicyRepository;
 import org.springframework.stereotype.Service;
@@ -33,10 +34,14 @@ public class SignUp {
 
 	private final InvitationRepository invitations;
 
-	SignUp(AccountProvisioning provisioning, SignUpPolicyRepository policy, InvitationRepository invitations) {
+	private final InvitationTokens tokens;
+
+	SignUp(AccountProvisioning provisioning, SignUpPolicyRepository policy, InvitationRepository invitations,
+			InvitationTokens tokens) {
 		this.provisioning = Objects.requireNonNull(provisioning, "provisioning");
 		this.policy = Objects.requireNonNull(policy, "policy");
 		this.invitations = Objects.requireNonNull(invitations, "invitations");
+		this.tokens = Objects.requireNonNull(tokens, "tokens");
 	}
 
 	/** 공개 가입 — 가입 정책이 열렸을 때만 */
@@ -61,7 +66,8 @@ public class SignUp {
 				return malformed.get();
 			}
 			Optional<Invitation> invitation = InvitationToken.parse(rawToken)
-				.flatMap(token -> this.invitations.lockByTokenDigest(token.digest().value()));
+				.flatMap(token -> this.tokens.idOf(token.digest()))
+				.flatMap(this.invitations::findLockedById);
 			if (invitation.isEmpty()) {
 				return new SignUpOutcome.InvitationUnusable(Optional.empty());
 			}

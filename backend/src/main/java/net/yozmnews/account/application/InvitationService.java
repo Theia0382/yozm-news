@@ -20,9 +20,11 @@ import net.yozmnews.account.domain.account.AccountRepository;
 import net.yozmnews.account.domain.invitation.Invitation;
 import net.yozmnews.account.domain.invitation.InvitationPolicy;
 import net.yozmnews.account.domain.invitation.InvitationRepository;
+import net.yozmnews.account.domain.invitation.InvitationTokens;
 import net.yozmnews.account.domain.secret.InvitationToken;
 import net.yozmnews.platform.UserId;
 import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,14 +36,18 @@ public class InvitationService implements InvitationAdministration {
 
 	private final InvitationRepository invitations;
 
+	private final InvitationTokens tokens;
+
 	private final AccountRepository accounts;
 
 	private final InstantSource clock;
 
 	private final SecureRandom random = new SecureRandom();
 
-	InvitationService(InvitationRepository invitations, AccountRepository accounts, InstantSource clock) {
+	InvitationService(InvitationRepository invitations, InvitationTokens tokens, AccountRepository accounts,
+			InstantSource clock) {
 		this.invitations = Objects.requireNonNull(invitations, "invitations");
+		this.tokens = Objects.requireNonNull(tokens, "tokens");
 		this.accounts = Objects.requireNonNull(accounts, "accounts");
 		this.clock = Objects.requireNonNull(clock, "clock");
 	}
@@ -63,7 +69,7 @@ public class InvitationService implements InvitationAdministration {
 	@Transactional(readOnly = true)
 	public List<InvitationView> recent() {
 		Instant now = this.clock.instant();
-		List<Invitation> recent = this.invitations.recent(InvitationPolicy.LIST_SIZE);
+		List<Invitation> recent = this.invitations.findAllByOrderByIdDesc(Limit.of(InvitationPolicy.LIST_SIZE));
 		Map<Long, String> emails = StreamSupport
 			.stream(this.accounts
 				.findAllById(recent.stream().flatMap(invitation -> invitation.usedBy().stream()).map(UserId::value)
@@ -83,7 +89,7 @@ public class InvitationService implements InvitationAdministration {
 	@Override
 	@Transactional
 	public InvitationRevocationResult revoke(long invitationId) {
-		Invitation invitation = this.invitations.lockById(invitationId)
+		Invitation invitation = this.invitations.findLockedById(invitationId)
 			.orElseThrow(() -> new UnknownInvitationException(invitationId));
 		Instant now = this.clock.instant();
 		InvitationState state = invitation.state(now);
@@ -101,7 +107,8 @@ public class InvitationService implements InvitationAdministration {
 	@Transactional(readOnly = true)
 	public Optional<InvitationState> check(String rawToken, Instant now) {
 		return InvitationToken.parse(rawToken)
-			.flatMap(token -> this.invitations.findByTokenDigest(token.digest().value()))
+			.flatMap(token -> this.tokens.idOf(token.digest()))
+			.flatMap(this.invitations::findById)
 			.map(invitation -> invitation.state(now));
 	}
 

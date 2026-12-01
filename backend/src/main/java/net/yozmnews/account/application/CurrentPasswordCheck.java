@@ -53,8 +53,7 @@ class CurrentPasswordCheck {
 			.orElseThrow(() -> new IllegalStateException("세션 사용자의 쓰는 계정이 없다: " + user.value()));
 		String password = PasswordPolicy.normalize(rawCurrentPassword);
 		return this.throttle.attempt(ThrottledAttempt.SIGN_IN, EmailDigest.of(account.email().value()), now, () -> {
-			this.credentials.lockForUpdate(user.value());
-			PasswordCredential credential = this.credentials.findById(user.value())
+			PasswordCredential credential = this.credentials.findLockedByUserId(user.value())
 				.orElseThrow(() -> new IllegalStateException("세션 사용자의 자격이 없다: " + user.value()));
 			boolean matches = PasswordPolicy.comparable(password)
 					&& this.hashing.matches(password, credential.passwordHash());

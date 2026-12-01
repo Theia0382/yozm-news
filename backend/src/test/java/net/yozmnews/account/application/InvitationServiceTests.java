@@ -20,6 +20,7 @@ import net.yozmnews.account.domain.account.AccountRole;
 import net.yozmnews.account.domain.account.DisplayName;
 import net.yozmnews.account.domain.account.EmailAddress;
 import net.yozmnews.account.domain.invitation.InvitationRepository;
+import net.yozmnews.account.domain.invitation.InvitationTokens;
 import net.yozmnews.account.domain.secret.SecretDigest;
 import net.yozmnews.platform.UserId;
 import net.yozmnews.user.AccountEvents;
@@ -48,6 +49,9 @@ class InvitationServiceTests {
 
 	@Autowired
 	InvitationRepository invitations;
+
+	@Autowired
+	InvitationTokens tokens;
 
 	@Autowired
 	AccountRepository accounts;
@@ -154,7 +158,7 @@ class InvitationServiceTests {
 	}
 
 	private InvitationService service(Instant now) {
-		return new InvitationService(this.invitations, this.accounts, () -> now);
+		return new InvitationService(this.invitations, this.tokens, this.accounts, () -> now);
 	}
 
 	private static IssuedInvitation.Issued issued(IssuedInvitation result) {
