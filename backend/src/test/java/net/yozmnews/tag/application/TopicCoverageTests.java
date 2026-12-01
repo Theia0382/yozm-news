@@ -25,6 +25,7 @@ import net.yozmnews.tag.TopicCoverageView;
 import net.yozmnews.tag.domain.result.EvaluationRecord;
 import net.yozmnews.tag.domain.result.EvaluationResultRepository;
 import net.yozmnews.tag.domain.result.StoredTag;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.threshold.ThresholdRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -70,6 +71,9 @@ class TopicCoverageTests {
 	TagSetRepository tagSets;
 
 	@Autowired
+	TagSetActivation activation;
+
+	@Autowired
 	ThresholdRepository thresholds;
 
 	@Autowired
@@ -113,7 +117,8 @@ class TopicCoverageTests {
 					.orElseThrow()
 					.replace("key: \"finance\"", "key: \"banking\"")
 						+ "lineage:\n  - { kind: topic, change: rename, from: [economy.finance], to: [economy.banking] }\n",
-				this.tagSets, this.thresholds, this.transaction, Instant.parse("2026-10-30T12:00:00Z"));
+				this.tagSets, this.activation, this.thresholds, this.transaction,
+				Instant.parse("2026-10-30T12:00:00Z"));
 		insert(4, second, "2026-10-31T00:00:00Z", List.of(topic("economy.banking", 0.9)));
 		// ⑤ 는 버전 2 로 다시 평가돼 행정부가 붙는다 — 한 조회에 두 버전의 평가가 섞이고, ⑤ 는 최신(버전 2) 평가로 센다
 		insert(5, second, "2026-11-01T00:00:00Z", List.of(topic("politics.executive", 0.9)));

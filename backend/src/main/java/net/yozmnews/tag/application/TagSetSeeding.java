@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.yozmnews.platform.ChangeActor;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetContent;
 import net.yozmnews.tag.domain.tagset.TagSetDefinition;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
@@ -30,17 +31,20 @@ class TagSetSeeding implements SmartInitializingSingleton {
 
 	private final TagSetRepository tagSets;
 
+	private final TagSetActivation activation;
+
 	private final TagSetVersionStore versionStore;
 
 	private final TransactionTemplate transaction;
 
 	private final InstantSource clock;
 
-	TagSetSeeding(TagSetDefinition definition, TagSetRepository tagSets, ThresholdRepository thresholds,
-			TransactionTemplate transaction, InstantSource clock) {
+	TagSetSeeding(TagSetDefinition definition, TagSetRepository tagSets, TagSetActivation activation,
+			ThresholdRepository thresholds, TransactionTemplate transaction, InstantSource clock) {
 		this.definition = definition;
 		this.tagSets = tagSets;
-		this.versionStore = new TagSetVersionStore(tagSets, thresholds);
+		this.activation = activation;
+		this.versionStore = new TagSetVersionStore(tagSets, activation, thresholds);
 		this.transaction = transaction;
 		this.clock = clock;
 	}
@@ -57,8 +61,8 @@ class TagSetSeeding implements SmartInitializingSingleton {
 	 */
 	boolean seedIfEmpty() {
 		Boolean seeded = this.transaction.execute(status -> {
-			this.tagSets.lockForChange();
-			if (this.tagSets.anyExists()) {
+			this.activation.lockForChange();
+			if (this.tagSets.count() != 0) {
 				return false;
 			}
 			this.versionStore.first(this.definition, ChangeActor.SYSTEM, this.clock.instant());

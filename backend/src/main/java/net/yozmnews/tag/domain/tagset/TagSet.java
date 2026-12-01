@@ -23,7 +23,7 @@ import org.springframework.data.relational.core.mapping.Table;
  * 태그 체계 버전 aggregate — 버전 하나가 태그 세트 하나다 — docs/specs/tag.md §4 · tag-R3 · tag-R4.
  * <p>
  * 버전 내용(질문 틀 · 질문 · 태그 · 중요도 기준)과 계보를 바꾸는 메서드가 없다 — 만들 때 한 번 쓴다. 활성 표시는 aggregate 를 다시
- * 저장하지 않고 {@link TagSetRepository#deactivate} 로 끈다 — 이미 있는 aggregate 를 저장하면 자식 행을 지우고 다시 넣는다. 태그
+ * 저장하지 않고 {@link TagSetActivation#deactivate} 로 끈다 — 이미 있는 aggregate 를 저장하면 자식 행을 지우고 다시 넣는다. 태그
  * 기준 · 저장 기준은 이 aggregate 밖에서 바뀐다.
  */
 @Table("tag_sets")

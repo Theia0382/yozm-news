@@ -27,6 +27,7 @@ import net.yozmnews.tag.ThresholdChangeResult;
 import net.yozmnews.tag.ThresholdWarning;
 import net.yozmnews.tag.domain.backfill.TagBackfillRepository;
 import net.yozmnews.tag.domain.result.EvaluationResultRepository;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.threshold.StoreCoverage;
 import net.yozmnews.tag.domain.threshold.ThresholdRepository;
@@ -66,6 +67,9 @@ class TagBackfillFlowTests {
 	TagSetRepository tagSets;
 
 	@Autowired
+	TagSetActivation activation;
+
+	@Autowired
 	ThresholdRepository thresholds;
 
 	@Autowired
@@ -103,8 +107,8 @@ class TagBackfillFlowTests {
 
 	@BeforeEach
 	void aVersionWhoseStoreThresholdWasRaisedAndLowered() {
-		this.scenario = new BackfillScenario(this.tagSetAdministration, this.tagSets, this.thresholds, this.results,
-				this.transaction, this.jdbc);
+		this.scenario = new BackfillScenario(this.tagSetAdministration, this.tagSets, this.activation, this.thresholds,
+				this.results, this.transaction, this.jdbc);
 		this.scenario.reset();
 		this.first = this.tagSets.findByActiveTrue().orElseThrow().id();
 		this.second = this.scenario.nextVersionAt(CREATED);
@@ -192,7 +196,8 @@ class TagBackfillFlowTests {
 	/** 그 시각에 요청하고 시작 가능 시각 뒤에 회차를 돌린다 — 끝난 채움 */
 	private TagBackfillRunView requestAndRun(Instant at, int days) {
 		TagBackfillAdministrationService administration = new TagBackfillAdministrationService(this.tagSets,
-				this.thresholds, this.results, this.backfills, this.transaction, InstantSource.fixed(at));
+				this.activation, this.thresholds, this.results, this.backfills, this.transaction,
+				InstantSource.fixed(at));
 		TagBackfillRunView requested = ((TagBackfillRequestResult.Requested) administration.request(days)).run();
 		new TagBackfillRound(this.backfills, this.results, this.thresholds, this.views,
 				new ScriptedTagging(this.tagging).rereading(this.scenario::reread), this.transaction,
@@ -202,9 +207,9 @@ class TagBackfillFlowTests {
 	}
 
 	private ThresholdChangeResult.Changed lowerTheTopicTagThresholdTo(String tag) {
-		TagSetAdministrationService administration = new TagSetAdministrationService(this.tagSets, this.thresholds,
-				this.transaction, InstantSource.fixed(REQUESTED.plus(Duration.ofHours(2))), this.versioning,
-				this.floors, this.previews);
+		TagSetAdministrationService administration = new TagSetAdministrationService(this.tagSets, this.activation,
+				this.thresholds, this.transaction, InstantSource.fixed(REQUESTED.plus(Duration.ofHours(2))),
+				this.versioning, this.floors, this.previews);
 		return (ThresholdChangeResult.Changed) administration.changeThresholds(MultiTagKind.TOPIC, new BigDecimal(tag),
 				new BigDecimal("0.1"), ChangeActor.OPERATOR);
 	}

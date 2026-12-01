@@ -18,6 +18,7 @@ import net.yozmnews.tag.TagSetId;
 import net.yozmnews.tag.domain.result.EvaluationRecord;
 import net.yozmnews.tag.domain.result.EvaluationResultRepository;
 import net.yozmnews.tag.domain.result.StoredTag;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.threshold.ThresholdRepository;
 import net.yozmnews.tag.domain.threshold.ThresholdValues;
@@ -39,6 +40,8 @@ final class BackfillScenario {
 
 	private final TagSetRepository tagSets;
 
+	private final TagSetActivation activation;
+
 	private final ThresholdRepository thresholds;
 
 	private final EvaluationResultRepository results;
@@ -50,10 +53,12 @@ final class BackfillScenario {
 	/** 판정 원본마다 다시 읽기의 결과 — 질문 묶음을 받아 낸다 */
 	private final Map<TagJudgementId, Function<TagQuestions, TagReread>> rereads = new HashMap<>();
 
-	BackfillScenario(TagSetAdministration administration, TagSetRepository tagSets, ThresholdRepository thresholds,
+	BackfillScenario(TagSetAdministration administration, TagSetRepository tagSets, TagSetActivation activation,
+			ThresholdRepository thresholds,
 			EvaluationResultRepository results, TransactionTemplate transaction, JdbcClient jdbc) {
 		this.administration = administration;
 		this.tagSets = tagSets;
+		this.activation = activation;
 		this.thresholds = thresholds;
 		this.results = results;
 		this.transaction = transaction;
@@ -75,7 +80,7 @@ final class BackfillScenario {
 	TagSetId nextVersionAt(Instant at) {
 		TagSetId active = this.tagSets.findByActiveTrue().orElseThrow().id();
 		return TagSetVersions.activate(this.administration.versionText(active).orElseThrow(), this.tagSets,
-				this.thresholds, this.transaction, at);
+				this.activation, this.thresholds, this.transaction, at);
 	}
 
 	/** 그 버전 주제의 저장 기준을 그 시각에 바꾼다 — 태그 기준은 그대로 */

@@ -25,6 +25,7 @@ import net.yozmnews.tag.ThresholdCondition;
 import net.yozmnews.tag.ThresholdKindStatus;
 import net.yozmnews.tag.ThresholdStatusView;
 import net.yozmnews.tag.ThresholdWarning;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.threshold.ThresholdRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -59,6 +60,9 @@ class TagSetAdministrationTests {
 	TagSetRepository tagSets;
 
 	@Autowired
+	TagSetActivation activation;
+
+	@Autowired
 	ThresholdRepository thresholds;
 
 	@Autowired
@@ -90,7 +94,7 @@ class TagSetAdministrationTests {
 		TagSetRows.resetThresholds(this.jdbc);
 		this.first = new TagSetId(
 				this.jdbc.sql("select id from tag_sets where number = 1").query(Long.class).single());
-		this.administration = new TagSetAdministrationService(this.tagSets, this.thresholds,
+		this.administration = new TagSetAdministrationService(this.tagSets, this.activation, this.thresholds,
 				new TransactionTemplate(this.transactionManager), InstantSource.fixed(NOW),
 				this.versioning, this.floors, this.previews);
 	}
@@ -234,7 +238,7 @@ class TagSetAdministrationTests {
 		assertThat(((ThresholdChangeResult.Changed) change(MultiTagKind.TOPIC, "0.6", "0.1")).version())
 			.isEqualTo(this.first);
 		TagSetId second = TagSetVersions.activate(this.administration.versionText(this.first).orElseThrow(),
-				this.tagSets, this.thresholds, new TransactionTemplate(this.transactionManager), NOW);
+				this.tagSets, this.activation, this.thresholds, new TransactionTemplate(this.transactionManager), NOW);
 
 		assertThat(second).isNotEqualTo(this.first);
 		assertThat(((ThresholdChangeResult.Changed) change(MultiTagKind.TOPIC, "0.7", "0.1")).version())

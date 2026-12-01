@@ -24,6 +24,7 @@ import net.yozmnews.tag.TagSetId;
 import net.yozmnews.tag.domain.backfill.TagBackfill;
 import net.yozmnews.tag.domain.backfill.TagBackfillRepository;
 import net.yozmnews.tag.domain.result.EvaluationResultRepository;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.threshold.ThresholdRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -61,6 +62,9 @@ class TagBackfillRoundTests {
 	TagSetRepository tagSets;
 
 	@Autowired
+	TagSetActivation activation;
+
+	@Autowired
 	ThresholdRepository thresholds;
 
 	@Autowired
@@ -92,8 +96,8 @@ class TagBackfillRoundTests {
 
 	@BeforeEach
 	void twoEvaluationsWithMissingTagsAndARequest() {
-		this.scenario = new BackfillScenario(this.tagSetAdministration, this.tagSets, this.thresholds, this.results,
-				this.transaction, this.jdbc);
+		this.scenario = new BackfillScenario(this.tagSetAdministration, this.tagSets, this.activation, this.thresholds,
+				this.results, this.transaction, this.jdbc);
 		this.scenario.reset();
 		this.version = this.tagSets.findByActiveTrue().orElseThrow().id();
 		this.legislature = this.scenario.insertRead(this.version, 8001, EVALUATED,
@@ -101,8 +105,8 @@ class TagBackfillRoundTests {
 		this.scenario.insertRead(this.version, 8002, EVALUATED.plusSeconds(1), Map.of("economy.finance", 0.2), Map.of(),
 				List.of());
 		this.backfill = ((TagBackfillRequestResult.Requested) new TagBackfillAdministrationService(this.tagSets,
-				this.thresholds, this.results, this.backfills, this.transaction, InstantSource.fixed(REQUESTED))
-			.request(30)).run().id();
+				this.activation, this.thresholds, this.results, this.backfills, this.transaction,
+				InstantSource.fixed(REQUESTED)) .request(30)).run().id();
 	}
 
 	@AfterEach

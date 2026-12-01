@@ -16,10 +16,11 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 시험 도우미 — 한 트랜잭션이 행 잠금을 쥔 동안 다른 연결의 {@code NOWAIT} 문장이 잠금 때문에 바로 실패하는지 본다.
+ * 시험 도우미 — 한 트랜잭션이 행 잠금 · 표 잠금을 쥔 동안 다른 연결의 {@code NOWAIT} 문장이 잠금 때문에 바로 실패하는지 본다.
  * <p>
  * 잠금 모드는 그 모드와만 충돌하는 문장으로 가른다. {@code FOR KEY SHARE} 는 {@code FOR UPDATE} 하고만 충돌하고, {@code FOR NO KEY
- * UPDATE} 는 {@code FOR SHARE} 이상과 충돌하며 {@code FOR KEY SHARE} 와는 충돌하지 않는다. 잠금 때문에 실패한 문장은 SQLState
+ * UPDATE} 는 {@code FOR SHARE} 이상과 충돌하며 {@code FOR KEY SHARE} 와는 충돌하지 않는다. 표 잠금은
+ * {@code LOCK TABLE … IN <모드> MODE NOWAIT} 로 같은 방법으로 가른다. 잠금 때문에 실패한 문장은 SQLState
  * {@code 55P03}(lock_not_available)이다. 부르는 시험은 행을 커밋해야 다른 연결이 보므로 시험 트랜잭션 밖에서 돈다.
  */
 public final class RowLockProbe {
@@ -71,8 +72,21 @@ public final class RowLockProbe {
 	 * @throws DataAccessException 잠금 밖의 이유로 실패했을 때
 	 */
 	public boolean blocked(String sql, Map<String, ?> params) {
+		return blockedBy(() -> this.jdbc.sql(sql).params(params).query().listOfRows());
+	}
+
+	/**
+	 * 새 트랜잭션에서 결과 행이 없는 잠금 문장(보통 {@code LOCK TABLE … NOWAIT})을 낸다.
+	 * @return 잠금 때문에 바로 실패했으면(SQLState {@code 55P03}) 참, 문장이 성공했으면 거짓
+	 * @throws DataAccessException 잠금 밖의 이유로 실패했을 때
+	 */
+	public boolean tableBlocked(String lockStatement) {
+		return blockedBy(() -> this.jdbc.sql(lockStatement).update());
+	}
+
+	private boolean blockedBy(Runnable statement) {
 		try {
-			this.transaction.executeWithoutResult(status -> this.jdbc.sql(sql).params(params).query().listOfRows());
+			this.transaction.executeWithoutResult(status -> statement.run());
 			return false;
 		}
 		catch (DataAccessException ex) {

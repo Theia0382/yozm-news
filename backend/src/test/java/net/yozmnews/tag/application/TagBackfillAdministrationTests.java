@@ -21,6 +21,7 @@ import net.yozmnews.tag.TagSetAdministration;
 import net.yozmnews.tag.TagSetId;
 import net.yozmnews.tag.domain.backfill.TagBackfillRepository;
 import net.yozmnews.tag.domain.result.EvaluationResultRepository;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.threshold.ThresholdRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -51,6 +52,9 @@ class TagBackfillAdministrationTests {
 	TagSetRepository tagSets;
 
 	@Autowired
+	TagSetActivation activation;
+
+	@Autowired
 	ThresholdRepository thresholds;
 
 	@Autowired
@@ -75,11 +79,11 @@ class TagBackfillAdministrationTests {
 
 	@BeforeEach
 	void twoVersionsWithEvaluationsAroundTheRange() {
-		this.scenario = new BackfillScenario(this.tagSetAdministration, this.tagSets, this.thresholds, this.results,
-				this.transaction, this.jdbc);
+		this.scenario = new BackfillScenario(this.tagSetAdministration, this.tagSets, this.activation, this.thresholds,
+				this.results, this.transaction, this.jdbc);
 		this.scenario.reset();
-		this.administration = new TagBackfillAdministrationService(this.tagSets, this.thresholds, this.results,
-				this.backfills, this.transaction, InstantSource.fixed(NOW));
+		this.administration = new TagBackfillAdministrationService(this.tagSets, this.activation, this.thresholds,
+				this.results, this.backfills, this.transaction, InstantSource.fixed(NOW));
 		this.first = this.tagSets.findByActiveTrue().orElseThrow().id();
 		this.second = this.scenario.nextVersionAt(Instant.parse("2026-05-01T00:00:00Z"));
 		this.scenario.changeTopicStoreAt(this.second, "0.25", Instant.parse("2026-05-02T00:00:00Z"));

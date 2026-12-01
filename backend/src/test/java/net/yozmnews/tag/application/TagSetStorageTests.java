@@ -18,6 +18,7 @@ import net.yozmnews.tag.ThresholdChangeResult;
 import net.yozmnews.tag.domain.tagset.LineageDef;
 import net.yozmnews.tag.domain.tagset.TagKey;
 import net.yozmnews.tag.domain.tagset.TagSet;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetDefinition;
 import net.yozmnews.tag.domain.tagset.TagSetParser;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
@@ -26,11 +27,11 @@ import net.yozmnews.tag.domain.threshold.ThresholdRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.aop.AopInvocationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -54,6 +55,9 @@ class TagSetStorageTests {
 
 	@Autowired
 	TagSetRepository tagSets;
+
+	@Autowired
+	TagSetActivation activation;
 
 	@Autowired
 	ThresholdRepository thresholds;
@@ -141,10 +145,10 @@ class TagSetStorageTests {
 						List.of(new TagKey("us"))));
 		// 행은 이전 키 × 새 키 — 이름 변경 하나 · 분할 둘 · 병합 둘. 원문의 항목 순서가 아니라 태그 종류 → 계보 종류 → 키 순으로 되돌린다
 		assertThat(TagSetRows.count(this.jdbc, "tag_key_lineage")).isEqualTo(5);
-		assertThat(this.tagSets.isActive(this.first.id().value())).isFalse();
-		assertThat(this.tagSets.isActive(second.value())).isTrue();
+		assertThat(this.activation.isActive(this.first.id())).isFalse();
+		assertThat(this.activation.isActive(second)).isTrue();
 		// 이미 꺼진 버전은 다시 끄지 않는다
-		assertThat(this.tagSets.deactivate(this.first.id().value())).isFalse();
+		assertThat(this.activation.deactivate(this.first.id())).isFalse();
 		// 버전 1 의 내용 행은 그대로다(tag-R4)
 		assertThat(this.tagSets.findById(this.first.id().value()).orElseThrow().content())
 			.isEqualTo(this.first.content());
@@ -167,13 +171,14 @@ class TagSetStorageTests {
 
 	@Test
 	void askingWhetherAnUnknownVersionIsActiveFails() {
-		// 없는 ID 는 호출자 결함이다 — 빈 결과가 원시형 boolean 에 맞지 않아 실패한다
-		assertThat(org.assertj.core.api.Assertions.catchThrowable(() -> this.tagSets.isActive(999_999)))
-			.isInstanceOf(AopInvocationException.class);
+		// 없는 ID 는 호출자 결함이다 — 읽을 행이 없어 실패한다
+		assertThat(
+				org.assertj.core.api.Assertions.catchThrowable(() -> this.activation.isActive(new TagSetId(999_999))))
+			.isInstanceOf(EmptyResultDataAccessException.class);
 	}
 
 	private TagSetId activate(String text) {
-		return TagSetVersions.activate(text, this.tagSets, this.thresholds,
+		return TagSetVersions.activate(text, this.tagSets, this.activation, this.thresholds,
 				new TransactionTemplate(this.transactionManager), NOW);
 	}
 

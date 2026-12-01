@@ -30,6 +30,7 @@ import net.yozmnews.tag.TagSetVersionView;
 import net.yozmnews.tag.TagThresholds;
 import net.yozmnews.tag.ThresholdDifference;
 import net.yozmnews.tag.domain.queue.EvaluationQueueRepository;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.threshold.ThresholdRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -70,6 +71,9 @@ class TagSetVersioningTests {
 	TagSetRepository tagSets;
 
 	@Autowired
+	TagSetActivation activation;
+
+	@Autowired
 	ThresholdRepository thresholds;
 
 	@Autowired
@@ -108,8 +112,9 @@ class TagSetVersioningTests {
 	@BeforeEach
 	void startFromTheFirstVersionWithFourArticles() {
 		clean();
-		this.versioning = new TagSetVersioning(this.tagSets, this.thresholds, this.queue, this.articles,
-				new TransactionTemplate(this.transactionManager), this.publisher, InstantSource.fixed(NOW));
+		this.versioning = new TagSetVersioning(this.tagSets, this.activation, this.thresholds, this.queue,
+				this.articles, new TransactionTemplate(this.transactionManager), this.publisher,
+				InstantSource.fixed(NOW));
 		this.first = this.tagSets.findByActiveTrue().orElseThrow().id();
 		this.a = article(NOW.minus(Duration.ofDays(5)));
 		this.b = article(NOW.minus(Duration.ofDays(7)));
@@ -183,7 +188,7 @@ class TagSetVersioningTests {
 								new java.math.BigDecimal("0.100")), new TagThresholds(MultiTagKind.TOPIC,
 										new java.math.BigDecimal("0.600"), new java.math.BigDecimal("0.100"))))),
 				2));
-		assertThat(this.tagSets.isActive(this.first.value())).isFalse();
+		assertThat(this.activation.isActive(this.first)).isFalse();
 		assertThat(this.thresholds.current(second).topic().tagThreshold()).isEqualByComparingTo("0.6");
 		assertThat(this.jdbc.sql("""
 				select count(*) from tag_set_threshold_changes
@@ -247,7 +252,7 @@ class TagSetVersioningTests {
 		assertThat(this.versioning.activate(text, 31, ChangeActor.OPERATOR))
 			.isEqualTo(new TagSetActivationResult.DaysOutOfRange());
 		assertThat(counts()).isEqualTo(before);
-		assertThat(this.tagSets.isActive(this.first.value())).isTrue();
+		assertThat(this.activation.isActive(this.first)).isTrue();
 		// 아무것도 쓰지 않은 활성화는 알리지 않는다
 		assertThat(this.events.stream(TagSetActivated.class)).isEmpty();
 	}

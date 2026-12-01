@@ -22,6 +22,7 @@ import net.yozmnews.tag.ThresholdKindStatus;
 import net.yozmnews.tag.ThresholdPreviewResult;
 import net.yozmnews.tag.ThresholdStatusView;
 import net.yozmnews.tag.domain.tagset.TagSet;
+import net.yozmnews.tag.domain.tagset.TagSetActivation;
 import net.yozmnews.tag.domain.tagset.TagSetRepository;
 import net.yozmnews.tag.domain.threshold.StoreFloors;
 import net.yozmnews.tag.domain.threshold.ThresholdDecision;
@@ -45,6 +46,8 @@ class TagSetAdministrationService implements TagSetAdministration {
 
 	private final TagSetRepository tagSets;
 
+	private final TagSetActivation activation;
+
 	private final ThresholdRepository thresholds;
 
 	private final TransactionTemplate transaction;
@@ -60,10 +63,11 @@ class TagSetAdministrationService implements TagSetAdministration {
 
 	private final ThresholdPreviews previews;
 
-	TagSetAdministrationService(TagSetRepository tagSets, ThresholdRepository thresholds,
-			TransactionTemplate transaction, InstantSource clock, TagSetVersioning versioning,
-			StoreFloorsReader floors, ThresholdPreviews previews) {
+	TagSetAdministrationService(TagSetRepository tagSets, TagSetActivation activation,
+			ThresholdRepository thresholds, TransactionTemplate transaction, InstantSource clock,
+			TagSetVersioning versioning, StoreFloorsReader floors, ThresholdPreviews previews) {
 		this.tagSets = tagSets;
+		this.activation = activation;
 		this.thresholds = thresholds;
 		this.transaction = transaction;
 		this.readOnly = new TransactionTemplate(Objects.requireNonNull(transaction.getTransactionManager(),
@@ -85,7 +89,7 @@ class TagSetAdministrationService implements TagSetAdministration {
 		Objects.requireNonNull(actor, "actor");
 		return Objects.requireNonNull(this.transaction.execute(status -> {
 			// 활성 전환과 줄을 선다 — 활성을 읽은 뒤 커밋 전에 전환이 끼면 변경이 방금 은퇴한 버전에 들어간다(tag-R11)
-			this.tagSets.lockAgainstChange();
+			this.activation.lockAgainstChange();
 			TagSetId version = TagSetDirectoryService.active(this.tagSets).id();
 			ThresholdValues current = this.thresholds.lockCurrent(version, kind)
 				.orElseThrow(() -> new IllegalStateException("태그 기준 · 저장 기준 행이 없다: " + version + " " + kind));
