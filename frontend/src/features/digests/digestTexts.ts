@@ -7,6 +7,7 @@ import type {
   DigestFailureCause,
   SelectionReason,
 } from "@/features/digests/digestQueries";
+import { SETTINGS_KEYS_PATH } from "@/features/settings/settingsTexts";
 import { formatDate, formatDateTime } from "@/shared/lib/dateTime";
 
 /** 다이제스트 홈 — 오늘 다이제스트 */
@@ -148,7 +149,7 @@ export const failureCauseLinks: Record<
   DigestFailureCause,
   { to: string; label: string } | null
 > = {
-  KEY: { to: "/keys", label: KEYS_LINK },
+  KEY: { to: SETTINGS_KEYS_PATH, label: KEYS_LINK },
   PROVIDER_ACCOUNT: null,
   TEMPORARY: null,
   OUTPUT: { to: "/interests#interest-model", label: MODEL_LINK },

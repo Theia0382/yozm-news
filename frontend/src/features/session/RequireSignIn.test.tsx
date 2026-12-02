@@ -65,8 +65,9 @@ function renderGuarded(
         children: [
           { path: "/", element: <p>첫 화면</p> },
           { path: "/digest", element: <p>다이제스트</p> },
-          { path: "/keys", element: <p>키 화면</p> },
-          { path: "/settings", element: <p>설정 화면</p> },
+          { path: "/settings", element: <p>다이제스트 탭</p> },
+          { path: "/settings/keys", element: <p>LLM 키 탭</p> },
+          { path: "/settings/account", element: <p>계정 탭</p> },
           { path: "/notices", element: <p>알림 화면</p> },
           { path: "/interests", element: <p>관심 설정 화면</p> },
           { path: "/storylines", element: <p>스토리라인 화면</p> },
@@ -163,14 +164,18 @@ describe("RequireSignIn", () => {
     );
   });
 
-  it("LLM 키 링크를 머리줄에 둔다", async () => {
+  it("머리줄에 LLM 키 링크를 두지 않는다 — LLM 키는 설정의 탭이다", async () => {
     renderGuarded("/digest", () => json(SIGNED_IN));
 
     expect(await screen.findByText("다이제스트")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "LLM 키" })).toHaveAttribute(
+    const header = within(screen.getByRole("banner"));
+    expect(header.getByRole("link", { name: "설정" })).toHaveAttribute(
       "href",
-      "/keys",
+      "/settings",
     );
+    expect(
+      header.queryByRole("link", { name: "LLM 키" }),
+    ).not.toBeInTheDocument();
   });
 
   it("운영자 계정이면 머리줄에 운영자 화면 링크를 둔다", async () => {
@@ -204,14 +209,14 @@ describe("RequireSignIn", () => {
   });
 
   it.each(["/", "/digest", "/storylines", "/storylines/subscriptions"])(
-    "LLM 키가 없으면 %s 로 와도 키 화면으로 보낸다",
+    "LLM 키가 없으면 %s 로 와도 설정의 LLM 키 탭으로 보낸다",
     async (entry) => {
       const { router } = renderGuarded(entry, () =>
         json({ ...SIGNED_IN, llmKeyRequired: true }),
       );
 
-      expect(await screen.findByText("키 화면")).toBeInTheDocument();
-      expect(router.state.location.pathname).toBe("/keys");
+      expect(await screen.findByText("LLM 키 탭")).toBeInTheDocument();
+      expect(router.state.location.pathname).toBe("/settings/keys");
       expect(screen.queryByText("다이제스트")).not.toBeInTheDocument();
       expect(screen.queryByText("첫 화면")).not.toBeInTheDocument();
       expect(screen.queryByText("스토리라인 화면")).not.toBeInTheDocument();
@@ -220,13 +225,14 @@ describe("RequireSignIn", () => {
   );
 
   it.each([
-    ["/settings", "설정 화면"],
+    ["/settings", "다이제스트 탭"],
+    ["/settings/keys", "LLM 키 탭"],
+    ["/settings/account", "계정 탭"],
     ["/password", "비밀번호 변경 화면"],
     ["/notices", "알림 화면"],
-    ["/keys", "키 화면"],
     ["/interests", "관심 설정 화면"],
   ])(
-    "LLM 키가 없어도 %s 에는 가고 머리줄에 알림 · 관심 설정 · LLM 키 · 설정 링크를 둔다",
+    "LLM 키가 없어도 %s 에는 가고 머리줄에 알림 · 관심 설정 · 설정 링크를 둔다",
     async (entry, text) => {
       const { router } = renderGuarded(entry, () =>
         json({ ...SIGNED_IN, llmKeyRequired: true }),
@@ -234,18 +240,24 @@ describe("RequireSignIn", () => {
 
       expect(await screen.findByText(text)).toBeInTheDocument();
       expect(router.state.location.pathname).toBe(entry);
-      expect(screen.getByRole("link", { name: "알림" })).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "관심 설정" })).toHaveAttribute(
+      const header = within(screen.getByRole("banner"));
+      expect(header.getByRole("link", { name: "알림" })).toBeInTheDocument();
+      expect(header.getByRole("link", { name: "관심 설정" })).toHaveAttribute(
         "href",
         "/interests",
       );
-      expect(screen.getByRole("link", { name: "LLM 키" })).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "설정" })).toBeInTheDocument();
+      expect(header.getByRole("link", { name: "설정" })).toHaveAttribute(
+        "href",
+        "/settings",
+      );
+      expect(
+        header.queryByRole("link", { name: "LLM 키" }),
+      ).not.toBeInTheDocument();
     },
   );
 
   it("비밀번호를 바꿔야 하면 LLM 키가 없어도 비밀번호 변경 화면이 먼저다", async () => {
-    const { router } = renderGuarded("/keys", () =>
+    const { router } = renderGuarded("/settings/keys", () =>
       json({
         ...SIGNED_IN,
         passwordChangeRequired: true,
@@ -255,9 +267,6 @@ describe("RequireSignIn", () => {
 
     expect(await screen.findByText("비밀번호 변경 화면")).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/password");
-    expect(
-      screen.queryByRole("link", { name: "LLM 키" }),
-    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: "설정" }),
     ).not.toBeInTheDocument();

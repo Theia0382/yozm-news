@@ -596,7 +596,7 @@ describe("DigestDayPage", () => {
     );
     expect(
       within(alert).getByRole("link", { name: "LLM 키 화면에서 확인하기" }),
-    ).toHaveAttribute("href", "/keys");
+    ).toHaveAttribute("href", "/settings/keys");
   });
 
   it("출력 실패는 관심 설정의 모델 절로 잇고, 다시 만들기 실패면 앞 다이제스트를 보인다고 알린다", async () => {

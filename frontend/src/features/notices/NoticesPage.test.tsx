@@ -407,7 +407,7 @@ describe("NoticesPage", () => {
     );
     expect(
       within(item).getByRole("link", { name: "LLM 키 화면에서 확인하기" }),
-    ).toHaveAttribute("href", "/keys");
+    ).toHaveAttribute("href", "/settings/keys");
   });
 
   it("선호 조정 알림은 버전과 조정 항목을 보이고 관심 설정으로 잇는다", async () => {
@@ -467,7 +467,7 @@ describe("NoticesPage", () => {
     );
     expect(
       within(item).getByRole("link", { name: "LLM 키 화면에서 확인하기" }),
-    ).toHaveAttribute("href", "/keys");
+    ).toHaveAttribute("href", "/settings/keys");
     expect(
       within(item).getByRole("link", { name: "그 날짜 다이제스트 보기" }),
     ).toHaveAttribute("href", "/digests/2026-11-19");

@@ -10,6 +10,7 @@ import {
 } from "@/features/digests/digestTexts";
 import { clockIn, zoneLabel } from "@/features/digests/todaySchedule";
 import { INTERESTS_PATH } from "@/features/interests/interestTexts";
+import { SETTINGS_KEYS_PATH } from "@/features/settings/settingsTexts";
 
 /**
  * 오늘 다이제스트 안내 — 쓸 모델이 없으면 LLM 키 · 관심 설정으로 안내하고, 다이제스트 날짜가 없거나 오늘보다 앞서고 만드는 중이 아니면 서버가
@@ -27,7 +28,7 @@ export function TodayNote({
     return (
       <p role="note">
         {NO_USABLE_MODEL_TEXT}{" "}
-        <Link to="/keys" className="underline">
+        <Link to={SETTINGS_KEYS_PATH} className="underline">
           LLM 키
         </Link>{" "}
         ·{" "}

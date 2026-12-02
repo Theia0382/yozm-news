@@ -644,7 +644,7 @@ describe("InterestsPage", () => {
     const model = await section("모델");
     expect(
       await model.findByRole("link", { name: "LLM 키 등록하기" }),
-    ).toHaveAttribute("href", "/keys");
+    ).toHaveAttribute("href", "/settings/keys");
     expect(model.queryByLabelText("쓸 모델")).not.toBeInTheDocument();
   });
 

@@ -200,9 +200,14 @@ describe("DigestHomePage", () => {
   it("쓸 모델이 없으면 안내하고 만들기를 누를 수 없다", async () => {
     renderHome(home({ status: status({ usableModel: false }) }));
 
-    expect(
-      await screen.findByText(/쓸 모델이 없어 다이제스트를 만들지 못합니다/),
-    ).toBeInTheDocument();
+    const text = await screen.findByText(
+      /쓸 모델이 없어 다이제스트를 만들지 못합니다/,
+    );
+    const note = within(text.closest('[role="note"]') as HTMLElement);
+    expect(note.getByRole("link", { name: "LLM 키" })).toHaveAttribute(
+      "href",
+      "/settings/keys",
+    );
     expect(screen.getByRole("button", { name: "다시 만들기" })).toBeDisabled();
   });
 

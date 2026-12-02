@@ -1,16 +1,16 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { SettingsPage } from "@/features/account/SettingsPage";
+import { AccountPage } from "@/features/account/AccountPage";
 import { json, type Handler } from "@/test/fakeServer";
 import { bodiesOf, renderRoutes, SIGNED_IN_ME } from "@/test/renderRoutes";
 
 const CODE = "ABCD-EFGH-JKMN-PQRS-TVWX-YZ01-2345-6789";
 
-function renderSettings(handlers: Record<string, Handler>) {
+function renderAccount(handlers: Record<string, Handler>) {
   return renderRoutes(
-    [{ path: "/settings", element: <SettingsPage /> }],
-    "/settings",
+    [{ path: "/settings/account", element: <AccountPage /> }],
+    "/settings/account",
     { "GET /api/me": () => json(SIGNED_IN_ME), ...handlers },
   );
 }
@@ -19,9 +19,9 @@ function section(name: string) {
   return within(screen.getByRole("region", { name }));
 }
 
-describe("SettingsPage", () => {
+describe("AccountPage", () => {
   it("고지 페이지로 가는 링크를 둔다", async () => {
-    renderSettings({});
+    renderAccount({});
 
     expect(
       await screen.findByRole("link", {
@@ -31,7 +31,7 @@ describe("SettingsPage", () => {
   });
 
   it("비밀번호를 바꾸면 다른 기기의 로그인이 끝났다고 알린다", async () => {
-    const { server } = renderSettings({
+    const { server } = renderAccount({
       "PUT /api/account/password": () =>
         json({
           result: "CHANGED",
@@ -67,8 +67,8 @@ describe("SettingsPage", () => {
     ]);
   });
 
-  it("복구 코드를 새로 받으면 코드를 보이고, 저장을 확인하면 설정으로 돌아와 알린다", async () => {
-    const { server } = renderSettings({
+  it("복구 코드를 새로 받으면 코드를 보이고, 저장을 확인하면 계정 탭으로 돌아와 알린다", async () => {
+    const { server } = renderAccount({
       "POST /api/account/recovery-code": () =>
         json({ result: "ISSUED", recoveryCode: CODE, retryAfterSeconds: null }),
     });
@@ -101,7 +101,7 @@ describe("SettingsPage", () => {
 
   it("지금 비밀번호가 틀리거나 시도가 많으면 알린다", async () => {
     let calls = 0;
-    renderSettings({
+    renderAccount({
       "POST /api/account/recovery-code": () =>
         ++calls === 1
           ? json({

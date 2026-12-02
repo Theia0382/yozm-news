@@ -59,6 +59,7 @@ import {
   REPORTS_PATH,
 } from "@/features/reports/reportTexts";
 import { SESSION_QUERY_KEY } from "@/features/session/sessionQueries";
+import { SETTINGS_KEYS_PATH } from "@/features/settings/settingsTexts";
 import { useApiClient } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -871,7 +872,7 @@ function ModelForm({ data, setMessage }: FormProps<InterestModel>) {
     return (
       <p className="text-sm">
         LLM 키를 등록하면 그 공급자의 모델을 고를 수 있습니다.{" "}
-        <Link to="/keys" className="underline">
+        <Link to={SETTINGS_KEYS_PATH} className="underline">
           LLM 키 등록하기
         </Link>
       </p>
