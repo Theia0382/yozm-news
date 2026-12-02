@@ -980,7 +980,7 @@ public record TokenUsage(int inputTokens, int outputTokens) { }
   - 구독 필터(주제)는 보지 않는다. 주제 거름은 큰 슬롯 사건에만 걸고 구독 후보 · digest-R52 에는 걸지 않는다
 - **digest-R123** — 큰 슬롯 사건은 최대 후보 수(사건 수) × `SelectionRules.BIG_SHARE` 를 내림한 수(`bigSeats`)를 넘지 않는다. `BIG_SHARE` 는 0.5(측정 전)다
   - 넘으면 행 순서(놓은 순서)로 하나씩 돌며 담아 행마다 고르게 줄인다
-  - 관심 설정 화면의 안내는 [web-R22](web.md#관심-설정)다
+  - 설정 화면의 안내는 [web-R22](web.md#설정)다
 - **digest-R124** — 큰 판정 목록은 포함 나무마다 한 행이다([storyline-R19](storyline.md#큰-판정)). 한 포함 나무는 슬롯 하나를 쓰고, 행의 닫은 사건 집합에 그 아래 하위의 사건이 함께 든다. 행의 아래 행(`BigStoryline.branches`)은 따로 슬롯을 쓰지 않는다
 - **digest-R125** — 큰 슬롯 사건마다 그 사건이 나온 큰 판정 행의 위치를 함께 나른다. 자르기(digest-R22)가 사건을 빼면 위치도 뺀다. 항목 묶기(digest-R46)가 그 위치로 큰 슬롯 항목을 정한다
 - **digest-R126** — 토큰 어림은 아래 식이다

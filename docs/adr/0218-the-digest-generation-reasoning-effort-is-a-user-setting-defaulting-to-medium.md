@@ -34,3 +34,4 @@
 ## 후속 기록
 
 - 2026-11-24: 결정 "추론 강도는 사용자 설정이다"의 같은 칸을 변화 리포트 생성도 쓴다 — [ADR-0312](0312-the-reasoning-effort-setting-is-shared-by-digests-and-change-reports-and-report-lengths-are-constants.md) · [user Spec "관심 설정"](../specs/user.md#관심-설정) user-R59
+- 2026-12-02: 결정 "화면의 자리는 '모델' 구획이다"의 그 구획이 설정의 다이제스트 탭에 있다 — [ADR-0369](0369-settings-is-split-into-digest-llm-key-and-account-tabs-holding-the-volume-and-model-sections-and-the-key-screen.md) · [web Spec "설정"](../specs/web.md#설정) web-R34

@@ -355,7 +355,7 @@ public interface DigestModelDirectory {
 
 - 계약
   - 화면 경로에서 부르는 범위는 user-R124 가 정한다
-  - 읽기 전용 트랜잭션 하나다. 쓰지 않는다. 판정은 관심 설정 화면의 쓸 모델과 같은 정본이다
+  - 읽기 전용 트랜잭션 하나다. 쓰지 않는다. 판정은 관심 설정의 모델 조회(`GET /api/interests/model`)와 같은 정본이다
 
 관련 규칙: user-R61.
 
@@ -1005,7 +1005,7 @@ sequenceDiagram
 
 **추적 이력** — `StorylineSubscriptionController` → `StorylineSubscriptionHistory` 가 원인이 사용자인 구독 이력 행을 최근부터 한 쪽 읽어 `CurrentStorylines` 로 푼다. 소비자 조회를 거치지 않는다(user-R111 ~ R113 · [ADR-0244](../adr/0244-the-storyline-subscription-history-handler-is-opened-by-user-without-a-key-and-reads-recent-pages-in-the-module.md)).
 
-**쓸 모델** — `ModelResolutions` 가 `llm` 의 `LlmModels` 와 `credential` 의 `LlmKeys` 를 읽고 `ModelChoice` 가 정한다. 관심 설정 화면(`ModelSelection`)과 다이제스트 · 리포트의 쓸 모델(`UsableModels`)이 함께 쓴다(user-R95 · R124 · R126).
+**쓸 모델** — `ModelResolutions` 가 `llm` 의 `LlmModels` 와 `credential` 의 `LlmKeys` 를 읽고 `ModelChoice` 가 정한다. 관심 설정의 모델 조회(`ModelSelection`)와 다이제스트 · 리포트의 쓸 모델(`UsableModels`)이 함께 쓴다(user-R95 · R124 · R126).
 
 **읽은 알림 지우기** — `ForgetReadNoticesJob` 이 하루마다 `NoticeCleanup` 으로 읽은 지 오래된 알림을 지운다(user-R26).
 
@@ -1632,7 +1632,7 @@ public interface SummaryJobQueue {
   - 사용자 범위가 없어 백그라운드 작업 전용이다
 - **user-R124** — 다이제스트의 쓸 모델(`DigestModelDirectory`)은 쓰는 계정(`AccountDirectory.active`)이면 설정 행의 고른 모델과 허용 목록 · 키 상태로 user-R95 의 판정(`ModelChoice`)을 낸다. 설정 행이 없으면 고른 모델은 계정을 만들 때의 값(고른 모델 없음)이다
   - 계정이 없거나 쓰는 계정이 아니면 빈 값이다
-  - 판정의 재료 읽기(`ModelResolutions`)는 관심 설정 화면의 모델 조회와 하나다
+  - 판정의 재료 읽기(`ModelResolutions`)는 관심 설정의 모델 조회와 하나다
   - 읽기 전용 트랜잭션 하나이고 쓰지 않는다
   - 사용자를 인자로 받는 조회다 — 화면 경로에서는 세션 사용자로만 부른다
 
