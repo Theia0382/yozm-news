@@ -490,14 +490,14 @@ describe("NoticesPage", () => {
       "월간 리포트 · 2026. 10. 01. ~ 2026. 10. 31. · 2026. 11. 02. 오전 7:05 GMT+9",
     );
     expect(item).toHaveTextContent(
-      "모델의 출력을 리포트로 쓰지 못했습니다. 리포트 화면에서 다시 만들거나 관심 설정에서 다른 모델을 골라 보세요.",
+      "모델의 출력을 리포트로 쓰지 못했습니다. 리포트 화면에서 다시 만들거나 설정에서 다른 모델을 골라 보세요.",
     );
     expect(
       within(item).getByRole("link", { name: "그 리포트 보기" }),
     ).toHaveAttribute("href", "/reports/905");
     expect(
-      within(item).getByRole("link", { name: "관심 설정에서 모델 고르기" }),
-    ).toHaveAttribute("href", "/interests#interest-model");
+      within(item).getByRole("link", { name: "설정에서 모델 고르기" }),
+    ).toHaveAttribute("href", "/settings#settings-model");
     // 다이제스트의 할 일(오늘 다이제스트에서 다시 만들기)은 리포트 알림에 없다
     expect(item).not.toHaveTextContent("다이제스트");
   });
@@ -567,12 +567,12 @@ describe("NoticesPage", () => {
         name: "오늘 다이제스트에서 다시 만들기",
       }),
     ).toBeNull();
-    // 출력 갈래는 해결 여부와 무관하게 관심 설정의 모델 절로 잇는다
+    // 출력 갈래는 해결 여부와 무관하게 설정의 모델 절로 잇는다
     expect(
       within(items[1]!).getByRole("link", {
-        name: "관심 설정에서 모델 고르기",
+        name: "설정에서 모델 고르기",
       }),
-    ).toHaveAttribute("href", "/interests#interest-model");
+    ).toHaveAttribute("href", "/settings#settings-model");
     // 실패 알림이 둘이어도 다이제스트 홈 응답은 한 번 읽는다
     expect(
       server.requests.filter((r) => r.path === "/api/digests/latest"),

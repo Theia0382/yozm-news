@@ -60,8 +60,9 @@ export const routes: RouteObject[] = [
               {
                 index: true,
                 lazy: async () => ({
-                  Component: (await import("@/features/account/AccountPage"))
-                    .AccountPage,
+                  Component: (
+                    await import("@/features/interests/VolumeModelPage")
+                  ).VolumeModelPage,
                 }),
               },
               {

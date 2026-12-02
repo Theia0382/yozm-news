@@ -26,6 +26,7 @@ import { DigestDayPage } from "@/features/digests/DigestDayPage";
 import { DigestHomePage } from "@/features/digests/DigestHomePage";
 import { HomePage } from "@/features/home/HomePage";
 import { InterestsPage } from "@/features/interests/InterestsPage";
+import { VolumeModelPage } from "@/features/interests/VolumeModelPage";
 import { KeysPage } from "@/features/keys/KeysPage";
 import { ReportPage } from "@/features/reports/ReportPage";
 import { ReportsPage } from "@/features/reports/ReportsPage";
@@ -196,7 +197,7 @@ describe("routes", () => {
   });
 
   it.each([
-    [undefined, AccountPage],
+    [undefined, VolumeModelPage],
     ["keys", KeysPage],
     ["account", AccountPage],
   ])("설정 틀 아래 %s 탭이 그 탭 내용을 내려받는다", async (path, page) => {

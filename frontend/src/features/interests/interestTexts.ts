@@ -1,6 +1,6 @@
 import type { components } from "@/shared/api/schema";
 
-// 관심 설정 화면의 문구 — 판별자마다 하나. 값이 늘면 타입 오류로 드러난다.
+// 관심 설정 데이터의 문구 — 관심 설정 화면과 설정의 다이제스트 탭이 쓴다. 판별자마다 하나. 값이 늘면 타입 오류로 드러난다.
 
 export type ModelReason =
   components["schemas"]["InterestModelResponse"]["reason"];
@@ -19,6 +19,12 @@ export type ReasoningEffort =
 
 /** 관심 설정 화면의 주소 */
 export const INTERESTS_PATH = "/interests";
+
+/** 설정의 다이제스트 탭에서 다이제스트 분량 절의 id — 주소의 해시로 그 절로 내려간다 */
+export const VOLUME_SECTION_ID = "settings-volume";
+
+/** 설정의 다이제스트 탭에서 모델 절의 id — 출력 실패 · 쓸 모델 없음 안내가 이 절로 잇는다 */
+export const MODEL_SECTION_ID = "settings-model";
 
 /** 고른 모델을 쓰지 못한 까닭 — 쓸 모델을 함께 보인다 */
 export const modelReasonTexts: Record<
