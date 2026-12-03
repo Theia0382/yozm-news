@@ -34,14 +34,13 @@ import {
   AlertDialogTitle,
 } from "@/shared/ui/alert-dialog";
 import { Button } from "@/shared/ui/button";
-import { NARROW_WIDTH, PAGE_FRAME } from "@/shared/ui/widths";
 
 /** 한 공급자 칸의 안내 — 성공은 알림(status), 실패는 경고(alert)로 읽힌다 */
 type Message = { tone: "status" | "alert"; text: string };
 
 /**
- * LLM 키 화면 — 공급자마다 키를 등록 · 다시 검증 · 삭제한다. 키는 서버가 암호화해 두고 화면에는 끝 4자리만 보인다. 발급 안내와
- * LLM 공급자에게 보내는 항목을 키 유무와 무관하게 늘 보인다(docs/specs/credential.md §3).
+ * 설정의 LLM 키 탭 — 공급자마다 키를 등록 · 다시 검증 · 삭제한다. 키는 서버가 암호화해 두고 화면에는 끝 4자리만 보인다. 발급 안내와
+ * LLM 공급자에게 보내는 항목을 키 유무와 무관하게 늘 보인다(docs/specs/credential.md §3). 틀과 제목은 설정 틀이 그린다.
  */
 export function KeysPage() {
   const keys = useLlmKeys();
@@ -56,8 +55,7 @@ export function KeysPage() {
   }, [unauthenticated, queryClient]);
 
   return (
-    <section className={`${PAGE_FRAME} ${NARROW_WIDTH} space-y-8`}>
-      <h1 className="text-2xl font-bold">LLM 키</h1>
+    <div className="space-y-8">
       <p className="text-sm text-muted-foreground">
         요즘뉴스는 내가 등록한 LLM API 키로 다이제스트와 변화 리포트를 만듭니다.
         키를 등록해야 서비스를 쓸 수 있습니다.
@@ -85,7 +83,7 @@ export function KeysPage() {
           저장하는 것과 보내는 것 모두 보기
         </Link>
       </p>
-    </section>
+    </div>
   );
 }
 

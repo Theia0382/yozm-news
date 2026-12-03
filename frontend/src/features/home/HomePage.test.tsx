@@ -378,12 +378,12 @@ describe("HomePage", () => {
     expect(digest.queryByText("오늘 다이제스트가 아직 없습니다.")).toBeNull();
   });
 
-  it("쓸 모델이 없으면 LLM 키 · 관심 설정으로 안내한다", async () => {
+  it("쓸 모델이 없으면 LLM 키 · 설정으로 안내한다", async () => {
     renderHome({ digest: home({ status: status({ usableModel: false }) }) });
 
     expect(
       await within(await card("오늘 다이제스트")).findByText(
-        /^쓸 모델이 없어 다이제스트를 만들지 못합니다\. LLM 키와 관심 설정의 모델을 확인하세요\./,
+        /^쓸 모델이 없어 다이제스트를 만들지 못합니다\. LLM 키와 설정의 모델을 확인하세요\./,
       ),
     ).toBeInTheDocument();
   });

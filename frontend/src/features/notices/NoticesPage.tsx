@@ -28,6 +28,7 @@ import {
   reportTitle,
 } from "@/features/reports/reportTexts";
 import { SESSION_QUERY_KEY } from "@/features/session/sessionQueries";
+import { SETTINGS_KEYS_PATH } from "@/features/settings/settingsTexts";
 import { SUBSCRIPTIONS_PATH } from "@/features/storylines/storylineTexts";
 import type { components } from "@/shared/api/schema";
 import { formatDate, formatDateTime } from "@/shared/lib/dateTime";
@@ -342,7 +343,7 @@ function KeyInvalidatedBody({
       <p className="text-muted-foreground">
         새 키를 등록할 때까지 이 키로는 다이제스트를 만들지 못합니다.
       </p>
-      <Link to="/keys" className="underline">
+      <Link to={SETTINGS_KEYS_PATH} className="underline">
         LLM 키 화면에서 확인하기
       </Link>
     </div>

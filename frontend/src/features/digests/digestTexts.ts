@@ -7,6 +7,11 @@ import type {
   DigestFailureCause,
   SelectionReason,
 } from "@/features/digests/digestQueries";
+import { MODEL_SECTION_ID } from "@/features/interests/interestTexts";
+import {
+  SETTINGS_KEYS_PATH,
+  SETTINGS_PATH,
+} from "@/features/settings/settingsTexts";
 import { formatDate, formatDateTime } from "@/shared/lib/dateTime";
 
 /** 다이제스트 홈 — 오늘 다이제스트 */
@@ -99,7 +104,7 @@ export const digestFailureCauseTexts: Record<DigestFailureCause, string> = {
   TEMPORARY:
     "공급자가 잠시 답하지 못했거나 생성이 끝나지 않았습니다. 잠시 뒤 오늘 다이제스트에서 다시 만들어 보세요.",
   OUTPUT:
-    "모델의 출력을 다이제스트로 쓰지 못했습니다. 오늘 다이제스트에서 다시 만들거나 관심 설정에서 다른 모델을 골라 보세요.",
+    "모델의 출력을 다이제스트로 쓰지 못했습니다. 오늘 다이제스트에서 다시 만들거나 설정에서 다른 모델을 골라 보세요.",
 };
 
 /** 다시 만들기가 할 일인 갈래 — 다시 만들기 버튼은 다이제스트 홈에만 있다 */
@@ -140,18 +145,18 @@ export const FAILED_HEADING = "다이제스트를 만들지 못했습니다";
 /** 키 화면으로 가는 링크 */
 export const KEYS_LINK = "LLM 키 화면에서 확인하기";
 
-/** 관심 설정의 모델 절로 가는 링크 */
-export const MODEL_LINK = "관심 설정에서 모델 고르기";
+/** 설정의 모델 절로 가는 링크 */
+export const MODEL_LINK = "설정에서 모델 고르기";
 
 /** 생성 실패(다이제스트 · 변화 리포트)의 갈래마다 가 볼 화면 — 다이제스트 실패 상자와 알림 화면의 두 실패 본문이 함께 쓴다(ADR-0240) */
 export const failureCauseLinks: Record<
   DigestFailureCause,
   { to: string; label: string } | null
 > = {
-  KEY: { to: "/keys", label: KEYS_LINK },
+  KEY: { to: SETTINGS_KEYS_PATH, label: KEYS_LINK },
   PROVIDER_ACCOUNT: null,
   TEMPORARY: null,
-  OUTPUT: { to: "/interests#interest-model", label: MODEL_LINK },
+  OUTPUT: { to: `${SETTINGS_PATH}#${MODEL_SECTION_ID}`, label: MODEL_LINK },
 };
 
 /** 보이는 다이제스트가 없고 만드는 중 */
@@ -230,7 +235,7 @@ export const NOT_YET_TODAY = "오늘 다이제스트가 아직 없습니다.";
 
 /** 쓸 모델이 없다 */
 export const NO_USABLE_MODEL_TEXT =
-  "쓸 모델이 없어 다이제스트를 만들지 못합니다. LLM 키와 관심 설정의 모델을 확인하세요.";
+  "쓸 모델이 없어 다이제스트를 만들지 못합니다. LLM 키와 설정의 모델을 확인하세요.";
 
 /** 수동 생성 버튼 */
 export const REQUEST_REGENERATE = "다시 만들기";

@@ -14,19 +14,18 @@ import { useMe } from "@/features/session/sessionQueries";
 import { waitText } from "@/features/session/waitText";
 import { useApiClient } from "@/shared/api/client";
 import { Button } from "@/shared/ui/button";
-import { NARROW_WIDTH, PAGE_FRAME } from "@/shared/ui/widths";
 
 /**
- * 설정 — 비밀번호 변경과 복구 코드 새로 받기. 둘 다 지금 비밀번호를 확인한다(docs/specs/account.md §4).
+ * 설정의 계정 탭 — 비밀번호 변경과 복구 코드 새로 받기. 둘 다 지금 비밀번호를 확인한다(docs/specs/account.md §4). 틀과 제목은 설정
+ * 틀이 그린다.
  */
-export function SettingsPage() {
+export function AccountPage() {
   const [changed, setChanged] = useState(false);
   const [code, setCode] = useState<string | null>(null);
   const [reissued, setReissued] = useState(false);
 
   return (
-    <section className={`${PAGE_FRAME} ${NARROW_WIDTH} space-y-8`}>
-      <h1 className="text-2xl font-bold">설정</h1>
+    <div className="space-y-8">
       {code !== null ? (
         <RecoveryCodeNotice
           code={code}
@@ -89,7 +88,7 @@ export function SettingsPage() {
           저장하는 것과 LLM 공급자에게 보내는 것
         </Link>
       </p>
-    </section>
+    </div>
   );
 }
 

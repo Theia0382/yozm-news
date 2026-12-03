@@ -42,12 +42,12 @@ function renderKeys(handlers: Record<string, Handler>) {
       {
         element: <RequireSignIn />,
         children: [
-          { path: "/keys", element: <KeysPage /> },
+          { path: "/settings/keys", element: <KeysPage /> },
           { path: "/interests", element: <p>관심 설정 화면</p> },
         ],
       },
     ],
-    "/keys",
+    "/settings/keys",
     {
       "GET /api/me": () => json(SIGNED_IN_ME),
       "GET /api/notices/unread-count": () => json({ count: 0 }),
@@ -61,6 +61,13 @@ async function section(name: string) {
 }
 
 describe("KeysPage", () => {
+  it("탭 내용이라 제목(h1)을 두지 않는다 — 제목은 설정 틀이 그린다", async () => {
+    renderKeys({ "GET /api/llm-keys": () => json(NO_KEYS) });
+
+    await section("OpenAI");
+    expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
+  });
+
   it("공급자마다 칸을 두고, 키가 없어도 발급 안내와 보내는 항목을 보인다", async () => {
     renderKeys({ "GET /api/llm-keys": () => json(NO_KEYS) });
 
@@ -196,8 +203,8 @@ describe("KeysPage", () => {
         server.requests.filter((r) => r.path === "/api/me").length,
       ).toBeGreaterThan(meBefore),
     );
-    // 등록 전 로그인 상태가 키를 요구하지 않았으면(첫 키가 아니면) 키 화면에 남는다
-    expect(router.state.location.pathname).toBe("/keys");
+    // 등록 전 로그인 상태가 키를 요구하지 않았으면(첫 키가 아니면) LLM 키 탭에 남는다
+    expect(router.state.location.pathname).toBe("/settings/keys");
   });
 
   it("처음 키를 등록하면 관심 설정 화면으로 간다", async () => {

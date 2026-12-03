@@ -596,10 +596,10 @@ describe("DigestDayPage", () => {
     );
     expect(
       within(alert).getByRole("link", { name: "LLM 키 화면에서 확인하기" }),
-    ).toHaveAttribute("href", "/keys");
+    ).toHaveAttribute("href", "/settings/keys");
   });
 
-  it("출력 실패는 관심 설정의 모델 절로 잇고, 다시 만들기 실패면 앞 다이제스트를 보인다고 알린다", async () => {
+  it("출력 실패는 설정의 모델 절로 잇고, 다시 만들기 실패면 앞 다이제스트를 보인다고 알린다", async () => {
     renderDay(
       day({
         latest: attempt({
@@ -619,12 +619,12 @@ describe("DigestDayPage", () => {
     expect(alert).toHaveTextContent("모델이 다이제스트 작성을 거절했습니다.");
     // 날짜 화면에는 다시 만들기 버튼이 없다 — 할 일은 다이제스트 홈(오늘 다이제스트)을 가리킨다
     expect(alert).toHaveTextContent(
-      "오늘 다이제스트에서 다시 만들거나 관심 설정에서 다른 모델을 골라 보세요.",
+      "오늘 다이제스트에서 다시 만들거나 설정에서 다른 모델을 골라 보세요.",
     );
     expect(within(alert).getAllByRole("link")).toHaveLength(1);
     expect(
-      within(alert).getByRole("link", { name: "관심 설정에서 모델 고르기" }),
-    ).toHaveAttribute("href", "/interests#interest-model");
+      within(alert).getByRole("link", { name: "설정에서 모델 고르기" }),
+    ).toHaveAttribute("href", "/settings#settings-model");
     expect(screen.getByRole("link", { name: "기사 1" })).toBeInTheDocument();
   });
 

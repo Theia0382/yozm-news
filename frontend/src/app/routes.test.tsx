@@ -4,6 +4,7 @@ import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { describe, expect, it } from "vitest";
 import { routes } from "@/app/routes";
+import { AccountPage } from "@/features/account/AccountPage";
 import { ArticleDetailPage } from "@/features/admin/ArticleDetailPage";
 import { BigStorylinesPage } from "@/features/admin/BigStorylinesPage";
 import { CollectionPage } from "@/features/admin/CollectionPage";
@@ -25,6 +26,8 @@ import { DigestDayPage } from "@/features/digests/DigestDayPage";
 import { DigestHomePage } from "@/features/digests/DigestHomePage";
 import { HomePage } from "@/features/home/HomePage";
 import { InterestsPage } from "@/features/interests/InterestsPage";
+import { VolumeModelPage } from "@/features/interests/VolumeModelPage";
+import { KeysPage } from "@/features/keys/KeysPage";
 import { ReportPage } from "@/features/reports/ReportPage";
 import { ReportsPage } from "@/features/reports/ReportsPage";
 import { StorylinePage as ReaderStorylinePage } from "@/features/storylines/StorylinePage";
@@ -32,6 +35,7 @@ import { StorylinesPage as ReaderStorylinesPage } from "@/features/storylines/St
 import { SubscriptionsPage } from "@/features/storylines/SubscriptionsPage";
 import { UserStorylinePage } from "@/features/storylines/UserStorylinePage";
 import { NoticesPage } from "@/features/notices/NoticesPage";
+import { SettingsLayout } from "@/features/settings/SettingsLayout";
 import { ApiClientContext, createApiClient } from "@/shared/api/client";
 import type { components } from "@/shared/api/schema";
 import {
@@ -174,6 +178,42 @@ describe("routes", () => {
     expect(typeof lazy).toBe("function");
     const loaded = await (lazy as () => Promise<{ Component?: unknown }>)();
     expect(loaded.Component).toBe(InterestsPage);
+  });
+
+  it("로그인 틀 아래 설정 경로가 설정 틀을 내려받고, 최상위 keys 경로는 없다", async () => {
+    const signedIn = routes[0]?.children?.find(
+      (route) => route.path === undefined,
+    );
+    const lazy = signedIn?.children?.find(
+      (route) => route.path === "settings",
+    )?.lazy;
+
+    expect(typeof lazy).toBe("function");
+    const loaded = await (lazy as () => Promise<{ Component?: unknown }>)();
+    expect(loaded.Component).toBe(SettingsLayout);
+    expect(
+      signedIn?.children?.find((route) => route.path === "keys"),
+    ).toBeUndefined();
+  });
+
+  it.each([
+    [undefined, VolumeModelPage],
+    ["keys", KeysPage],
+    ["account", AccountPage],
+  ])("설정 틀 아래 %s 탭이 그 탭 내용을 내려받는다", async (path, page) => {
+    const signedIn = routes[0]?.children?.find(
+      (route) => route.path === undefined,
+    );
+    const settings = signedIn?.children?.find(
+      (route) => route.path === "settings",
+    );
+    const lazy = settings?.children?.find((route) =>
+      path === undefined ? route.index === true : route.path === path,
+    )?.lazy;
+
+    expect(typeof lazy).toBe("function");
+    const loaded = await (lazy as () => Promise<{ Component?: unknown }>)();
+    expect(loaded.Component).toBe(page);
   });
 
   it.each([

@@ -1,6 +1,6 @@
 # ADR-0179: 관심 설정 처리기는 키 없이 연다
 
-- 상태: 승인
+- 상태: 승인. 부분 대체 — 계정 설정과 섞지 않는 것([ADR-0369](0369-settings-is-split-into-digest-llm-key-and-account-tabs-holding-the-volume-and-model-sections-and-the-key-screen.md))
 - 날짜: 2026-11-15
 - 근거: [이슈 #151](https://github.com/Theia0382/yozm-news/issues/151)
 - 관련: [ADR-0160](0160-users-without-a-key-may-use-key-account-and-notice-handlers.md)(부분 대체 — 결정 두 항목의 열거를 넓힌다. 결과 절의 기준 "그 처리기가 내용을 내는지"를 적용한 것이다), [ADR-0003](0003-byok-personalized-digest.md)(보충 — "키 등록 페이지만"의 범위), [ADR-0158](0158-requests-of-session-users-without-a-key-are-closed-by-default-and-handlers-open-without-a-key-carry-a-platform-annotation.md)(키 관문)
@@ -13,6 +13,7 @@
 ## 결정
 
 - **관심 설정 처리기를 키 없이 연다.**
+> 부분 대체(둘째 문장) — [ADR-0369](0369-settings-is-split-into-digest-llm-key-and-account-tabs-holding-the-volume-and-model-sections-and-the-key-screen.md). 지금 상태: [web Spec "설정"](../specs/web.md#설정) web-R34
 - **화면은 관심 설정(`/interests`)에도 가게 둔다.** 계정 설정(`/settings`)과 섞지 않는다. 키가 없으면 공급자 · 모델 절은 키 등록을 안내한다.
 
 ## 결과

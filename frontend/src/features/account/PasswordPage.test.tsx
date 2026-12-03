@@ -23,8 +23,8 @@ function renderGuarded(
           { path: "/", element: <p>첫 화면</p> },
           { path: "/notices", element: <p>알림 화면</p> },
           { path: "/password", element: <PasswordPage /> },
-          { path: "/settings", element: <p>설정 화면</p> },
-          { path: "/keys", element: <p>키 화면</p> },
+          { path: "/settings/account", element: <p>계정 탭</p> },
+          { path: "/settings/keys", element: <p>LLM 키 탭</p> },
         ],
       },
       { path: "/admin", element: <p>운영자 화면</p> },
@@ -129,13 +129,13 @@ describe("PasswordPage", () => {
     await user.click(screen.getByRole("button", { name: "계속" }));
 
     expect(await screen.findByText("운영자 화면")).toBeInTheDocument();
-    // 다시 읽은 로그인 상태로 변경 화면이 한 번 더 그려져도 키 화면으로 튕기지 않는다
+    // 다시 읽은 로그인 상태로 변경 화면이 한 번 더 그려져도 LLM 키 탭으로 튕기지 않는다
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(router.state.location.pathname).toBe("/admin");
-    expect(screen.queryByText("키 화면")).not.toBeInTheDocument();
+    expect(screen.queryByText("LLM 키 탭")).not.toBeInTheDocument();
   });
 
-  it("LLM 키가 없고 돌아갈 곳이 없으면 저장을 확인한 뒤 첫 화면을 거쳐 키 화면으로 간다", async () => {
+  it("LLM 키가 없고 돌아갈 곳이 없으면 저장을 확인한 뒤 첫 화면을 거쳐 설정의 LLM 키 탭으로 간다", async () => {
     const { router } = renderGuarded(
       "/password",
       true,
@@ -153,8 +153,8 @@ describe("PasswordPage", () => {
     await user.click(await screen.findByLabelText("복구 코드를 저장했습니다"));
     await user.click(screen.getByRole("button", { name: "계속" }));
 
-    expect(await screen.findByText("키 화면")).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe("/keys");
+    expect(await screen.findByText("LLM 키 탭")).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/settings/keys");
   });
 
   it("돌아갈 곳이 다른 오리진이면 첫 화면으로 간다", async () => {
@@ -195,10 +195,10 @@ describe("PasswordPage", () => {
     );
   });
 
-  it("변경이 남지 않은 계정은 설정으로 보낸다", async () => {
+  it("변경이 남지 않은 계정은 설정의 계정 탭으로 보낸다", async () => {
     const { router } = renderGuarded("/password", false);
 
-    expect(await screen.findByText("설정 화면")).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe("/settings");
+    expect(await screen.findByText("계정 탭")).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/settings/account");
   });
 });

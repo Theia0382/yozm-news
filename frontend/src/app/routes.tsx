@@ -50,11 +50,36 @@ export const routes: RouteObject[] = [
             }),
           },
           {
+            // 설정 — 다이제스트 · LLM 키 · 계정 탭. 세 탭 모두 키가 없어도 간다. 키가 없는 사용자는 다른 주소로 와도 LLM 키 탭으로 간다
             path: "settings",
             lazy: async () => ({
-              Component: (await import("@/features/account/SettingsPage"))
-                .SettingsPage,
+              Component: (await import("@/features/settings/SettingsLayout"))
+                .SettingsLayout,
             }),
+            children: [
+              {
+                index: true,
+                lazy: async () => ({
+                  Component: (
+                    await import("@/features/interests/VolumeModelPage")
+                  ).VolumeModelPage,
+                }),
+              },
+              {
+                path: "keys",
+                lazy: async () => ({
+                  Component: (await import("@/features/keys/KeysPage"))
+                    .KeysPage,
+                }),
+              },
+              {
+                path: "account",
+                lazy: async () => ({
+                  Component: (await import("@/features/account/AccountPage"))
+                    .AccountPage,
+                }),
+              },
+            ],
           },
           {
             // 관심 설정 — 키가 없어도 간다. 처음 키를 등록하면 키 화면이 여기로 보낸다
@@ -119,13 +144,6 @@ export const routes: RouteObject[] = [
             lazy: async () => ({
               Component: (await import("@/features/storylines/StorylinePage"))
                 .StorylinePage,
-            }),
-          },
-          {
-            // LLM 키 화면 — 키가 없는 사용자는 설정 · 알림 · 관심 설정 밖의 어느 주소로 와도 여기로 간다
-            path: "keys",
-            lazy: async () => ({
-              Component: (await import("@/features/keys/KeysPage")).KeysPage,
             }),
           },
           {

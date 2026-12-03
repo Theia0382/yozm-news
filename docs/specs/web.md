@@ -11,7 +11,7 @@
   - 다이제스트와 사건 흐름
   - 관심사 히스토리와 변화 리포트
   - 알림
-  - 관심 설정 · LLM 키 · 계정 설정
+  - 관심 설정 · 설정(다이제스트 · LLM 키 · 계정)
 - **운영자 화면** — `ADMIN` 계정이 쓰는 화면이다(`/admin`)
   - 소스 · 피드와 수집 현황
   - 평가와 태그 체계
@@ -34,6 +34,7 @@
 
 | 화면 이름 | 쓰는 화면 | 개발 용어 |
 |---|---|---|
+| 설정 · 탭 | 머리줄 "설정"이 여는 화면이고 탭 셋을 둔다 — 다이제스트(`/settings`) · LLM 키(`/settings/keys`) · 계정(`/settings/account`). "LLM 키 화면"은 LLM 키 탭이다 | 다이제스트 탭은 관심 설정 처리기의 다이제스트 분량 · 모델([user-R56](user.md#관심-설정) · R51 · R59), LLM 키 탭은 키 처리기([credential Spec](credential.md#3-공개-인터페이스)), 계정 탭은 계정 처리기를 쓴다 |
 | 홈 · 다이제스트 홈 | 홈은 로그인 뒤 첫 화면 `/` 이고 머리줄 링크는 "홈"이다. 다이제스트 홈은 `/today` 이고 화면 제목 · 머리줄 링크는 "오늘 다이제스트"다 | 다이제스트 홈은 `reader` 의 다이제스트 홈(`GET /api/digests/latest`, [reader-R47](reader.md#다이제스트))을 그린다. 홈에 맞는 서버 개념은 없다 |
 | 사건 흐름 · 흐름 | 탭 · 메뉴 · 화면 제목은 "사건 흐름", 본문은 "흐름". 독자 화면과 운영자 화면이 함께 쓴다 | 스토리라인(`storyline`). 독자 화면의 사건 흐름 탭은 정리된 사용자 스토리라인을 보인다 |
 | 개인 흐름 화면 | `/user-storylines/:id` | 정리된 사용자 스토리라인 하나 |
@@ -61,7 +62,9 @@
 | `/digests` | 다이제스트 날짜 목록 | `digests` |
 | `/digests/:date` | 날짜의 다이제스트 | `digests` |
 | `/notices` | 알림 | `notices` |
-| `/settings` | 계정 설정 | `account` |
+| `/settings` | 설정 — 다이제스트 탭(틀은 `settings`) | `interests` |
+| `/settings/keys` | 설정 — LLM 키 탭 | `keys` |
+| `/settings/account` | 설정 — 계정 탭 | `account` |
 | `/interests` | 관심 설정 | `interests` |
 | `/storylines` | 사건 흐름 탭 | `storylines` |
 | `/storylines/subscriptions` | 흐름 추적 목록 | `storylines` |
@@ -70,7 +73,6 @@
 | `/interest-history` | 관심사 히스토리 | `interestHistory` |
 | `/reports` | 변화 리포트 목록 | `reports` |
 | `/reports/:id` | 변화 리포트 한 편 | `reports` |
-| `/keys` | LLM 키 | `keys` |
 | `/password` | 비밀번호 변경 | `account` |
 | `/login` | 로그인 | `session` |
 | `/sign-up` | 공개 가입 | `account` |
@@ -114,6 +116,7 @@
 | `reports` | `/api/reports*` |
 | `notices` | `/api/notices*` |
 | `interests` | `/api/interests/*` |
+| `settings` | 없음 — 설정 틀과 탭 줄이고, 탭 내용은 각 기능 폴더의 화면이다 |
 | `keys` | `/api/llm-keys*` |
 | `admin` | `/api/admin/**` · `/api/human-check` |
 | `privacy` | 없음 |
@@ -125,7 +128,7 @@
 | 자리 | 책임 |
 |---|---|
 | `app` | 화면 경로(`routes.tsx`), 바깥 틀(`RootLayout`), 조회 캐시(`queryClient`) |
-| `features/{기능}` | 화면 하나 또는 몇 개와 그 조회 · 요청 · 문구. 폴더는 `account` · `admin` · `digests` · `home` · `humanCheck` · `interestHistory` · `interests` · `keys` · `notices` · `privacy` · `reports` · `session` · `storylines` 열세 개다 |
+| `features/{기능}` | 화면 하나 또는 몇 개와 그 조회 · 요청 · 문구. 폴더는 `account` · `admin` · `digests` · `home` · `humanCheck` · `interestHistory` · `interests` · `keys` · `notices` · `privacy` · `reports` · `session` · `settings` · `storylines` 열네 개다 |
 | `shared/api` | 화면용 API 클라이언트(openapi-fetch)와 명세에서 만든 타입 |
 | `shared/lib` | 여러 기능이 쓰는 보조 함수 |
 | `shared/ui` | 공용 부품(shadcn/ui) |
@@ -148,15 +151,15 @@
   - 사용자 화면의 머리줄은 `ADMIN` 이면 운영자 화면 링크를 둔다
 - **web-R2** — 화면은 운영자 토큰([account-R2](account.md#운영자-접근-통제))을 받지도 보내지도 않는다
 - **web-R3** — 로그인 상태에 따른 이동과 캐시:
-  - 강제 변경을 먼저 본다. 그 다음 `llmKeyRequired` 면 아래 화면 밖의 주소를 키 화면(`/keys`)으로 보낸다. 비밀번호 변경 화면은 키 없이 여는 계정 처리기를 쓰므로 첫 로그인의 변경 뒤 돌아갈 곳으로 간다
-    - 키 · 설정 · 비밀번호 변경 화면
+  - 강제 변경을 먼저 본다. 그 다음 `llmKeyRequired` 면 아래 화면 밖의 주소를 설정의 LLM 키 탭(`/settings/keys`)으로 보낸다. 비밀번호 변경 화면은 키 없이 여는 계정 처리기를 쓰므로 첫 로그인의 변경 뒤 돌아갈 곳으로 간다
+    - 설정(세 탭) · 비밀번호 변경 화면
     - 알림 · 관심 설정(`/interests`) 화면
   - 로그인 상태 조회가 앞서 읽은 것과 다른 사용자(익명 포함)를 돌려주면 로그인 상태 조회 밖의 조회 캐시를 모두 비운다. 지금 화면의 조회는 새 사용자로 다시 받는다. 같은 창에서 바뀐 사용자와 같은 브라우저의 다른 탭에서 바뀐 사용자(탭이 다시 보일 때 다시 읽는다)의 화면에도 앞 사용자의 데이터가 그려지지 않는다
   - 로그인 · 가입 · 복구 재설정 · 강제 변경 뒤에는 로그인 상태를 다시 읽은 뒤 화면을 옮긴다. 로그아웃하면 캐시를 모두 버린다
-  - 관심 설정 · LLM 키 · 알림 화면은 조회가 401 이면 로그인 상태를 다시 읽는다. 로그인 이동은 다시 읽은 로그인 상태로 정한다
+  - 관심 설정 · 설정(다이제스트 · LLM 키 탭) · 알림 화면은 조회가 401 이면 로그인 상태를 다시 읽는다. 로그인 이동은 다시 읽은 로그인 상태로 정한다
 - **web-R4** — 강제 변경 중인 사용자는 어느 화면에서든 비밀번호 변경 화면(`/password`)으로 보내고, 머리줄에 이름 · 로그아웃만 둔다([account-R22](account.md#비밀번호-변경과-복구-코드)).
   - 바꾸고 복구 코드 저장을 확인하면 돌아갈 곳(`next`)으로 간다. `next` 는 같은 오리진의 경로만 받고 운영자 틀이 단다(web-R1). 없으면 첫 화면으로 간다
-  - 설정(`/settings`)이 비밀번호 변경과 복구 코드 재발급을 낸다
+  - 설정의 계정 탭(`/settings/account`)이 비밀번호 변경과 복구 코드 재발급을 낸다
 - **web-R5** — 복구 코드([account-R23](account.md#비밀번호-변경과-복구-코드))는 한 번 보이고, 복사 단추와 다시 볼 수 없다는 안내를 둔다. 저장했다고 확인해야 다음으로 간다. 복구 재설정 화면은 `/recover` 이고 로그인 화면이 링크한다
 - **web-R6** — 초대 링크는 운영자 화면이 자기 주소로 만든 `/invite#토큰` 이다. 토큰은 조각에 있어 서버로 가지 않고, 초대 가입 화면이 상태 확인 · 가입 요청 본문에 싣는다([account-R24](account.md#초대))
 - **web-R7** — 가입 화면([account-R26](account.md#가입)):
@@ -281,11 +284,11 @@
 - **web-R18** — 안 읽은 수([user-R27](user.md#화면-내-알림))는 로그인한 화면에 들어올 때 · 경로를 옮길 때 · 창으로 돌아올 때 · 다시 연결될 때 다시 읽고, 주기 조회는 하지 않는다. 알림 페이지에서 읽음을 보내면 안 읽은 수를 다시 읽는다
 - **web-R19** — 다이제스트 실패 알림([user-R62](user.md#화면-내-알림)):
   - 실패 원인마다 할 일 문구(다이제스트 화면과 같은 문구)를 보이고 그 날짜의 다이제스트 화면으로 잇는다
-  - 실패 원인마다 가 볼 화면으로도 잇는다. `KEY` 면 LLM 키 화면, `OUTPUT` 이면 관심 설정의 모델 절이다
+  - 실패 원인마다 가 볼 화면으로도 잇는다. `KEY` 면 설정의 LLM 키 탭, `OUTPUT` 이면 설정의 모델 절이다
   - 다시 만들기가 할 일인 실패 원인(`TEMPORARY` · `OUTPUT`)의 알림이 해결되지 않은 마지막 실패면 다시 만들기 버튼이 있는 다이제스트 홈으로도 잇는다. 해결되지 않은 마지막 실패는 `digest` 의 수동 생성 상태([digest-R40](digest.md#다이제스트-조회))가 정한다. 화면은 실패 알림 본문이 다이제스트 홈 응답을 읽어 날짜와 실패 시각이 같은 알림에만 그 링크를 단다. 실패 알림이 없으면 다이제스트 홈 응답을 읽지 않고, 읽지 못하면 그 링크만 달지 않는다
 - **web-R20** — 리포트 실패 알림([user-R75](user.md#화면-내-알림))은 종류 · 기간 날짜 · 실패 원인마다 할 일 문구 · 실패 시각을 보이고 그 리포트 화면으로 잇는다.
   - 할 일 문구는 리포트용 표이고 다이제스트의 문구와 따로 둔다. 할 일이 다시 만들기인 실패 원인은 리포트 화면의 다시 만들기(web-R17)를 말한다
-  - 실패 원인마다 가 볼 화면으로도 잇는다. `KEY` 면 LLM 키 화면, `OUTPUT` 이면 관심 설정의 모델 절이다
+  - 실패 원인마다 가 볼 화면으로도 잇는다. `KEY` 면 설정의 LLM 키 탭, `OUTPUT` 이면 설정의 모델 절이다
 
 ### 관심 설정
 
@@ -294,6 +297,16 @@
   - 리포트를 만들지 않는 경우(생성 조건)는 `reader` 의 조건 처리기([reader-R17](reader.md#변화-리포트))가 낸 수로 안내한다. 일정 · 변화 리포트 절의 안내는 "그 주에 다이제스트를 받은 날이 {수}일보다 적으면 주간 리포트를, 그 기간 안의 주간 리포트가 {수}편보다 적으면 월간 리포트를 만들지 않습니다"다
   - 생성 조건을 읽지 못하면 수 없이 안내한다
   - 화면의 시각 표기는 브라우저 시간대다. 사용자 시간대는 일정의 기준이고(user-R50), 수동 생성 상태의 시각만 사용자 시간대로 적는다(web-R10)
+
+### 설정
+
+판단의 이유는 [ADR-0369](../adr/0369-settings-is-split-into-digest-llm-key-and-account-tabs-holding-the-volume-and-model-sections-and-the-key-screen.md)에 있다.
+
+- **web-R34** — 설정은 탭 셋이고 머리줄 "설정"은 다이제스트 탭을 연다. 탭 줄은 지금 탭 하나를 표시한다.
+  - 다이제스트(`/settings`): 다이제스트 분량 · 모델(쓸 모델 · 추론 강도) 절. 저장은 관심 설정 처리기([user-R56](user.md#관심-설정) · R51 · R59)이고, 주소의 해시(`#settings-model` 등)로 절에 내려간다
+  - LLM 키(`/settings/keys`): 공급자마다 키 · 발급 안내 · 외부 전송 고지
+  - 계정(`/settings/account`): 비밀번호 변경 · 복구 코드 새로 받기(web-R4 · R5)
+  - 탭마다 고지 페이지(`/privacy`) 링크를 둔다
 - **web-R22** — 다이제스트 분량의 안내 문구는 큰 슬롯 사건의 상한(`SelectionRules.BIG_SHARE`, [digest-R19](digest.md#후보-선별))을 말로 적는다
 - **web-R31** — 요약 길이의 도움말은 기사 요약문이 고른 요약 길이에 못 미치는 소식은 주요 뉴스 대신 헤드라인이라 길게 할수록 주요 뉴스가 줄 수 있다는 것([digest-R145](digest.md#항목-묶기와-가르기) · R243)을 말로 적는다. 문구의 정본은 `frontend/src/features/interests/interestTexts.ts` 다
 
@@ -362,3 +375,4 @@
 | [0359](../adr/0359-reader-screens-name-a-shared-storyline-by-the-top-text-of-the-users-summary-or-its-id-not-by-a-representative-article.md) | 독자 화면은 공용 스토리라인을 대표 기사로 부르지 않고, 볼 수 있으면 그 꼭대기의 정리 제목으로, 아직 정리되지 않은 것은 ID 로 부른다 |
 | [0360](../adr/0360-the-public-timeline-shows-only-tops-and-links-past-tops-the-user-cannot-view-to-the-nearest-viewable-ones.md) | 공용 타임라인은 꼭대기만 보이고, 앞 · 이어진 흐름은 볼 수 없는 꼭대기를 건너 처음 닿는 볼 수 있는 꼭대기를 잇는다 |
 | [0365](../adr/0365-the-public-timeline-carries-no-flow-tracking-button.md) | 공용 타임라인에는 흐름 추적 버튼을 두지 않는다 |
+| [0369](../adr/0369-settings-is-split-into-digest-llm-key-and-account-tabs-holding-the-volume-and-model-sections-and-the-key-screen.md) | 설정은 다이제스트 · LLM 키 · 계정 탭이고, 다이제스트 분량 · 모델 절과 LLM 키 화면을 그 탭에 둔다 |

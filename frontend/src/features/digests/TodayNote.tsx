@@ -9,10 +9,14 @@ import {
   scheduledTodayText,
 } from "@/features/digests/digestTexts";
 import { clockIn, zoneLabel } from "@/features/digests/todaySchedule";
-import { INTERESTS_PATH } from "@/features/interests/interestTexts";
+import { MODEL_SECTION_ID } from "@/features/interests/interestTexts";
+import {
+  SETTINGS_KEYS_PATH,
+  SETTINGS_PATH,
+} from "@/features/settings/settingsTexts";
 
 /**
- * 오늘 다이제스트 안내 — 쓸 모델이 없으면 LLM 키 · 관심 설정으로 안내하고, 다이제스트 날짜가 없거나 오늘보다 앞서고 만드는 중이 아니면 서버가
+ * 오늘 다이제스트 안내 — 쓸 모델이 없으면 설정의 LLM 키 탭 · 모델 절로 안내하고, 다이제스트 날짜가 없거나 오늘보다 앞서고 만드는 중이 아니면 서버가
  * 정한 오늘 일정 생성 시각(없으면 아직 없다는 말)을 알린다(ADR-0237 · docs/specs/digest.md digest-R40). 다이제스트 홈과 홈의 오늘 다이제스트
  * 카드가 함께 쓴다.
  */
@@ -27,12 +31,12 @@ export function TodayNote({
     return (
       <p role="note">
         {NO_USABLE_MODEL_TEXT}{" "}
-        <Link to="/keys" className="underline">
+        <Link to={SETTINGS_KEYS_PATH} className="underline">
           LLM 키
         </Link>{" "}
         ·{" "}
-        <Link to={INTERESTS_PATH} className="underline">
-          관심 설정
+        <Link to={`${SETTINGS_PATH}#${MODEL_SECTION_ID}`} className="underline">
+          설정
         </Link>
       </p>
     );

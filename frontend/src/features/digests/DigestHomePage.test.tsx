@@ -200,9 +200,18 @@ describe("DigestHomePage", () => {
   it("쓸 모델이 없으면 안내하고 만들기를 누를 수 없다", async () => {
     renderHome(home({ status: status({ usableModel: false }) }));
 
-    expect(
-      await screen.findByText(/쓸 모델이 없어 다이제스트를 만들지 못합니다/),
-    ).toBeInTheDocument();
+    const text = await screen.findByText(
+      /쓸 모델이 없어 다이제스트를 만들지 못합니다/,
+    );
+    const note = within(text.closest('[role="note"]') as HTMLElement);
+    expect(note.getByRole("link", { name: "LLM 키" })).toHaveAttribute(
+      "href",
+      "/settings/keys",
+    );
+    expect(note.getByRole("link", { name: "설정" })).toHaveAttribute(
+      "href",
+      "/settings#settings-model",
+    );
     expect(screen.getByRole("button", { name: "다시 만들기" })).toBeDisabled();
   });
 
@@ -351,7 +360,7 @@ describe("DigestHomePage", () => {
         regenerated: null,
         resetsAt: null,
       },
-      "쓸 모델이 없어 다이제스트를 만들지 못합니다. LLM 키와 관심 설정의 모델을 확인하세요.",
+      "쓸 모델이 없어 다이제스트를 만들지 못합니다. LLM 키와 설정의 모델을 확인하세요.",
     ],
   ] as [DigestRequestResult, string][])(
     "받지 않은 요청은 그 까닭을 알린다 — %o",

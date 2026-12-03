@@ -28,7 +28,7 @@
 | 40 | 사용자 스토리라인이 물려받는 이어짐 판정의 품질과 맞추기의 비용(아래 40번) | 이어짐 판정의 품질을 그대로 물려받고 시작한다. 실측 인스턴스에서 갈라짐의 빈도와 맞추기 지연을 본 뒤, 묶음에 쓸 이어짐의 확률 기준을 따로 둘지와 읽는 쪽의 결과를 잠깐 기억할지를 정한다([ADR-0281](adr/0281-a-user-storyline-is-a-flow-that-received-interest-signals-and-tracks-the-tops-reached-forward-along-follows-from-its-seeds-as-one-group.md) · [ADR-0282](adr/0282-flow-tracking-points-to-a-user-storyline-which-user-handlers-store-under-the-settings-lock-while-readers-get-the-result-of-the-same-rule.md)) |
 | 41 | 사용자 스토리라인의 정리의 값과 품질(아래 41번) | 처음 값으로 시작하고, 실측 인스턴스에서 실제 모델로 길이 · 잘림 · 고쳐 쓴 글의 품질을 본 뒤 정한다 |
 | 31 | 메일 발송 서비스 선택(메일을 도입할 때) | SMTP 로 붙인다([ADR-0012](adr/0012-swappable-external-dependencies.md)). 후보는 Resend · Amazon SES · Postmark 다. 발송 도메인에 SPF · DKIM · DMARC 를 설정한다. 자체 메일 서버는 전달률을 위해 역방향 DNS 도 필요하다 |
-| 32 | 키가 없는 사용자에게 Jev 평가 결과 기반 헤드라인 목록을 보여 줄지 | 보류한다. 생성형 LLM 을 쓰지 않아 운영자 비용이 늘지 않는다. 키가 없는 사용자에게는 헤드라인을 보여 주지 않고, 키 등록 · 계정 · 알림 · 관심 설정 화면만 쓴다([ADR-0003](adr/0003-byok-personalized-digest.md)) |
+| 32 | 키가 없는 사용자에게 Jev 평가 결과 기반 헤드라인 목록을 보여 줄지 | 보류한다. 생성형 LLM 을 쓰지 않아 운영자 비용이 늘지 않는다. 키가 없는 사용자에게는 헤드라인을 보여 주지 않고, 설정(LLM 키 · 다이제스트 · 계정 탭) · 알림 · 관심 설정 화면만 쓴다([ADR-0003](adr/0003-byok-personalized-digest.md)) |
 
 표 칸에 다 쓰지 않은 값 · 사정 · 측정 기록은 아래 번호별 목록에 있다.
 
